@@ -1,7 +1,7 @@
 {
   "name": "TeamCrazy Media",
   "short_name": "TeamCrazy",
-  "description": "Official TeamCrazy Media — Music Videos, Music Audios, Biographies & Podcasts.",
+  "description": "Official TeamCrazy Media — Stream iT. iT Stream You. Music Videos, Music Audios, Biographies & Podcasts.",
   "id": "teamcrazy-media",
   "start_url": "/TeamCrazy-265/",
   "scope": "/TeamCrazy-265/",
@@ -9,6 +9,9 @@
   "orientation": "portrait",
   "background_color": "#0d0b14",
   "theme_color": "#6d28d9",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["music", "entertainment", "social"],
   "icons": [
     {
       "src": "https://dfyqbkozhogxctrwephy.supabase.co/storage/v1/object/public/media/FB_IMG_1798311116048.jpg",
@@ -16,5 +19,10 @@
       "type": "image/jpeg",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    { "name": "Music Audios", "short_name": "Audios", "url": "/TeamCrazy-265/#audios" },
+    { "name": "Music Videos", "short_name": "Videos", "url": "/TeamCrazy-265/#videos" },
+    { "name": "Biography", "short_name": "Biography", "url": "/TeamCrazy-265/#biography" }
   ]
 }
