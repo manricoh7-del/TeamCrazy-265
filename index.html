@@ -1607,6 +1607,10 @@ window.clearNotifs = async () => {
   document.getElementById('notifBadge').classList.add('hidden'); showToast("Notifications cleared");
 };
 window.openProfile = () => showToast(`Profile: ${currentUser.name} (${currentUser.role})`);
+</script><script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 </script>
 </body>
 </html>
