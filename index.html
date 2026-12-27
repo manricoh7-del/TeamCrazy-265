@@ -501,6 +501,7 @@ const PHOTO_URL = "https://dfyqbkozhogxctrwephy.supabase.co/storage/v1/object/pu
 const OWNER_EMAIL = "mosahjames7@gmail.com";
 const OWNER_PASS = "414141";
 const OWNER_PROFILE = { id:"owner-001", name:"James Ricoh", email:OWNER_EMAIL, phone:"265998473734", role:"owner", approved:true };
+const GUEST_USER = { id:"guest", name:"Guest", role:"guest", approved:true, bio_photo:PHOTO_URL };
 
 let currentUser=null, currentSection='A', currentTheme=localStorage.getItem('tc_theme')||'dark', notifCount=0;
 let currentFontIdx = Number(sessionStorage.getItem('tc_font_idx') || 1);
@@ -508,6 +509,7 @@ const FONT_SCALES=[0.9,1,1.15,1.3];
 let actionHistory = [], redoHistory = [];
 let viewedPostsThisSession = new Set();
 let pendingDirectPostId = null;
+let isGuestMode = false;
 
 document.getElementById('splashPic').src=PHOTO_URL;
 document.getElementById('authPic').src=PHOTO_URL;
@@ -521,6 +523,17 @@ function fmtNum(n){ n=Number(n)||0; if(n>=1e9) return (n/1e9).toFixed(n%1e9===0?
 function relTime(ts){ const diff=Math.max(0,Date.now()-Number(ts||Date.now())); const s=Math.floor(diff/1000); if(s<60) return s<=5?'just now':s+'s ago'; const m=Math.floor(s/60); if(m<60) return m+'m ago'; const h=Math.floor(m/60); if(h<24) return h+'h ago'; const d=Math.floor(h/24); if(d<7) return d+'d ago'; const w=Math.floor(d/7); if(w<4) return w+'w ago'; const mo=Math.floor(d/30); if(mo<12) return mo+'mo ago'; const y=Math.floor(d/365); return y+'y ago'; }
 function localGet(k,fb){ try{ return JSON.parse(localStorage.getItem('tc_'+k))??fb; }catch{ return fb; } }
 function localSet(k,v){ try{ localStorage.setItem('tc_'+k,JSON.stringify(v)); return true; }catch(err){ return false; } }
+
+/* ================= GUEST GATE ================= */
+function requireLogin(actionLabel){
+  if(currentUser && !isGuestMode) return true;
+  showToast(`Please Log In or Sign Up to ${actionLabel||'continue'}`);
+  showStatus('🔒 Login required','warn');
+  document.getElementById('app').classList.remove('show');
+  document.getElementById('auth').classList.add('show');
+  showAuth('landing');
+  return false;
+}
 
 /* ================= RING LOADER ================= */
 let ringInterval=null, ringTargetPct=0, ringCurrentPct=0;
@@ -557,15 +570,21 @@ const SFX = { like:()=>{playTone(660,0.1);setTimeout(()=>playTone(880,0.12),60)}
 /* ================= DIRECT LINK PARAMS ================= */
 function getDirectPostParam(){
   const urlParams = new URLSearchParams(window.location.search);
-  if(urlParams.get('post')) return urlParams.get('post');
+  if(urlParams.get('post')) return normalizePostId(urlParams.get('post'));
   const hash = window.location.hash || '';
-  if(hash.startsWith('#post-')) return hash.replace('#post-','');
-  if(hash.startsWith('#post=')) return hash.replace('#post=','');
+  if(hash.startsWith('#post-')) return normalizePostId(hash.replace('#post-',''));
+  if(hash.startsWith('#post=')) return normalizePostId(hash.replace('#post=',''));
   return null;
+}
+function normalizePostId(raw){
+  if(!raw) return null;
+  let s=decodeURIComponent(String(raw)).trim();
+  while(s.startsWith('post-')) s=s.slice(5); // strip repeated post- prefix
+  return s?('post-'+s):null;
 }
 pendingDirectPostId = getDirectPostParam();
 
-/* ================= SPLASH ================= */
+/* ================= SPLASH (skipped on direct link) ================= */
 let splashPct=0;
 if(pendingDirectPostId){
   const sp=document.getElementById('splash');
@@ -629,7 +648,7 @@ window.signupAudience=async()=>{
     showToast(`YOU HAVE SUCCESSFULLY SIGNED UP, ${name}`);
     showStatus(`✅ Log accepted — Welcome, ${name}`,'ok');
     showBigNotif('WELCOME TO TEAMCRAZY MEDIA', `Account created for ${name}`, 'ok');
-    currentUser=newUser; localStorage.setItem('tc_user',JSON.stringify(currentUser)); enterApp();
+    isGuestMode=false; currentUser=newUser; localStorage.setItem('tc_user',JSON.stringify(currentUser)); enterApp();
   },400);
 };
 
@@ -663,7 +682,7 @@ window.signupArtist=async()=>{
     showToast(`ARTIST ACCOUNT CREATED, ${name}`);
     showStatus(`✅ Artist account ready — Welcome, ${name}`,'ok');
     showBigNotif('ARTIST ACCOUNT READY', `You can now upload Music Audios, Music Videos & Short Clips!`, 'ok');
-    currentUser=newUser; localStorage.setItem('tc_user',JSON.stringify(currentUser)); enterApp();
+    isGuestMode=false; currentUser=newUser; localStorage.setItem('tc_user',JSON.stringify(currentUser)); enterApp();
   },400);
 };
 
@@ -696,7 +715,7 @@ window.signupAdmin=async()=>{
   },300);
 };
 
-/* --- LOGIN (Email OR Phone + Password; Artist also needs Secret Code) --- */
+/* --- LOGIN --- */
 window.loginUnified=async()=>{
   const idInput=document.getElementById('loginId').value.trim();
   const pass=document.getElementById('loginPass').value;
@@ -705,7 +724,7 @@ window.loginUnified=async()=>{
   if(!idInput||!pass){ showToast("Enter Email/Phone and Password"); showStatus("❌ Enter Email/Phone and Password",'bad'); return; }
   if(idInput.toLowerCase()===OWNER_EMAIL.toLowerCase()||idInput===OWNER_PROFILE.phone){
     if(pass!==OWNER_PASS){ showToast("Wrong Owner password."); showStatus("❌ Login failed — wrong password",'bad'); SFX.fail(); return; }
-    currentUser=OWNER_PROFILE; localStorage.setItem('tc_user',JSON.stringify(currentUser)); SFX.success();
+    isGuestMode=false; currentUser=OWNER_PROFILE; localStorage.setItem('tc_user',JSON.stringify(currentUser)); SFX.success();
     showToast(`YOU HAVE SUCCESSFULLY LOGGED IN, ${currentUser.name}`); showStatus(`✅ Log accepted — Welcome back, ${currentUser.name}`,'ok');
     enterApp(); return;
   }
@@ -717,7 +736,7 @@ window.loginUnified=async()=>{
     if(found.role==='artist' && found.secret_code && !artistCode){ showToast("Please enter your Artist Secret Code."); showStatus("❌ Artist Secret Code required",'bad'); return; }
     if(found.secret_code && artistCode && found.secret_code!==artistCode){ showToast("Invalid Artist Secret Code!"); showStatus("❌ Invalid Artist Secret Code",'bad'); return; }
   }
-  currentUser=found; localStorage.setItem('tc_user',JSON.stringify(currentUser)); SFX.success();
+  isGuestMode=false; currentUser=found; localStorage.setItem('tc_user',JSON.stringify(currentUser)); SFX.success();
   showToast(`YOU HAVE SUCCESSFULLY LOGGED IN, ${currentUser.name}`); showStatus(`✅ Log accepted — Welcome back, ${currentUser.name}`,'ok');
   if(found.role==='artist') transferArtistOwnership(found);
   enterApp();
@@ -765,7 +784,7 @@ function injectResetCompletionFields(){
   const firstLabel=resetBox.querySelector('label');
   if(firstLabel) firstLabel.textContent='Your Email OR Phone Number';
   const firstInput=resetBox.querySelector('#rsEmail');
-  if(firstInput) firstInput.placeholder='you@example.com or 265991234567';
+  if(firstInput){ firstInput.type='text'; firstInput.placeholder='you@example.com or 265991234567'; }
   const oldBtn=resetBox.querySelector('.auth-btn');
   if(oldBtn) oldBtn.textContent='1. Request Reset Code from Admin';
   const extra=document.createElement('div');
@@ -779,13 +798,24 @@ function injectResetCompletionFields(){
 }
 setTimeout(injectResetCompletionFields, 300);
 
+/* ================= AUTH STATE / DIRECT LINK GUEST VIEW ================= */
 function checkAuthState(){
   const saved=localStorage.getItem('tc_user');
-  if(saved){ try{ currentUser=JSON.parse(saved); enterApp(); return; }catch{} }
+  if(saved){
+    try{ currentUser=JSON.parse(saved); isGuestMode=false; enterApp(); return; }catch{}
+  }
+  if(pendingDirectPostId){
+    // Direct shared link: allow guest viewing without login
+    isGuestMode=true;
+    currentUser={...GUEST_USER};
+    enterApp();
+    return;
+  }
   document.getElementById('auth').classList.add('show');
 }
 
 function enterApp(){
+  if(!currentUser){ currentUser={...GUEST_USER}; isGuestMode=true; }
   document.getElementById('auth').classList.remove('show');
   document.getElementById('app').classList.add('show');
   renderNav();
@@ -804,7 +834,14 @@ function enterApp(){
   handleDirectLink();
 }
 
-function handleDirectLink(){ const pid=getDirectPostParam(); if(!pid) return; const posts=localGet('posts',[]); const p=posts.find(x=>x.id===pid||('post-'+x.id)===pid); if(p){ pendingDirectPostId=pid; } }
+function handleDirectLink(){
+  const pid=getDirectPostParam();
+  if(!pid) return;
+  const posts=localGet('posts',[]);
+  const p=posts.find(x=>x.id===pid||('post-'+x.id)===pid);
+  if(p){ pendingDirectPostId=pid; }
+}
+
 function checkUpdateBanner(){ const latestUpdate=localGet('latest_update',null); if(latestUpdate&&!localStorage.getItem('tc_dismissed_update_'+latestUpdate.id)){ document.getElementById('updateBannerText').textContent=`🔔 ${latestUpdate.text}`; document.getElementById('updateBanner').classList.add('show'); } }
 window.dismissUpdateBanner=()=>{ const latestUpdate=localGet('latest_update',null); if(latestUpdate) localStorage.setItem('tc_dismissed_update_'+latestUpdate.id,'1'); document.getElementById('updateBanner').classList.remove('show'); };
 
@@ -826,7 +863,7 @@ function autoPlayPost(postId){
 }
 
 /* ================= CUSTOM ACTIONS ================= */
-const DEFAULT_CUSTOM = { version:"1.5.0", actions:{ like:{icon:"❤",label:"Like",color:"#ef4444",visible:true}, comment:{icon:"💬",label:"Comment",color:"#6d28d9",visible:true}, share:{icon:"🔗",label:"Share",color:"#22c55e",visible:true}, download:{icon:"⬇",label:"Download",color:"#f59e0b",visible:true}, follow:{icon:"➕",label:"Follow",color:"#7c3aed",visible:true}, boost:{icon:"🚀",label:"Boost",color:"#f59e0b",visible:true}, upload:{icon:"⬆",label:"Upload",color:"#f59e0b",visible:true}, contact:{icon:"📩",label:"Contact",color:"#6d28d9",visible:true}, settings:{icon:"⚙",label:"Settings",color:"#f59e0b",visible:true} }, pages:{biography:{visible:true},video:{visible:true},audio:{visible:true},upload:{visible:true},contact:{visible:true},settings:{visible:true}} };
+const DEFAULT_CUSTOM = { version:"1.5.1", actions:{ like:{icon:"❤",label:"Like",color:"#ef4444",visible:true}, comment:{icon:"💬",label:"Comment",color:"#6d28d9",visible:true}, share:{icon:"🔗",label:"Share",color:"#22c55e",visible:true}, download:{icon:"⬇",label:"Download",color:"#f59e0b",visible:true}, follow:{icon:"➕",label:"Follow",color:"#7c3aed",visible:true}, boost:{icon:"🚀",label:"Boost",color:"#f59e0b",visible:true}, upload:{icon:"⬆",label:"Upload",color:"#f59e0b",visible:true}, contact:{icon:"📩",label:"Contact",color:"#6d28d9",visible:true}, settings:{icon:"⚙",label:"Settings",color:"#f59e0b",visible:true} }, pages:{biography:{visible:true},video:{visible:true},audio:{visible:true},upload:{visible:true},contact:{visible:true},settings:{visible:true}} };
 function getCustom(){ const saved=localGet('site_custom',null); if(!saved) return JSON.parse(JSON.stringify(DEFAULT_CUSTOM)); return {...DEFAULT_CUSTOM,...saved,actions:{...DEFAULT_CUSTOM.actions,...(saved.actions||{})},pages:{...DEFAULT_CUSTOM.pages,...(saved.pages||{})}}; }
 function setCustom(cfg){ localSet('site_custom',cfg); try{ sb('site_config',{method:'POST',body:JSON.stringify({id:'default',data:cfg,updated_at:Date.now()})}); }catch(e){} }
 
@@ -868,7 +905,7 @@ async function loadFeed(type){
 }
 
 function badgeHTML(role){ if(role==='owner') return `<span class="vbadge">✓</span><span class="role owner">Owner</span>`; if(role==='admin') return `<span class="vbadge">✓</span><span class="role admin">Admin</span>`; if(role==='artist') return `<span class="vbadge artist">🎶</span><span class="role">Artist</span>`; return ''; }
-function topFanBadgeHTML(authorId){ if(!currentUser) return ''; const topFans=localGet('top_fans',{}); const isTop = topFans[authorId] && topFans[authorId].includes(currentUser.id); return isTop ? `<span class="topfan">🌟 Top Fan</span>` : ''; }
+function topFanBadgeHTML(authorId){ if(!currentUser||isGuestMode) return ''; const topFans=localGet('top_fans',{}); const isTop = topFans[authorId] && topFans[authorId].includes(currentUser.id); return isTop ? `<span class="topfan">🌟 Top Fan</span>` : ''; }
 
 async function buildPostCard(post){
   const cfg=getCustom(); const div=document.createElement('div'); div.className='post'; div.id='post-'+post.id;
@@ -877,11 +914,11 @@ async function buildPostCard(post){
   let mediaURL=post.media_url||''; let artURL=post.artwork_url||''; let shortURL=post.short_video_url||'';
   if(post.media_idb_key&&!mediaURL){try{mediaURL=await getMediaIDB(post.media_idb_key);}catch{}}
   if(post.art_idb_key&&!artURL){try{artURL=await getMediaIDB(post.art_idb_key);}catch{}}
-  const likes=post.likes||[]; const isLiked=likes.includes(currentUser.id);
+  const likes=post.likes||[]; const isLiked=currentUser?likes.includes(currentUser.id):false;
   const views=post.views||0; const shares=post.shares||0; const downloads=post.downloads||0;
-  const follows=localGet('follows',[]); const isFollowing=follows.some(f=>f.follower_id===currentUser.id&&f.artist_id===post.author_id);
-  const favs=localGet('favourites',[]); const isFav=favs.some(f=>f.user_id===currentUser.id&&f.post_id===post.id);
-  const topFans=localGet('top_fans',{}); const isTopFan = topFans[post.author_id] && topFans[post.author_id].includes(currentUser.id);
+  const follows=localGet('follows',[]); const isFollowing=currentUser?follows.some(f=>f.follower_id===currentUser.id&&f.artist_id===post.author_id):false;
+  const favs=localGet('favourites',[]); const isFav=currentUser?favs.some(f=>f.user_id===currentUser.id&&f.post_id===post.id):false;
+  const topFans=localGet('top_fans',{}); const isTopFan = currentUser && topFans[post.author_id] && topFans[post.author_id].includes(currentUser.id);
   const catHTML=post.category?`<span class="post-category">${post.category}</span>`:'';
 
   if(!viewedPostsThisSession.has(post.id)){ viewedPostsThisSession.add(post.id); setTimeout(()=>incrementView(post.id),300); }
@@ -938,7 +975,10 @@ window.seekAudio=(id,delta)=>{ const a=document.getElementById('aud-'+id); if(a)
 window.audioEnded=(id)=>{ const btn=document.getElementById('playbtn-'+id); if(btn) btn.textContent='▶'; };
 
 /* ================= LIKE ================= */
-window.toggleLikeInline=async(postId,type)=>{ const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(!p) return; p.likes=p.likes||[]; const wasLiked=p.likes.includes(currentUser.id); if(wasLiked) p.likes=p.likes.filter(x=>x!==currentUser.id); else { p.likes.push(currentUser.id); SFX.like(); } localSet('posts',posts); const card=document.getElementById('post-'+postId); if(card){ const btn=card.querySelector('.act-btn.liked, .act-btn'); if(btn){ btn.classList.toggle('liked',!wasLiked); } const lc=document.getElementById('likecount-'+postId); if(lc) lc.textContent=fmtNum(p.likes.length); const stats=card.querySelector('.post-stats-bar'); if(stats){ stats.innerHTML=`<span>👁 ${fmtNum(p.views||0)} views</span><span>❤ ${fmtNum(p.likes.length)} likes</span><span>🔗 ${fmtNum(p.shares||0)} shares</span><span>⬇ ${fmtNum(p.downloads||0)} downloads</span>`; } } try{ await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({likes:p.likes})}); }catch(e){} };
+window.toggleLikeInline=async(postId,type)=>{
+  if(!requireLogin('like')) return;
+  const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(!p) return; p.likes=p.likes||[]; const wasLiked=p.likes.includes(currentUser.id); if(wasLiked) p.likes=p.likes.filter(x=>x!==currentUser.id); else { p.likes.push(currentUser.id); SFX.like(); } localSet('posts',posts); const card=document.getElementById('post-'+postId); if(card){ const btn=card.querySelector('.act-btn.liked, .act-btn'); if(btn){ btn.classList.toggle('liked',!wasLiked); } const lc=document.getElementById('likecount-'+postId); if(lc) lc.textContent=fmtNum(p.likes.length); const stats=card.querySelector('.post-stats-bar'); if(stats){ stats.innerHTML=`<span>👁 ${fmtNum(p.views||0)} views</span><span>❤ ${fmtNum(p.likes.length)} likes</span><span>🔗 ${fmtNum(p.shares||0)} shares</span><span>⬇ ${fmtNum(p.downloads||0)} downloads</span>`; } } try{ await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({likes:p.likes})}); }catch(e){}
+};
 
 /* ================= FOLLOW ➕️ + LONG PRESS TOP FAN ================= */
 let followPressTimer=null, followLongFired=false;
@@ -947,7 +987,7 @@ window.endFollowPress=(e)=>{ if(followPressTimer){ clearTimeout(followPressTimer
 window.longPressFollow=(e,artistId,artistName)=>{ e.preventDefault(); setTopFanAndAuto(artistId,artistName); };
 
 function setTopFanAndAuto(artistId,artistName){
-  if(!currentUser) return;
+  if(!requireLogin('follow')) return;
   let follows=localGet('follows',[]);
   if(!follows.some(f=>f.follower_id===currentUser.id&&f.artist_id===artistId)){ follows.push({id:'fol-'+Date.now(),follower_id:currentUser.id,follower_name:currentUser.name,artist_id:artistId,artist_name:artistName,created_at:Date.now()}); localSet('follows',follows); }
   const posts=localGet('posts',[]); let favs=localGet('favourites',[]);
@@ -962,6 +1002,7 @@ function setTopFanAndAuto(artistId,artistName){
 }
 
 window.toggleFollow=async(artistId,artistName)=>{
+  if(!requireLogin('follow')) return;
   let follows=localGet('follows',[]);
   const exists=follows.some(f=>f.follower_id===currentUser.id&&f.artist_id===artistId);
   if(exists){ follows=follows.filter(f=>!(f.follower_id===currentUser.id&&f.artist_id===artistId)); showToast(`Unfollowed ${artistName}`); showStatus(`Unfollowed ${artistName}`,'warn'); }
@@ -978,18 +1019,29 @@ window.toggleFollow=async(artistId,artistName)=>{
 };
 
 /* ================= FAVOURITES ================= */
-window.addToFavourites=async(postId)=>{ let favs=localGet('favourites',[]); const exists=favs.some(f=>f.user_id===currentUser.id&&f.post_id===postId); if(exists){ favs=favs.filter(f=>!(f.user_id===currentUser.id&&f.post_id===postId)); showToast("Removed from favourites"); } else { favs.push({id:'fav-'+Date.now(),user_id:currentUser.id,post_id:postId,created_at:Date.now()}); showToast("Added to favourites ⭐"); SFX.notif(); } localSet('favourites',favs); try{ if(exists) await sb(`favourites?user_id=eq.${currentUser.id}&post_id=eq.${postId}`,{method:'DELETE'}); else await sb('favourites',{method:'POST',body:JSON.stringify({user_id:currentUser.id,post_id:postId})}); }catch(e){} renderSection(currentSection); };
+window.addToFavourites=async(postId)=>{
+  if(!requireLogin('save to favourites')) return;
+  let favs=localGet('favourites',[]); const exists=favs.some(f=>f.user_id===currentUser.id&&f.post_id===postId); if(exists){ favs=favs.filter(f=>!(f.user_id===currentUser.id&&f.post_id===postId)); showToast("Removed from favourites"); } else { favs.push({id:'fav-'+Date.now(),user_id:currentUser.id,post_id:postId,created_at:Date.now()}); showToast("Added to favourites ⭐"); SFX.notif(); } localSet('favourites',favs); try{ if(exists) await sb(`favourites?user_id=eq.${currentUser.id}&post_id=eq.${postId}`,{method:'DELETE'}); else await sb('favourites',{method:'POST',body:JSON.stringify({user_id:currentUser.id,post_id:postId})}); }catch(e){} renderSection(currentSection);
+};
 
 /* ================= COMMENTS ================= */
 window.toggleComments=(postId)=>{ const extra=document.getElementById('extra-'+postId); const show=extra.style.display==='none'; extra.style.display=show?'block':'none'; if(show) loadComments(postId); };
 async function loadComments(postId){ const list=document.getElementById('comments-'+postId); list.innerHTML='Loading...'; let rows=[]; try{ rows=await sb(`comments?post_id=eq.${postId}&select=*&order=created_at.asc`); }catch(e){ rows=localGet('comments',[]).filter(c=>c.post_id===postId); } if(!rows||rows.length===0){ list.innerHTML='<div style="font-size:12px;color:var(--txt-2)">No comments yet.</div>'; return; } const tree=rows.filter(c=>!c.parent_id); const repliesFor=(pid)=>rows.filter(c=>c.parent_id===pid); list.innerHTML=tree.map(c=>{ const badge=c.role==='owner'||c.role==='admin'?'<span class="vbadge">✓</span>':c.role==='artist'?'<span class="vbadge artist">🎶</span>':''; const reps=repliesFor(c.id).map(r=>`<div class="comment comment-reply"><div class="comment-av">${r.photo?`<img src="${r.photo}">`:(r.name?r.name[0].toUpperCase():'?')}</div><div class="comment-body"><div class="comment-name">${r.name} <span class="vbadge">✓</span></div><div class="comment-text">${r.text_content}</div></div></div>`).join(''); return `<div class="comment"><div class="comment-av">${c.photo?`<img src="${c.photo}">`:(c.name?c.name[0].toUpperCase():'?')}</div><div class="comment-body"><div class="comment-name">${c.name} ${badge}</div><div class="comment-text">${c.text_content}</div><span class="comment-reply-btn" onclick="replyComment('${postId}','${c.id}','${c.name}')">↩ Reply</span></div></div>${reps}`; }).join(''); }
 window.replyComment=(postId,parentId,replyName)=>{ const input=document.getElementById('cinput-'+postId); if(!input) return; input.value='@'+replyName+' '; input.focus(); input.dataset.parentId=parentId; };
-window.addComment=async(postId)=>{ const input=document.getElementById('cinput-'+postId); const text=input.value.trim(); if(!text) return; const newC={post_id:postId,user_id:currentUser.id,name:currentUser.name,role:currentUser.role,photo:currentUser.bio_photo||'',text_content:text,parent_id:input.dataset.parentId||null,created_at:Date.now()}; const localComments=localGet('comments',[]); localComments.push(newC); localSet('comments',localComments); try{await sb('comments',{method:'POST',body:JSON.stringify(newC)});}catch(e){} input.value=''; input.dataset.parentId=''; SFX.comment(); loadComments(postId); };
+window.addComment=async(postId)=>{ if(!requireLogin('comment')) return; const input=document.getElementById('cinput-'+postId); const text=input.value.trim(); if(!text) return; const newC={post_id:postId,user_id:currentUser.id,name:currentUser.name,role:currentUser.role,photo:currentUser.bio_photo||'',text_content:text,parent_id:input.dataset.parentId||null,created_at:Date.now()}; const localComments=localGet('comments',[]); localComments.push(newC); localSet('comments',localComments); try{await sb('comments',{method:'POST',body:JSON.stringify(newC)});}catch(e){} input.value=''; input.dataset.parentId=''; SFX.comment(); loadComments(postId); };
 
 /* ================= SHARE & DOWNLOAD ================= */
-window.sharePost=async(postId,title)=>{ const url=`${window.location.origin}${window.location.pathname}?post=${postId}#post-${postId}`; const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(p){ p.shares=(p.shares||0)+1; localSet('posts',posts); try{await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({shares:p.shares})});}catch(e){} } if(navigator.share){ try{await navigator.share({title,url});}catch{} } else { await navigator.clipboard.writeText(url); showToast("Link copied — opens straight to content!"); SFX.copy(); showStatus("🔗 Link copied",'ok'); } };
+window.sharePost=async(postId,title)=>{
+  const cleanId=normalizePostId(postId);
+  const url=`${window.location.origin}${window.location.pathname}?post=${cleanId}#${cleanId}`;
+  const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId);
+  if(p){ p.shares=(p.shares||0)+1; localSet('posts',posts); try{await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({shares:p.shares})});}catch(e){} }
+  if(navigator.share){ try{await navigator.share({title,url});}catch{} }
+  else { await navigator.clipboard.writeText(url); showToast("Link copied — opens straight to content!"); SFX.copy(); showStatus("🔗 Link copied",'ok'); }
+};
 
 window.downloadPost=async(type,url,title,postId)=>{
+  if(!requireLogin('download')) return;
   if(!url) return showToast("No media to download");
   const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId);
   const artUrl=p?(p.artwork_url||''):'';
@@ -1013,7 +1065,10 @@ window.downloadPost=async(type,url,title,postId)=>{
 };
 
 /* ================= BOOST ================= */
-window.boostPost=async(postId)=>{ const notif={to_user:'admin',text_content:`Artist ${currentUser.name} requested BOOST for post ${postId}`,type:'boost',read:false,created_at:Date.now()}; const localNotifs=localGet('notifications',[]); localNotifs.push(notif); localSet('notifications',localNotifs); try{await sb('notifications',{method:'POST',body:JSON.stringify(notif)});}catch(e){} showToast("Boost request sent to admin!"); showStatus("🔔 Request sent to admin",'ok'); SFX.notif(); };
+window.boostPost=async(postId)=>{
+  if(!requireLogin('boost')) return;
+  const notif={to_user:'admin',text_content:`Artist ${currentUser.name} requested BOOST for post ${postId}`,type:'boost',read:false,created_at:Date.now()}; const localNotifs=localGet('notifications',[]); localNotifs.push(notif); localSet('notifications',localNotifs); try{await sb('notifications',{method:'POST',body:JSON.stringify(notif)});}catch(e){} showToast("Boost request sent to admin!"); showStatus("🔔 Request sent to admin",'ok'); SFX.notif();
+};
 
 /* ================= ARTIST PROFILE + SOCIAL LINKS ================= */
 window.openArtistProfile=async(artistId)=>{
@@ -1024,13 +1079,14 @@ window.openArtistProfile=async(artistId)=>{
   if(!prof){ const users=localGet('users',[]); prof=users.find(u=>u.id===artistId); }
   const bio=(prof&&prof.short_bio)||posts[0].author_bio||''; const loc=(prof&&prof.location)||''; const socials=(prof&&prof.social_links)||{};
   const socialHTML=Object.keys(socials).filter(k=>socials[k]).map(k=>`<a class="social-pill" href="${socials[k]}" target="_blank" rel="noopener">🔗 ${k}</a>`).join('');
-  const follows=localGet('follows',[]).filter(f=>f.artist_id===artistId); const isFollowing=follows.some(f=>f.follower_id===currentUser.id);
+  const follows=localGet('follows',[]).filter(f=>f.artist_id===artistId); const isFollowing=currentUser?follows.some(f=>f.follower_id===currentUser.id):false;
   openModal(`<h3>🎶 Artist Profile</h3><div class="artist-profile-head"><div class="post-avatar">${artistPhoto?`<img src="${artistPhoto}">`:(artistName?artistName[0].toUpperCase():'?')}</div><div><strong>${artistName}</strong> <span class="vbadge artist">🎶</span><br><span class="artist-meta-line">${follows.length} followers · ${posts.length} posts</span>${loc?`<br><span class="artist-meta-line">📍 ${loc}</span>`:''}</div></div>${bio?`<div class="post-text" style="margin-bottom:8px">${bio}</div>`:''}${socialHTML?`<div class="social-links-row">${socialHTML}</div>`:''}<div class="dash-section-title">All Posts</div>${posts.map(p=>`<div class="pending-item" onclick="closeModal();jumpToPost('${p.id}','${p.type}')"><div><strong>${p.title}</strong><br><span style="font-size:11px;color:var(--txt-2)">${p.type}</span></div><span class="badge-role">Open</span></div>`).join('')}<div class="modal-actions"><button class="btn-edit" onclick="toggleFollow('${artistId}','${artistName}');closeModal();">${isFollowing?'★ Following':'➕ Follow'}</button><button class="btn-del" onclick="closeModal()">Close</button></div>`);
 };
 
 /* ================= CATEGORIES & UPLOAD ================= */
 const CATEGORIES = { video:["Music Video","Live Performance","Behind The Scenes","Lyric Video","Documentary"], audio:["Single","Amapiano","Afrobeat","Gospel","Hip-Hop","R&B","Dancehall"], biography:["Biography","Podcast","History","Story"], short:["Short Clip","Teaser","Freestyle","Behind The Scenes"] };
 function renderUploadAdmin(){
+  if(!requireLogin('upload')) return;
   const isArtist=currentUser.role==='artist';
   const typeOptions = isArtist
     ? `<option value="audio">Music Audio</option><option value="video">Music Video</option><option value="short">Short Clip / Short Video</option>`
@@ -1048,6 +1104,7 @@ window.onReleaseTypeChange=()=>{
 window.previewFile=(input,targetId)=>{ const file=input.files[0]; if(!file) return; const box=document.getElementById(targetId); box.style.display='block'; const url=URL.createObjectURL(file); if(file.type.startsWith('image/')) box.innerHTML=`<img src="${url}">`; else if(file.type.startsWith('video/')) box.innerHTML=`<video src="${url}" controls></video>`; else if(file.type.startsWith('audio/')) box.innerHTML=`<audio src="${url}" controls></audio>`; };
 
 window.publishPost=async()=>{
+  if(!requireLogin('publish')) return;
   const title=document.getElementById('upTitle').value.trim(); if(!title){ showToast("Enter a title"); showStatus("❌ Enter a title",'bad'); return; }
   if(currentUser.role==='artist'){ await executePublish({author_id:currentUser.id,author_name:currentUser.name,author_role:'artist',author_photo:currentUser.bio_photo||''}); return; }
   openModal(`<h3>Publish Post As:</h3><div class="modal-actions" style="flex-direction:column"><button class="btn-edit" onclick="choosePublishAs('artist')">1. Post as an Artist (Create/Find Account)</button><button class="btn-edit" onclick="choosePublishAs('admin')">2. Publish as ${currentUser.name}</button><button class="btn-edit" onclick="choosePublishAs('teamcrazy')">3. Publish as TeamCrazy Media</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`);
@@ -1100,11 +1157,12 @@ async function executePublish(authorMeta){
 async function uploadToSupabase(file){ const safeName=`${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`; const res=await fetch(`${SUPABASE_URL}/storage/v1/object/media/${safeName}`,{ method:'POST', headers:{'Authorization':`Bearer ${SUPABASE_KEY}`,'apikey':SUPABASE_KEY,'Content-Type':file.type}, body:file }); if(!res.ok) throw new Error(await res.text()); return `${SUPABASE_URL}/storage/v1/object/public/media/${safeName}`; }
 
 /* ================= CONTACT ================= */
-function renderContact(){ feed.innerHTML=`<div class="upload-box"><h3>📩 Contact Admin</h3><div class="form-group"><label>Topic</label><select id="ctType"><option>Booking</option><option>Promotion</option><option>Assistance</option><option>Report</option></select></div><div class="form-group"><label>Message</label><textarea id="ctMsg" rows="4" placeholder="Write your message to admin..."></textarea></div><button class="auth-btn btn-primary" onclick="sendContact()">Send to Admin</button></div>`; }
-window.sendContact=async()=>{ const msg=document.getElementById('ctMsg').value.trim(); const type=document.getElementById('ctType').value; if(!msg) return showToast("Write a message"); const notif={to_user:'admin',text_content:`${type} from ${currentUser.name}: ${msg}`,type:'contact',read:false,created_at:Date.now()}; const localNotifs=localGet('notifications',[]); localNotifs.push(notif); localSet('notifications',localNotifs); try{await sb('notifications',{method:'POST',body:JSON.stringify(notif)});}catch(e){} showToast("Message sent to admin!"); showStatus("🔔 Request sent to admin",'ok'); SFX.notif(); };
+function renderContact(){ if(!requireLogin('contact admin')) return; feed.innerHTML=`<div class="upload-box"><h3>📩 Contact Admin</h3><div class="form-group"><label>Topic</label><select id="ctType"><option>Booking</option><option>Promotion</option><option>Assistance</option><option>Report</option></select></div><div class="form-group"><label>Message</label><textarea id="ctMsg" rows="4" placeholder="Write your message to admin..."></textarea></div><button class="auth-btn btn-primary" onclick="sendContact()">Send to Admin</button></div>`; }
+window.sendContact=async()=>{ if(!requireLogin('contact admin')) return; const msg=document.getElementById('ctMsg').value.trim(); const type=document.getElementById('ctType').value; if(!msg) return showToast("Write a message"); const notif={to_user:'admin',text_content:`${type} from ${currentUser.name}: ${msg}`,type:'contact',read:false,created_at:Date.now()}; const localNotifs=localGet('notifications',[]); localNotifs.push(notif); localSet('notifications',localNotifs); try{await sb('notifications',{method:'POST',body:JSON.stringify(notif)});}catch(e){} showToast("Message sent to admin!"); showStatus("🔔 Request sent to admin",'ok'); SFX.notif(); };
 
 /* ================= SETTINGS ================= */
 function renderSettings(){
+  if(!requireLogin('view settings')) return;
   const isAdmin=['owner','admin'].includes(currentUser.role); const isArtist=currentUser.role==='artist'; const cfg=getCustom(); let dashboardHTML='';
   if(isAdmin){
     const users=localGet('users',[]); const posts=localGet('posts',[]); const comments=localGet('comments',[]);
@@ -1123,11 +1181,11 @@ function renderSettings(){
 }
 
 /* ================= EDIT PUBLIC DETAILS ================= */
-window.openEditDetails=()=>{ const u=currentUser; openModal(`<h3>✏️ Edit Public Details</h3><img id="edPicPrev" class="profile-pic-preview ${u.bio_photo?'show':''}" src="${u.bio_photo||''}" alt="Photo"><div class="form-group"><label>New Profile Photo (from device)</label><input id="edPhoto" type="file" accept="image/*" onchange="previewProfilePic(this,'edPicPrev')"></div><div class="form-group"><label>Display Name</label><input id="edName" value="${u.name||''}"></div><div class="form-group"><label>Birthday</label><input id="edBirthday" type="date" value="${u.birthday||''}"></div><div class="form-group"><label>Location</label><input id="edLocation" value="${u.location||''}"></div><div class="form-group"><label>Short Bio</label><textarea id="edBio" rows="3">${u.short_bio||''}</textarea></div><div class="modal-actions"><button class="btn-edit" onclick="saveEditDetails()">Save Changes</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
+window.openEditDetails=()=>{ if(!requireLogin('edit profile')) return; const u=currentUser; openModal(`<h3>✏️ Edit Public Details</h3><img id="edPicPrev" class="profile-pic-preview ${u.bio_photo?'show':''}" src="${u.bio_photo||''}" alt="Photo"><div class="form-group"><label>New Profile Photo (from device)</label><input id="edPhoto" type="file" accept="image/*" onchange="previewProfilePic(this,'edPicPrev')"></div><div class="form-group"><label>Display Name</label><input id="edName" value="${u.name||''}"></div><div class="form-group"><label>Birthday</label><input id="edBirthday" type="date" value="${u.birthday||''}"></div><div class="form-group"><label>Location</label><input id="edLocation" value="${u.location||''}"></div><div class="form-group"><label>Short Bio</label><textarea id="edBio" rows="3">${u.short_bio||''}</textarea></div><div class="modal-actions"><button class="btn-edit" onclick="saveEditDetails()">Save Changes</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
 window.saveEditDetails=async()=>{ const name=document.getElementById('edName').value.trim(); const birthday=document.getElementById('edBirthday').value.trim(); const location=document.getElementById('edLocation').value.trim(); const short_bio=document.getElementById('edBio').value.trim(); const picFile=document.getElementById('edPhoto').files[0]; if(!name){ showToast("Name required"); return; } showRing('SAVING DETAILS...','Updating profile'); updateRing(35); let photoUrl=currentUser.bio_photo||''; if(picFile){ try{ photoUrl=await uploadFileToStorage(picFile,'profiles'); }catch(e){ hideRing(); showToast("Photo upload failed"); return; } } updateRing(80); const updated={...currentUser,name,birthday,location,short_bio,bio_photo:photoUrl}; currentUser=updated; localStorage.setItem('tc_user',JSON.stringify(updated)); const users=localGet('users',[]); const idx=users.findIndex(x=>x.id===updated.id); if(idx>=0){ users[idx]={...users[idx],...updated}; localSet('users',users); } try{ await sb(`profiles?id=eq.${encodeURIComponent(updated.id)}`,{method:'PATCH',body:JSON.stringify({name,birthday,location,short_bio,bio_photo:photoUrl})}); }catch(e){} updateRing(100); setTimeout(()=>{ hideRing(); SFX.success(); closeModal(); showToast("Public details updated!"); showBigNotif('✅ PROFILE UPDATED','Your public details were saved.','ok'); renderSettings(); },350); };
 
 /* ================= EDIT SOCIAL LINKS ================= */
-window.openEditSocialLinks=()=>{ const s=currentUser.social_links||{}; openModal(`<h3>🔗 Artist Social / Streaming Links</h3><div class="form-group"><label>Facebook</label><input id="slFacebook" value="${s.Facebook||''}" placeholder="https://facebook.com/..."></div><div class="form-group"><label>Instagram</label><input id="slInstagram" value="${s.Instagram||''}" placeholder="https://instagram.com/..."></div><div class="form-group"><label>Audiomack</label><input id="slAudiomack" value="${s.Audiomack||''}" placeholder="https://audiomack.com/..."></div><div class="form-group"><label>YouTube</label><input id="slYouTube" value="${s.YouTube||''}" placeholder="https://youtube.com/..."></div><div class="form-group"><label>TikTok</label><input id="slTikTok" value="${s.TikTok||''}" placeholder="https://tiktok.com/@..."></div><div class="form-group"><label>X (Twitter)</label><input id="slX" value="${s.X||''}" placeholder="https://x.com/..."></div><div class="form-group"><label>Spotify</label><input id="slSpotify" value="${s.Spotify||''}" placeholder="https://open.spotify.com/..."></div><div class="modal-actions"><button class="btn-edit" onclick="saveSocialLinks()">Save Links</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
+window.openEditSocialLinks=()=>{ if(!requireLogin('edit links')) return; const s=currentUser.social_links||{}; openModal(`<h3>🔗 Artist Social / Streaming Links</h3><div class="form-group"><label>Facebook</label><input id="slFacebook" value="${s.Facebook||''}" placeholder="https://facebook.com/..."></div><div class="form-group"><label>Instagram</label><input id="slInstagram" value="${s.Instagram||''}" placeholder="https://instagram.com/..."></div><div class="form-group"><label>Audiomack</label><input id="slAudiomack" value="${s.Audiomack||''}" placeholder="https://audiomack.com/..."></div><div class="form-group"><label>YouTube</label><input id="slYouTube" value="${s.YouTube||''}" placeholder="https://youtube.com/..."></div><div class="form-group"><label>TikTok</label><input id="slTikTok" value="${s.TikTok||''}" placeholder="https://tiktok.com/@..."></div><div class="form-group"><label>X (Twitter)</label><input id="slX" value="${s.X||''}" placeholder="https://x.com/..."></div><div class="form-group"><label>Spotify</label><input id="slSpotify" value="${s.Spotify||''}" placeholder="https://open.spotify.com/..."></div><div class="modal-actions"><button class="btn-edit" onclick="saveSocialLinks()">Save Links</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
 window.saveSocialLinks=async()=>{ const social_links={ Facebook:document.getElementById('slFacebook').value.trim(), Instagram:document.getElementById('slInstagram').value.trim(), Audiomack:document.getElementById('slAudiomack').value.trim(), YouTube:document.getElementById('slYouTube').value.trim(), TikTok:document.getElementById('slTikTok').value.trim(), X:document.getElementById('slX').value.trim(), Spotify:document.getElementById('slSpotify').value.trim() }; const updated={...currentUser,social_links}; currentUser=updated; localStorage.setItem('tc_user',JSON.stringify(updated)); const users=localGet('users',[]); const idx=users.findIndex(x=>x.id===updated.id); if(idx>=0){ users[idx]={...users[idx],social_links}; localSet('users',users); } try{ await sb(`profiles?id=eq.${encodeURIComponent(updated.id)}`,{method:'PATCH',body:JSON.stringify({social_links})}); }catch(e){} SFX.success(); closeModal(); showToast("Social links saved!"); showBigNotif('🔗 LINKS SAVED','Your external links are now on your artist profile.','ok'); renderSettings(); };
 
 window.toggleAccordion=(id)=>{ const el=document.getElementById(id); if(!el) return; const open=el.classList.toggle('open'); if(open){ if(id==='pendingAdminsBox') loadPendingAdmins(id); else if(id==='resetBox') loadResetReqs(id); else if(id==='managePostsBox') loadManagePosts(id); else if(id==='manageMembersBox') loadManageMembers(id); } };
@@ -1192,7 +1250,7 @@ window.openRegisterAdmin=()=>{ openModal(`<h3>Register New Admin</h3><div class=
 window.createAdminDirect=async()=>{ const name=document.getElementById('raName').value.trim(); const email=document.getElementById('raEmail').value.trim(); const phone=document.getElementById('raPhone').value.trim(); const pass=document.getElementById('raPass').value; const photo=document.getElementById('raPhoto').value.trim()||PHOTO_URL; if(!name||!email||!pass){ showToast("Fill all fields"); return; } const newAdmin={id:'adm-'+Date.now(),name,email,phone,role:'admin',approved:true,password:pass,bio_photo:photo,created_at:Date.now()}; const users=localGet('users',[]); users.push(newAdmin); localSet('users',users); try{await sb('profiles',{method:'POST',body:JSON.stringify(newAdmin)});}catch(e){} closeModal(); showToast(`Admin created: ${name}`); showStatus(`👤 Admin account created — ${name}`,'ok'); alert(`Admin Account Created!\n\nName: ${name}\nEmail: ${email}\nPassword: ${pass}\n\nGive these to the admin to log in.`); renderSettings(); };
 
 /* ================= EDIT TOOLS / VERSION ================= */
-window.openEditTools=()=>{ const cfg=getCustom(); feed.innerHTML=`<div class="upload-box"><h3>🛠 Edit Tools / Pages — v${cfg.version}</h3><div class="edit-page-list"><div class="edit-page-card" onclick="openPageEditor('audio')"><span>🎵 Edit Music Audios Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('video')"><span>🎬 Edit Music Videos Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('biography')"><span>📖 Edit Biography / Podcast Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('auth')"><span>🔑 Edit Login & Sign Up Screen</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('contact')"><span>📩 Edit Contact Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('settings')"><span>⚙ Edit Settings Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openVersionManager()"><span>🔢 Upgrade Version (v${cfg.version})</span><span>🚀</span></div><div class="edit-page-card" onclick="renderSettings()"><span>⬅ Back to Settings</span><span>↩</span></div></div></div>`; };
+window.openEditTools=()=>{ if(!requireLogin('edit tools')) return; const cfg=getCustom(); feed.innerHTML=`<div class="upload-box"><h3>🛠 Edit Tools / Pages — v${cfg.version}</h3><div class="edit-page-list"><div class="edit-page-card" onclick="openPageEditor('audio')"><span>🎵 Edit Music Audios Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('video')"><span>🎬 Edit Music Videos Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('biography')"><span>📖 Edit Biography / Podcast Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('auth')"><span>🔑 Edit Login & Sign Up Screen</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('contact')"><span>📩 Edit Contact Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('settings')"><span>⚙ Edit Settings Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openVersionManager()"><span>🔢 Upgrade Version (v${cfg.version})</span><span>🚀</span></div><div class="edit-page-card" onclick="renderSettings()"><span>⬅ Back to Settings</span><span>↩</span></div></div></div>`; };
 window.openPageEditor=(pageKey)=>{ const cfg=getCustom(); const actionList=Object.keys(cfg.actions).map(k=>{ const a=cfg.actions[k]; return `<div class="icon-edit-item" onclick="editActionItem('${k}')"><div class="icon-edit-preview" style="color:${a.color}">${a.icon}</div><div class="icon-edit-label">${a.label} ${a.visible?'':'(Hidden)'}</div></div>`; }).join(''); feed.innerHTML=`<div class="upload-box"><h3>✏️ Editing Page: ${pageKey.toUpperCase()}</h3><div class="icon-edit-grid">${actionList}</div><button class="auth-btn btn-primary" style="margin-top:14px" onclick="openEditTools()">Back to Pages</button></div>`; };
 window.editActionItem=(key)=>{ const cfg=getCustom(); const a=cfg.actions[key]; openModal(`<h3>Edit: ${a.label}</h3><div style="text-align:center;font-size:32px;margin-bottom:10px;color:${a.color}">${a.icon}</div><div class="modal-actions" style="flex-direction:column"><button class="btn-edit" onclick="promptEditLabel('${key}')">✏️ Edit Label / Word</button><button class="btn-edit" onclick="promptChangeIcon('${key}')">😀 Change Icon</button><button class="btn-edit" onclick="promptChangeColor('${key}')">🟢 Change Color</button><button class="btn-edit" onclick="toggleActionVisibility('${key}')">${a.visible?'🙈 Hide (Delete for all)':'👁 Show again'}</button><button class="btn-del" onclick="closeModal()">Close</button></div>`); };
 window.promptEditLabel=(key)=>{ const cfg=getCustom(); const val=prompt("New label text:",cfg.actions[key].label); if(val===null) return; cfg.actions[key].label=val.trim()||cfg.actions[key].label; setCustom(cfg); notifyUpdate(`Changed ${key} label to "${cfg.actions[key].label}"`); closeModal(); openEditTools(); renderNav(); };
@@ -1201,7 +1259,7 @@ window.applyIconChange=(key,ic)=>{ const cfg=getCustom(); cfg.actions[key].icon=
 window.promptChangeColor=(key)=>{ const colors=['#ef4444','#f59e0b','#22c55e','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316','#eab308','#ffffff']; const grid=colors.map(c=>`<div class="color-swatch" style="background:${c}" onclick="applyColorChange('${key}','${c}')"></div>`).join(''); openModal(`<h3>Choose New Color</h3><div class="color-swatch-grid">${grid}</div><div class="modal-actions"><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
 window.applyColorChange=(key,color)=>{ const cfg=getCustom(); cfg.actions[key].color=color; setCustom(cfg); notifyUpdate(`Changed ${key} color to ${color}`); closeModal(); openEditTools(); renderSection(currentSection); };
 window.toggleActionVisibility=(key)=>{ const cfg=getCustom(); cfg.actions[key].visible=!cfg.actions[key].visible; setCustom(cfg); notifyUpdate(`${cfg.actions[key].visible?'Shown':'Deleted'} ${key} button`); closeModal(); renderSection(currentSection); };
-window.openVersionManager=()=>{ const cfg=getCustom(); openModal(`<h3>🔢 Version Manager</h3><p style="font-size:12px;color:var(--txt-2);margin-bottom:10px">Current Version: <strong>v${cfg.version}</strong></p><div class="form-group"><label>New Version (e.g. 1.5.0)</label><input id="newVerInput" value="${cfg.version}"></div><div class="modal-actions"><button class="btn-edit" onclick="applyVersionUpgrade()">Upgrade Version</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
+window.openVersionManager=()=>{ const cfg=getCustom(); openModal(`<h3>🔢 Version Manager</h3><p style="font-size:12px;color:var(--txt-2);margin-bottom:10px">Current Version: <strong>v${cfg.version}</strong></p><div class="form-group"><label>New Version (e.g. 1.5.1)</label><input id="newVerInput" value="${cfg.version}"></div><div class="modal-actions"><button class="btn-edit" onclick="applyVersionUpgrade()">Upgrade Version</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
 window.applyVersionUpgrade=()=>{ const cfg=getCustom(); const oldV=cfg.version; const newV=document.getElementById('newVerInput').value.trim(); if(!newV) return; cfg.version=newV; setCustom(cfg); notifyUpdate(`Upgraded system from version ${oldV} to ${newV}`,oldV,newV); closeModal(); openEditTools(); };
 
 function notifyUpdate(changeDesc,oldV,newV){ const cfg=getCustom(); const prevV=oldV||cfg.version; const nextV=newV||cfg.version; const dateStr=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); const text=`Updated On ${dateStr}: This update has changed ${changeDesc} due to the upgrade of versions from version ${prevV} to ${nextV}`; const upd={id:'upd-'+Date.now(),text,created_at:Date.now()}; localSet('latest_update',upd); const notifs=localGet('notifications',[]); notifs.push({to_user:'all',text_content:text,type:'update',read:false,created_at:Date.now(),action_link:''}); localSet('notifications',notifs); try{sb('notifications',{method:'POST',body:JSON.stringify({to_user:'all',text_content:text,type:'update',read:false})});}catch(e){} showToast("Update applied to all users!"); showBigNotif('🚀 SITE UPDATED', text, 'info'); SFX.notif(); checkUpdateBanner(); loadNotifications(); }
@@ -1222,7 +1280,7 @@ window.toggleTheme=()=>{ currentTheme=currentTheme==='dark'?'light':'dark'; loca
 /* ================= LOGOUT CONFIRM ================= */
 window.askLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.add('show'); };
 window.cancelLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.remove('show'); };
-window.confirmLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.remove('show'); showRing('LOGGING OUT...','Please wait'); updateRing(40); setTimeout(()=>{ updateRing(100); setTimeout(()=>{ hideRing(); localStorage.removeItem('tc_user'); currentUser=null; document.getElementById('app').classList.remove('show'); document.getElementById('auth').classList.add('show'); showAuth('landing'); showToast("Logged out."); showStatus("🚪 Logged out",'warn'); },600); },300); };
+window.confirmLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.remove('show'); showRing('LOGGING OUT...','Please wait'); updateRing(40); setTimeout(()=>{ updateRing(100); setTimeout(()=>{ hideRing(); localStorage.removeItem('tc_user'); currentUser=null; isGuestMode=false; document.getElementById('app').classList.remove('show'); document.getElementById('auth').classList.add('show'); showAuth('landing'); showToast("Logged out."); showStatus("🚪 Logged out",'warn'); },600); },300); };
 window.logout=window.askLogout;
 
 /* ================= MODALS / PROFILE / NOTIFICATIONS ================= */
@@ -1230,6 +1288,7 @@ function openModal(html){ document.getElementById('modalBox').innerHTML=html; do
 window.closeModal=()=>document.getElementById('modalOverlay').classList.remove('show');
 
 window.openProfile=()=>{
+  if(!requireLogin('view your profile')) return;
   const activities=localGet('activity',[]).filter(a=>a.user_id===currentUser.id).slice(-20).reverse();
   const joined=new Date(currentUser.created_at||Date.now()).toLocaleDateString();
   const badge=badgeHTML(currentUser.role);
@@ -1246,6 +1305,7 @@ window.undoAction=()=>{ if(!actionHistory.length) return showToast("Nothing to u
 window.redoAction=()=>{ if(!redoHistory.length) return showToast("Nothing to redo"); const last=redoHistory.pop(); actionHistory.push(last); showToast("Redone: "+last.label); };
 
 async function loadNotifications(){
+  if(!currentUser||isGuestMode) return;
   let rows=[]; try{ rows=await sb('notifications?select=*&order=created_at.desc'); }catch{ rows=localGet('notifications',[]); }
   const localRows=localGet('notifications',[]); if(!rows||!rows.length) rows=localRows;
   notifCount=rows.filter(r=>!r.read).length;
