@@ -554,7 +554,7 @@ const audioCtx = new (window.AudioContext||window.webkitAudioContext)();
 function playTone(freq,duration=0.12,type='sine'){ try{ if(audioCtx.state==='suspended') audioCtx.resume(); const osc=audioCtx.createOscillator(); const gain=audioCtx.createGain(); osc.type=type; osc.frequency.value=freq; gain.gain.setValueAtTime(0.15,audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+duration); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime+duration); }catch(e){} }
 const SFX = { like:()=>{playTone(660,0.1);setTimeout(()=>playTone(880,0.12),60)}, comment:()=>{playTone(440,0.1,'triangle')}, copy:()=>{playTone(520,0.08,'square')}, share:()=>{playTone(550,0.1);setTimeout(()=>playTone(700,0.1),70)}, notif:()=>{playTone(880,0.1);setTimeout(()=>playTone(1100,0.15),90)}, success:()=>{playTone(523,0.1);setTimeout(()=>playTone(659,0.1),80);setTimeout(()=>playTone(784,0.2),160)}, download:()=>{playTone(400,0.1);setTimeout(()=>playTone(600,0.15),100)}, fail:()=>{playTone(220,0.2,'sawtooth')} };
 
-/* ================= DIRECT LINK PARAMS (v1.5 skip splash) ================= */
+/* ================= DIRECT LINK PARAMS ================= */
 function getDirectPostParam(){
   const urlParams = new URLSearchParams(window.location.search);
   if(urlParams.get('post')) return urlParams.get('post');
@@ -565,10 +565,9 @@ function getDirectPostParam(){
 }
 pendingDirectPostId = getDirectPostParam();
 
-/* ================= SPLASH (skipped if direct link) ================= */
+/* ================= SPLASH ================= */
 let splashPct=0;
 if(pendingDirectPostId){
-  // Direct link: skip splash entirely
   const sp=document.getElementById('splash');
   if(sp){ sp.style.display='none'; sp.classList.add('hide'); }
   checkAuthState();
@@ -586,7 +585,7 @@ function openMediaDB(){ return new Promise((resolve,reject)=>{ const req=indexed
 async function saveMediaIDB(key,file){ const db=await openMediaDB(); return new Promise((resolve,reject)=>{ const tx=db.transaction('files','readwrite'); tx.objectStore('files').put(file,key); tx.oncomplete=()=>resolve(URL.createObjectURL(file)); tx.onerror=()=>reject(tx.error); }); }
 async function getMediaIDB(key){ const db=await openMediaDB(); return new Promise((resolve,reject)=>{ const tx=db.transaction('files','readonly'); const req=tx.objectStore('files').get(key); req.onsuccess=()=>req.result?resolve(URL.createObjectURL(req.result)):resolve(''); req.onerror=()=>reject(req.error); }); }
 
-/* ================= PROFILE PIC PREVIEW & UPLOAD (v1.5 real pic, no URL) ================= */
+/* ================= PROFILE PIC PREVIEW & UPLOAD ================= */
 window.previewProfilePic=(input,previewId)=>{ const f=input.files[0]; if(!f) return; const el=document.getElementById(previewId); if(!el) return; el.src=URL.createObjectURL(f); el.classList.add('show'); };
 async function uploadFileToStorage(file,folder='profiles'){
   if(!file) return '';
@@ -601,7 +600,7 @@ window.showAuth=(view)=>{ ['landing','login','signup','signupAudience','signupAr
 window.comingSoon=(p)=>showToast(`${p} login is coming soon!`);
 window.toggleArtistCode=()=>{ const role=document.getElementById('loginRole').value; document.getElementById('artistCodeGroup').style.display=(role==='artist')?'block':'none'; };
 
-/* --- AUDIENCE SIGN UP --- */
+/* --- SIGN UP AUDIENCE --- */
 window.signupAudience=async()=>{
   const picFile=document.getElementById('suPhoto').files[0];
   const name=document.getElementById('suName').value.trim();
@@ -634,7 +633,7 @@ window.signupAudience=async()=>{
   },400);
 };
 
-/* --- ARTIST SIGN UP (v1.5) --- */
+/* --- SIGN UP ARTIST --- */
 window.signupArtist=async()=>{
   const picFile=document.getElementById('sarPhoto').files[0];
   const name=document.getElementById('sarName').value.trim();
@@ -648,7 +647,6 @@ window.signupArtist=async()=>{
   if(!picFile){ showToast("Profile photo is required"); showStatus("❌ Profile photo required",'bad'); return; }
   if(!name||!email||!location||!short_bio||!pass){ showToast("Fill all required fields"); showStatus("❌ Fill all required fields",'bad'); return; }
   if(pass.length<6){ showToast("Password min 6 chars"); return; }
-  // If admin pre-created an artist secret code, verify optional
   showRing('CREATING ARTIST ACCOUNT...','Uploading photo'); updateRing(35);
   let photoUrl='';
   try{ photoUrl=await uploadFileToStorage(picFile,'profiles'); }catch(e){ showToast("Photo upload failed: "+e.message.slice(0,50)); hideRing(); return; }
@@ -669,7 +667,7 @@ window.signupArtist=async()=>{
   },400);
 };
 
-/* --- ADMIN SIGN UP --- */
+/* --- SIGN UP ADMIN --- */
 window.signupAdmin=async()=>{
   const picFile=document.getElementById('saPhoto').files[0];
   const name=document.getElementById('saName').value.trim();
@@ -698,7 +696,7 @@ window.signupAdmin=async()=>{
   },300);
 };
 
-/* --- LOGIN --- */
+/* --- LOGIN (Email OR Phone + Password; Artist also needs Secret Code) --- */
 window.loginUnified=async()=>{
   const idInput=document.getElementById('loginId').value.trim();
   const pass=document.getElementById('loginPass').value;
@@ -716,9 +714,7 @@ window.loginUnified=async()=>{
   if(!found||found.password!==pass){ showToast("Account not found or wrong password."); showStatus("❌ Login failed — wrong credentials",'bad'); SFX.fail(); return; }
   if(!found.approved){ showToast("Admin account awaiting owner approval."); showStatus("⏳ Waiting for admin approval...",'warn'); return; }
   if(selectedRole==='artist'||found.role==='artist'){
-    if(!artistCode && found.role==='artist' && found.secret_code){
-      showToast("Please enter your Artist Secret Code."); showStatus("❌ Artist Secret Code required",'bad'); return;
-    }
+    if(found.role==='artist' && found.secret_code && !artistCode){ showToast("Please enter your Artist Secret Code."); showStatus("❌ Artist Secret Code required",'bad'); return; }
     if(found.secret_code && artistCode && found.secret_code!==artistCode){ showToast("Invalid Artist Secret Code!"); showStatus("❌ Invalid Artist Secret Code",'bad'); return; }
   }
   currentUser=found; localStorage.setItem('tc_user',JSON.stringify(currentUser)); SFX.success();
@@ -727,17 +723,66 @@ window.loginUnified=async()=>{
   enterApp();
 };
 
-window.requestReset=async()=>{ const email=document.getElementById('rsEmail').value.trim(); if(!email){ showToast("Enter email"); return; } const reqs=localGet('resets',[]); reqs.push({email,status:'pending',id:Date.now()}); localSet('resets',reqs); try{await sb('reset_requests',{method:'POST',body:JSON.stringify({email,status:'pending'})});}catch(e){} showToast("Reset request sent to admin."); showStatus("🔔 Request sent to admin",'ok'); showAuth('login'); };
+/* ================= PASSWORD RESET — OPTION A (Part 2 UNTOUCHED) ================= */
+window.requestReset=async()=>{
+  const idInput=document.getElementById('rsEmail').value.trim();
+  if(!idInput){ showToast("Enter your Email or Phone number"); return; }
+  const newReq={id:'rst-'+Date.now(),email_or_phone:idInput,email:idInput,phone:idInput,status:'pending',code:'',created_at:Date.now()};
+  const reqs=localGet('resets',[]); reqs.push(newReq); localSet('resets',reqs);
+  try{ await sb('reset_requests',{method:'POST',body:JSON.stringify({email:idInput,status:'pending',created_at:Date.now()})}); }catch(e){}
+  const notif={to_user:'admin',text_content:`Password reset requested by ${idInput} — generate code & send by phone.`,type:'reset',read:false,created_at:Date.now()};
+  const nList=localGet('notifications',[]); nList.push(notif); localSet('notifications',nList);
+  try{ await sb('notifications',{method:'POST',body:JSON.stringify(notif)}); }catch(e){}
+  showToast("Reset request sent! Admin will send your code to your phone.");
+  showStatus("🔔 Reset request sent to Admin",'ok');
+  SFX.notif();
+};
+
+window.completeResetWithCurrentInputs=async()=>{
+  const idInput=(document.getElementById('rsEmail')?.value||'').trim();
+  const code=(document.getElementById('rcCode')?.value||'').trim();
+  const newPass=(document.getElementById('rcNewPass')?.value||'');
+  if(!idInput||!code||!newPass){ showToast("Fill Email/Phone, Code and New Password"); return; }
+  if(newPass.length<6){ showToast("Password min 6 chars"); return; }
+  const reqs=localGet('resets',[]);
+  const req=reqs.slice().reverse().find(r=>(r.email_or_phone||r.email||r.phone)===idInput && String(r.code)===String(code) && r.status==='code_sent');
+  if(!req){ showToast("Invalid or expired reset code!"); showStatus("❌ Invalid reset code",'bad'); SFX.fail(); return; }
+  let found=null;
+  try{ const rows=await sb(`profiles?or=(email.eq.${encodeURIComponent(idInput)},phone.eq.${encodeURIComponent(idInput)})&select=*`); found=rows[0]; }catch(e){ const users=localGet('users',[]); found=users.find(u=>u.email.toLowerCase()===idInput.toLowerCase()||u.phone===idInput); }
+  if(found){ found.password=newPass; try{ await sb(`profiles?id=eq.${encodeURIComponent(found.id)}`,{method:'PATCH',body:JSON.stringify({password:newPass})}); }catch(e){} }
+  const users=localGet('users',[]); const lu=users.find(u=>u.email.toLowerCase()===idInput.toLowerCase()||u.phone===idInput); if(lu){ lu.password=newPass; localSet('users',users); }
+  req.status='done'; req.used_at=Date.now(); localSet('resets',reqs);
+  SFX.success(); showToast("Password reset successfully! Log in with your new password."); showStatus("✅ Password updated",'ok'); showAuth('login');
+};
+
+function injectResetCompletionFields(){
+  const resetBox=document.getElementById('authReset');
+  if(!resetBox) return;
+  if(resetBox.dataset.injected==='1') return;
+  resetBox.dataset.injected='1';
+  const title=resetBox.querySelector('.auth-section-title');
+  if(title) title.textContent='PASSWORD RESET (Email OR Phone)';
+  const firstLabel=resetBox.querySelector('label');
+  if(firstLabel) firstLabel.textContent='Your Email OR Phone Number';
+  const firstInput=resetBox.querySelector('#rsEmail');
+  if(firstInput) firstInput.placeholder='you@example.com or 265991234567';
+  const oldBtn=resetBox.querySelector('.auth-btn');
+  if(oldBtn) oldBtn.textContent='1. Request Reset Code from Admin';
+  const extra=document.createElement('div');
+  extra.innerHTML=`
+    <div class="form-group" style="margin-top:14px"><label>Reset Code (sent by Admin to your phone)</label><input id="rcCode" placeholder="6-digit code from Admin" inputmode="numeric"></div>
+    <div class="form-group"><label>New Password (min 6 chars)</label><input id="rcNewPass" type="password" placeholder="New password"></div>
+    <button class="auth-btn btn-gold" onclick="completeResetWithCurrentInputs()">2. Complete Password Reset</button>
+  `;
+  const backLink=resetBox.querySelector('.auth-link');
+  if(backLink){ resetBox.insertBefore(extra, backLink); } else { resetBox.appendChild(extra); }
+}
+setTimeout(injectResetCompletionFields, 300);
 
 function checkAuthState(){
   const saved=localStorage.getItem('tc_user');
   if(saved){ try{ currentUser=JSON.parse(saved); enterApp(); return; }catch{} }
-  if(pendingDirectPostId){
-    // Not logged in but direct link: show auth (can't bypass account check)
-    document.getElementById('auth').classList.add('show');
-  } else {
-    document.getElementById('auth').classList.add('show');
-  }
+  document.getElementById('auth').classList.add('show');
 }
 
 function enterApp(){
@@ -745,7 +790,6 @@ function enterApp(){
   document.getElementById('app').classList.add('show');
   renderNav();
   if(pendingDirectPostId){
-    // v1.5 Direct Link: jump straight to post without splash/loading
     const pid=pendingDirectPostId; pendingDirectPostId=null;
     const posts=localGet('posts',[]);
     const p=posts.find(x=>x.id===pid||('post-'+x.id)===pid);
@@ -761,7 +805,6 @@ function enterApp(){
 }
 
 function handleDirectLink(){ const pid=getDirectPostParam(); if(!pid) return; const posts=localGet('posts',[]); const p=posts.find(x=>x.id===pid||('post-'+x.id)===pid); if(p){ pendingDirectPostId=pid; } }
-
 function checkUpdateBanner(){ const latestUpdate=localGet('latest_update',null); if(latestUpdate&&!localStorage.getItem('tc_dismissed_update_'+latestUpdate.id)){ document.getElementById('updateBannerText').textContent=`🔔 ${latestUpdate.text}`; document.getElementById('updateBanner').classList.add('show'); } }
 window.dismissUpdateBanner=()=>{ const latestUpdate=localGet('latest_update',null); if(latestUpdate) localStorage.setItem('tc_dismissed_update_'+latestUpdate.id,'1'); document.getElementById('updateBanner').classList.remove('show'); };
 
@@ -774,12 +817,10 @@ window.closeSearch=()=>document.getElementById('searchOverlay').classList.remove
 window.runSearch=async()=>{ const q=document.getElementById('searchInput').value.trim().toLowerCase(); const box=document.getElementById('searchResults'); const posts=localGet('posts',[]); if(!q){ box.innerHTML=posts.slice().reverse().slice(0,10).map(p=>`<div class="pending-item" onclick="closeSearch();jumpToPost('${p.id}','${p.type}')"><strong>${p.title}</strong><span class="badge-role">${p.type}</span></div>`).join('')||'<div class="empty"><p>Type to search...</p></div>'; return; } const filtered=posts.filter(p=>(p.title||'').toLowerCase().includes(q)||(p.text_content||'').toLowerCase().includes(q)||(p.author_name||'').toLowerCase().includes(q)||(p.tags||[]).some(t=>t.toLowerCase().includes(q))); if(!filtered.length){box.innerHTML='<div class="empty"><p>No results found.</p></div>';return;} box.innerHTML=filtered.map(p=>`<div class="pending-item" onclick="closeSearch();jumpToPost('${p.id}','${p.type}')"><div><strong>${p.title}</strong><br><span style="font-size:11px;color:var(--txt-2)">${p.author_name} · ${p.type}</span></div><span class="badge-role">Open</span></div>`).join(''); };
 window.jumpToPost=(postId,type)=>{ const sec=type==='biography'?'A':type==='video'?'B':type==='short'?'S':'C'; switchSection(sec); setTimeout(()=>{ const el=document.getElementById('post-'+postId); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); autoPlayPost(postId); },450); };
 
-/* Auto-play for direct link (audio, video, short clip — NOT normal music video auto unless link) */
 function autoPlayPost(postId){
   const postEl=document.getElementById('post-'+postId);
   if(!postEl) return;
-  const vid=postEl.querySelector('video');
-  const aud=postEl.querySelector('audio');
+  const vid=postEl.querySelector('video'); const aud=postEl.querySelector('audio');
   if(vid){ vid.muted=true; vid.play().catch(()=>{}); }
   else if(aud){ const id=aud.id.replace('aud-',''); expandAudio(id, postEl.querySelector('.audio-mini')); setTimeout(()=>{ const a=document.getElementById('aud-'+id); const btn=document.getElementById('playbtn-'+id); if(a){ a.play().catch(()=>{}); if(btn) btn.textContent='⏸'; } },300); }
 }
@@ -791,14 +832,11 @@ function setCustom(cfg){ localSet('site_custom',cfg); try{ sb('site_config',{met
 
 window.cycleTextSize=()=>{ currentFontIdx=(currentFontIdx+1)%FONT_SCALES.length; sessionStorage.setItem('tc_font_idx',currentFontIdx); document.documentElement.style.setProperty('--font-scale',FONT_SCALES[currentFontIdx]); showToast("Text size: "+["Small","Normal","Large","XL"][currentFontIdx]); SFX.copy(); };
 
-/* ================= NAV (v1.5: Artist gets Upload; Short Clips section 'S') ================= */
+/* ================= NAV ================= */
 function renderNav(){
   const cfg=getCustom(); const secNav=document.getElementById('secNav'); const bottomNav=document.getElementById('bottomNav');
-  const isAdmin=['owner','admin'].includes(currentUser?.role);
-  const isArtist=currentUser?.role==='artist';
-  const tabs = isAdmin
-    ? [{id:'A',icon:'📖',name:'Biography'},{id:'B',icon:'🎬',name:'Videos'},{id:'C',icon:'🎵',name:'Audios'},{id:'S',icon:'⚡',name:'Clips'},{id:'D',icon:cfg.actions.upload.icon,name:cfg.actions.upload.label},{id:'E',icon:cfg.actions.settings.icon,name:cfg.actions.settings.label}]
-    : isArtist
+  const isAdmin=['owner','admin'].includes(currentUser?.role); const isArtist=currentUser?.role==='artist';
+  const tabs = (isAdmin||isArtist)
     ? [{id:'A',icon:'📖',name:'Biography'},{id:'B',icon:'🎬',name:'Videos'},{id:'C',icon:'🎵',name:'Audios'},{id:'S',icon:'⚡',name:'Clips'},{id:'D',icon:cfg.actions.upload.icon,name:cfg.actions.upload.label},{id:'E',icon:cfg.actions.settings.icon,name:cfg.actions.settings.label}]
     : [{id:'A',icon:'📖',name:'Biography'},{id:'B',icon:'🎬',name:'Videos'},{id:'C',icon:'🎵',name:'Audios'},{id:'S',icon:'⚡',name:'Clips'},{id:'D',icon:cfg.actions.contact.icon,name:cfg.actions.contact.label},{id:'E',icon:cfg.actions.settings.icon,name:cfg.actions.settings.label}];
   secNav.innerHTML=tabs.map(t=>`<button class="sec-tab ${currentSection===t.id?'active':''}" onclick="switchSection('${t.id}')"><span>${t.icon}</span><span>${t.name}</span></button>`).join('');
@@ -806,7 +844,7 @@ function renderNav(){
 }
 window.switchSection=async(id)=>{ currentSection=id; renderNav(); await renderSection(id); };
 
-/* ================= SECTIONS & FEED ================= */
+/* ================= FEED ================= */
 const feed=document.getElementById('feed');
 async function renderSection(sec){
   if(sec==='A') await loadFeed('biography');
@@ -815,7 +853,6 @@ async function renderSection(sec){
   else if(sec==='S') await loadFeed('short');
   else if(sec==='D'){ if(['owner','admin','artist'].includes(currentUser.role)) renderUploadAdmin(); else renderContact(); }
   else if(sec==='E') renderSettings();
-  // Setup IntersectionObserver for short clip auto-play
   setTimeout(setupShortClipObservers, 400);
 }
 
@@ -835,8 +872,7 @@ function topFanBadgeHTML(authorId){ if(!currentUser) return ''; const topFans=lo
 
 async function buildPostCard(post){
   const cfg=getCustom(); const div=document.createElement('div'); div.className='post'; div.id='post-'+post.id;
-  const roleBadge=badgeHTML(post.author_role);
-  const topFanBadge=topFanBadgeHTML(post.author_id);
+  const roleBadge=badgeHTML(post.author_role); const topFanBadge=topFanBadgeHTML(post.author_id);
   const tagsHTML=(post.tags||[]).map(t=>`<span class="tag">#${t}</span>`).join('');
   let mediaURL=post.media_url||''; let artURL=post.artwork_url||''; let shortURL=post.short_video_url||'';
   if(post.media_idb_key&&!mediaURL){try{mediaURL=await getMediaIDB(post.media_idb_key);}catch{}}
@@ -875,27 +911,21 @@ async function buildPostCard(post){
   return div;
 }
 
-/* ================= SHORT CLIP AUTO-PLAY (v1.5) ================= */
+/* ================= SHORT CLIP AUTO-PLAY ================= */
 let shortClipObserver=null;
 function setupShortClipObservers(){
   if(shortClipObserver) shortClipObserver.disconnect();
   const vids=document.querySelectorAll('video.short-clip-video');
   if(!vids.length) return;
   shortClipObserver=new IntersectionObserver((entries)=>{
-    entries.forEach(en=>{
-      const v=en.target;
-      if(en.isIntersecting && en.intersectionRatio>=0.55){ v.muted=true; v.play().catch(()=>{}); }
-      else { v.pause(); }
-    });
+    entries.forEach(en=>{ const v=en.target; if(en.isIntersecting && en.intersectionRatio>=0.55){ v.muted=true; v.play().catch(()=>{}); } else { v.pause(); } });
   },{threshold:[0,0.55,0.9]});
   vids.forEach(v=>shortClipObserver.observe(v));
 }
 window.toggleShortMute=(vid)=>{ vid.muted=!vid.muted; showToast(vid.muted?'🔇 Muted':'🔊 Sound On'); };
 
-/* ================= INCREMENT VIEW ================= */
+/* ================= INCREMENT VIEW / AUDIO ================= */
 function incrementView(postId){ const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(p){ p.views=(p.views||0)+1; localSet('posts',posts); try{sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({views:p.views})});}catch(e){} } }
-
-/* ================= AUDIO EXPAND ================= */
 window.expandAudio=(postId,miniEl)=>{ const card=document.getElementById('audiocard-'+postId); if(!card) return; card.classList.toggle('open'); if(card.classList.contains('open')){ if(miniEl) miniEl.style.display='none'; } };
 window.collapseAudio=(postId)=>{ const card=document.getElementById('audiocard-'+postId); if(card) card.classList.remove('open'); const mini=card?.previousElementSibling; if(mini) mini.style.display='flex'; };
 window.switchTrack=(postId,idx)=>{ const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(!p||!p.extra_tracks||!p.extra_tracks[idx]) return; const t=p.extra_tracks[idx]; const a=document.getElementById('aud-'+postId); if(a){ a.src=t.url; a.play(); document.getElementById('playbtn-'+postId).textContent='⏸'; } document.getElementById('trk-'+postId).textContent=t.title; document.querySelectorAll(`.audio-card[data-postid="${postId}"] .track-row`).forEach((r,i)=>r.classList.toggle('active',i===idx)); };
@@ -910,33 +940,20 @@ window.audioEnded=(id)=>{ const btn=document.getElementById('playbtn-'+id); if(b
 /* ================= LIKE ================= */
 window.toggleLikeInline=async(postId,type)=>{ const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(!p) return; p.likes=p.likes||[]; const wasLiked=p.likes.includes(currentUser.id); if(wasLiked) p.likes=p.likes.filter(x=>x!==currentUser.id); else { p.likes.push(currentUser.id); SFX.like(); } localSet('posts',posts); const card=document.getElementById('post-'+postId); if(card){ const btn=card.querySelector('.act-btn.liked, .act-btn'); if(btn){ btn.classList.toggle('liked',!wasLiked); } const lc=document.getElementById('likecount-'+postId); if(lc) lc.textContent=fmtNum(p.likes.length); const stats=card.querySelector('.post-stats-bar'); if(stats){ stats.innerHTML=`<span>👁 ${fmtNum(p.views||0)} views</span><span>❤ ${fmtNum(p.likes.length)} likes</span><span>🔗 ${fmtNum(p.shares||0)} shares</span><span>⬇ ${fmtNum(p.downloads||0)} downloads</span>`; } } try{ await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({likes:p.likes})}); }catch(e){} };
 
-/* ================= FOLLOW (v1.5: ➕️ tap follow, long-press 5s -> Follow + Favourite + 🌟 Top Fan) ================= */
+/* ================= FOLLOW ➕️ + LONG PRESS TOP FAN ================= */
 let followPressTimer=null, followLongFired=false;
-window.startFollowPress=(e,artistId,artistName)=>{
-  followLongFired=false;
-  if(followPressTimer) clearTimeout(followPressTimer);
-  followPressTimer=setTimeout(()=>{ followLongFired=true; setTopFanAndAuto(artistId,artistName); }, 800); // hold up to 5s max; 0.8s is responsive, safe
-};
-window.endFollowPress=(e)=>{
-  if(followPressTimer){ clearTimeout(followPressTimer); followPressTimer=null; }
-  if(followLongFired){ if(e&&e.preventDefault) e.preventDefault(); followLongFired=false; }
-};
+window.startFollowPress=(e,artistId,artistName)=>{ followLongFired=false; if(followPressTimer) clearTimeout(followPressTimer); followPressTimer=setTimeout(()=>{ followLongFired=true; setTopFanAndAuto(artistId,artistName); }, 800); };
+window.endFollowPress=(e)=>{ if(followPressTimer){ clearTimeout(followPressTimer); followPressTimer=null; } if(followLongFired){ if(e&&e.preventDefault) e.preventDefault(); followLongFired=false; } };
 window.longPressFollow=(e,artistId,artistName)=>{ e.preventDefault(); setTopFanAndAuto(artistId,artistName); };
 
 function setTopFanAndAuto(artistId,artistName){
   if(!currentUser) return;
-  // 1) Follow
   let follows=localGet('follows',[]);
-  const exists=follows.some(f=>f.follower_id===currentUser.id&&f.artist_id===artistId);
-  if(!exists){ follows.push({id:'fol-'+Date.now(),follower_id:currentUser.id,follower_name:currentUser.name,artist_id:artistId,artist_name:artistName,created_at:Date.now()}); localSet('follows',follows); }
-  // 2) Add all artist posts to favourites
-  const posts=localGet('posts',[]);
-  let favs=localGet('favourites',[]);
+  if(!follows.some(f=>f.follower_id===currentUser.id&&f.artist_id===artistId)){ follows.push({id:'fol-'+Date.now(),follower_id:currentUser.id,follower_name:currentUser.name,artist_id:artistId,artist_name:artistName,created_at:Date.now()}); localSet('follows',follows); }
+  const posts=localGet('posts',[]); let favs=localGet('favourites',[]);
   posts.filter(p=>p.author_id===artistId).forEach(p=>{ if(!favs.some(f=>f.user_id===currentUser.id&&f.post_id===p.id)){ favs.push({id:'fav-'+Date.now()+'-'+Math.floor(Math.random()*999),user_id:currentUser.id,post_id:p.id,created_at:Date.now()}); } });
   localSet('favourites',favs);
-  // 3) Mark Top Fan
-  const topFans=localGet('top_fans',{});
-  topFans[artistId]=topFans[artistId]||[];
+  const topFans=localGet('top_fans',{}); topFans[artistId]=topFans[artistId]||[];
   if(!topFans[artistId].includes(currentUser.id)) topFans[artistId].push(currentUser.id);
   localSet('top_fans',topFans);
   SFX.success(); showToast(`🌟 You are the Top Fan of ${artistName}! Followed + Added to Favourites`);
@@ -969,46 +986,27 @@ async function loadComments(postId){ const list=document.getElementById('comment
 window.replyComment=(postId,parentId,replyName)=>{ const input=document.getElementById('cinput-'+postId); if(!input) return; input.value='@'+replyName+' '; input.focus(); input.dataset.parentId=parentId; };
 window.addComment=async(postId)=>{ const input=document.getElementById('cinput-'+postId); const text=input.value.trim(); if(!text) return; const newC={post_id:postId,user_id:currentUser.id,name:currentUser.name,role:currentUser.role,photo:currentUser.bio_photo||'',text_content:text,parent_id:input.dataset.parentId||null,created_at:Date.now()}; const localComments=localGet('comments',[]); localComments.push(newC); localSet('comments',localComments); try{await sb('comments',{method:'POST',body:JSON.stringify(newC)});}catch(e){} input.value=''; input.dataset.parentId=''; SFX.comment(); loadComments(postId); };
 
-/* ================= SHARE & DOWNLOAD FIX (v1.5 real blob save) ================= */
-window.sharePost=async(postId,title)=>{
-  const url=`${window.location.origin}${window.location.pathname}?post=${postId}#post-${postId}`;
-  const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId);
-  if(p){ p.shares=(p.shares||0)+1; localSet('posts',posts); try{await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({shares:p.shares})});}catch(e){} }
-  if(navigator.share){ try{await navigator.share({title,url});}catch{} }
-  else { await navigator.clipboard.writeText(url); showToast("Link copied — opens straight to content!"); SFX.copy(); showStatus("🔗 Link copied",'ok'); }
-};
+/* ================= SHARE & DOWNLOAD ================= */
+window.sharePost=async(postId,title)=>{ const url=`${window.location.origin}${window.location.pathname}?post=${postId}#post-${postId}`; const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(p){ p.shares=(p.shares||0)+1; localSet('posts',posts); try{await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({shares:p.shares})});}catch(e){} } if(navigator.share){ try{await navigator.share({title,url});}catch{} } else { await navigator.clipboard.writeText(url); showToast("Link copied — opens straight to content!"); SFX.copy(); showStatus("🔗 Link copied",'ok'); } };
 
 window.downloadPost=async(type,url,title,postId)=>{
   if(!url) return showToast("No media to download");
   const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId);
   const artUrl=p?(p.artwork_url||''):'';
-  const artIdb=p?(p.art_idb_key||''):'';
   const safeTitle=((title||'media').replace(/[^a-zA-Z0-9 _-]/g,'').trim()||'media');
   const ext=type==='audio'?'.mp3':type==='video'?'.mp4':type==='short'?'.mp4':'.jpg';
   const suffix=type==='audio'?' — Official Music Audios | TeamCrazy Media':type==='video'?' — Official Music Videos | TeamCrazy Media':type==='short'?' — Short Clip | TeamCrazy Media':' — TeamCrazy Media';
   showRing('DOWNLOADING...', title||'media'); updateRing(25);
   try{
-    // Real blob fetch so Chrome respects filename
-    const res=await fetch(url,{mode:'cors'});
-    if(!res.ok) throw new Error('fetch failed');
+    const res=await fetch(url,{mode:'cors'}); if(!res.ok) throw new Error('fetch failed');
     const blob=await res.blob(); updateRing(60);
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a'); a.href=blobUrl; a.download=safeTitle+suffix+ext; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(blobUrl),4000);
-    updateRing(80);
-    // Artwork download for audio
-    if(type==='audio' && artUrl){
-      try{
-        const ares=await fetch(artUrl,{mode:'cors'}); const ablob=await ares.blob(); const aurl=URL.createObjectURL(ablob);
-        const a2=document.createElement('a'); a2.href=aurl; a2.download=safeTitle+' — Artwork | TeamCrazy Media.jpg'; document.body.appendChild(a2); a2.click(); a2.remove();
-        setTimeout(()=>URL.revokeObjectURL(aurl),4000);
-      }catch(e){}
-    }
-    updateRing(100);
-    setTimeout(()=>{ hideRing(); SFX.download(); showToast("Downloaded successfully"); showStatus("✅ Download complete",'ok'); },350);
+    setTimeout(()=>URL.revokeObjectURL(blobUrl),4000); updateRing(80);
+    if(type==='audio' && artUrl){ try{ const ares=await fetch(artUrl,{mode:'cors'}); const ablob=await ares.blob(); const aurl=URL.createObjectURL(ablob); const a2=document.createElement('a'); a2.href=aurl; a2.download=safeTitle+' — Artwork | TeamCrazy Media.jpg'; document.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(()=>URL.revokeObjectURL(aurl),4000); }catch(e){} }
+    updateRing(100); setTimeout(()=>{ hideRing(); SFX.download(); showToast("Downloaded successfully"); showStatus("✅ Download complete",'ok'); },350);
     if(p){ p.downloads=(p.downloads||0)+1; localSet('posts',posts); try{await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({downloads:p.downloads})});}catch(e){} }
   }catch(err){
-    // Fallback anchor download
     const a=document.createElement('a'); a.href=url; a.download=safeTitle+suffix+ext; a.target='_blank'; document.body.appendChild(a); a.click(); a.remove();
     updateRing(100); setTimeout(()=>{ hideRing(); SFX.download(); showToast("Download started"); },300);
   }
@@ -1017,26 +1015,20 @@ window.downloadPost=async(type,url,title,postId)=>{
 /* ================= BOOST ================= */
 window.boostPost=async(postId)=>{ const notif={to_user:'admin',text_content:`Artist ${currentUser.name} requested BOOST for post ${postId}`,type:'boost',read:false,created_at:Date.now()}; const localNotifs=localGet('notifications',[]); localNotifs.push(notif); localSet('notifications',localNotifs); try{await sb('notifications',{method:'POST',body:JSON.stringify(notif)});}catch(e){} showToast("Boost request sent to admin!"); showStatus("🔔 Request sent to admin",'ok'); SFX.notif(); };
 
-/* ================= ARTIST PROFILE + EXTERNAL LINKS (v1.5) ================= */
+/* ================= ARTIST PROFILE + SOCIAL LINKS ================= */
 window.openArtistProfile=async(artistId)=>{
   const posts=localGet('posts',[]).filter(p=>p.author_id===artistId);
   if(!posts.length){ showToast("No artist posts yet"); return; }
-  const artistName=posts[0].author_name;
-  const artistPhoto=posts[0].author_photo;
-  // Try to pull profile row from Supabase/local for bio, location, socials
-  let prof=null;
-  try{ const rows=await sb(`profiles?id=eq.${encodeURIComponent(artistId)}&select=*`); prof=rows[0]; }catch(e){}
+  const artistName=posts[0].author_name; const artistPhoto=posts[0].author_photo;
+  let prof=null; try{ const rows=await sb(`profiles?id=eq.${encodeURIComponent(artistId)}&select=*`); prof=rows[0]; }catch(e){}
   if(!prof){ const users=localGet('users',[]); prof=users.find(u=>u.id===artistId); }
-  const bio=(prof&&prof.short_bio)||posts[0].author_bio||'';
-  const loc=(prof&&prof.location)||'';
-  const socials=(prof&&prof.social_links)||{};
+  const bio=(prof&&prof.short_bio)||posts[0].author_bio||''; const loc=(prof&&prof.location)||''; const socials=(prof&&prof.social_links)||{};
   const socialHTML=Object.keys(socials).filter(k=>socials[k]).map(k=>`<a class="social-pill" href="${socials[k]}" target="_blank" rel="noopener">🔗 ${k}</a>`).join('');
-  const follows=localGet('follows',[]).filter(f=>f.artist_id===artistId);
-  const isFollowing=follows.some(f=>f.follower_id===currentUser.id);
+  const follows=localGet('follows',[]).filter(f=>f.artist_id===artistId); const isFollowing=follows.some(f=>f.follower_id===currentUser.id);
   openModal(`<h3>🎶 Artist Profile</h3><div class="artist-profile-head"><div class="post-avatar">${artistPhoto?`<img src="${artistPhoto}">`:(artistName?artistName[0].toUpperCase():'?')}</div><div><strong>${artistName}</strong> <span class="vbadge artist">🎶</span><br><span class="artist-meta-line">${follows.length} followers · ${posts.length} posts</span>${loc?`<br><span class="artist-meta-line">📍 ${loc}</span>`:''}</div></div>${bio?`<div class="post-text" style="margin-bottom:8px">${bio}</div>`:''}${socialHTML?`<div class="social-links-row">${socialHTML}</div>`:''}<div class="dash-section-title">All Posts</div>${posts.map(p=>`<div class="pending-item" onclick="closeModal();jumpToPost('${p.id}','${p.type}')"><div><strong>${p.title}</strong><br><span style="font-size:11px;color:var(--txt-2)">${p.type}</span></div><span class="badge-role">Open</span></div>`).join('')}<div class="modal-actions"><button class="btn-edit" onclick="toggleFollow('${artistId}','${artistName}');closeModal();">${isFollowing?'★ Following':'➕ Follow'}</button><button class="btn-del" onclick="closeModal()">Close</button></div>`);
 };
 
-/* ================= CATEGORIES & UPLOAD (v1.5: Artist posts Audio/Video/Short only; Admin also Bio) ================= */
+/* ================= CATEGORIES & UPLOAD ================= */
 const CATEGORIES = { video:["Music Video","Live Performance","Behind The Scenes","Lyric Video","Documentary"], audio:["Single","Amapiano","Afrobeat","Gospel","Hip-Hop","R&B","Dancehall"], biography:["Biography","Podcast","History","Story"], short:["Short Clip","Teaser","Freestyle","Behind The Scenes"] };
 function renderUploadAdmin(){
   const isArtist=currentUser.role==='artist';
@@ -1046,10 +1038,7 @@ function renderUploadAdmin(){
   feed.innerHTML=`<div class="upload-box"><h3>⬆ Upload Content ${isArtist?'(Artist)':''}</h3><div class="form-group"><label>Content Type</label><select id="upType" onchange="onUploadTypeChange()">${typeOptions}</select></div><div class="form-group"><label>Category</label><select id="upCategory"></select></div><div class="form-group"><label>Title</label><input id="upTitle" placeholder="Enter title"></div><div class="form-group"><label>Description / Text</label><textarea id="upText" rows="3" placeholder="Write something..."></textarea></div><div class="form-group"><label>Hashtags</label><input id="upTags" placeholder="mood, afrobeat, Malawi"></div><div class="form-group"><label>Mentions (@artist)</label><input id="upMentions" placeholder="@artist1, @artist2"></div><div class="form-group"><label>Artwork / Cover Image</label><input type="file" id="upArt" accept="image/*" onchange="previewFile(this,'artPrev')"></div><div class="preview-box" id="artPrev" style="display:none"></div><div class="form-group" id="releaseTypeGroup" style="display:none"><label>Release Type</label><select id="upRelease" onchange="onReleaseTypeChange()"><option value="single">Single</option><option value="ep">EP</option><option value="album">Album</option></select></div><div id="tracksBox"></div><div class="progress-wrap" id="upProg" style="display:none"><div class="progress-bar"><div id="upProgBar"></div></div><div class="progress-text" id="upProgTxt">0%</div></div><button class="auth-btn btn-gold" onclick="publishPost()">Publish Post</button></div>`;
   onUploadTypeChange();
 }
-window.onUploadTypeChange=()=>{
-  const type=document.getElementById('upType').value; const catSel=document.getElementById('upCategory'); const cats=CATEGORIES[type]||[]; catSel.innerHTML=cats.map(c=>`<option value="${c}">${c}</option>`).join('');
-  document.getElementById('releaseTypeGroup').style.display=(type==='audio')?'block':'none'; onReleaseTypeChange();
-};
+window.onUploadTypeChange=()=>{ const type=document.getElementById('upType').value; const catSel=document.getElementById('upCategory'); const cats=CATEGORIES[type]||[]; catSel.innerHTML=cats.map(c=>`<option value="${c}">${c}</option>`).join(''); document.getElementById('releaseTypeGroup').style.display=(type==='audio')?'block':'none'; onReleaseTypeChange(); };
 window.onReleaseTypeChange=()=>{
   const type=document.getElementById('upType').value; const rel=document.getElementById('upRelease')?document.getElementById('upRelease').value:'single'; const box=document.getElementById('tracksBox');
   if(type==='short'){ box.innerHTML=`<div class="form-group"><label>Short Video / Clip File (auto-plays in Clips section)</label><input type="file" id="upMedia" accept="video/*" onchange="previewFile(this,'mediaPrev')"></div><div class="preview-box" id="mediaPrev" style="display:none"></div>`; return; }
@@ -1114,18 +1103,14 @@ async function uploadToSupabase(file){ const safeName=`${Date.now()}_${file.name
 function renderContact(){ feed.innerHTML=`<div class="upload-box"><h3>📩 Contact Admin</h3><div class="form-group"><label>Topic</label><select id="ctType"><option>Booking</option><option>Promotion</option><option>Assistance</option><option>Report</option></select></div><div class="form-group"><label>Message</label><textarea id="ctMsg" rows="4" placeholder="Write your message to admin..."></textarea></div><button class="auth-btn btn-primary" onclick="sendContact()">Send to Admin</button></div>`; }
 window.sendContact=async()=>{ const msg=document.getElementById('ctMsg').value.trim(); const type=document.getElementById('ctType').value; if(!msg) return showToast("Write a message"); const notif={to_user:'admin',text_content:`${type} from ${currentUser.name}: ${msg}`,type:'contact',read:false,created_at:Date.now()}; const localNotifs=localGet('notifications',[]); localNotifs.push(notif); localSet('notifications',localNotifs); try{await sb('notifications',{method:'POST',body:JSON.stringify(notif)});}catch(e){} showToast("Message sent to admin!"); showStatus("🔔 Request sent to admin",'ok'); SFX.notif(); };
 
-/* ================= SETTINGS (v1.5: Admin identical to Owner, Edit Public Details, Artist Socials) ================= */
+/* ================= SETTINGS ================= */
 function renderSettings(){
   const isAdmin=['owner','admin'].includes(currentUser.role); const isArtist=currentUser.role==='artist'; const cfg=getCustom(); let dashboardHTML='';
   if(isAdmin){
     const users=localGet('users',[]); const posts=localGet('posts',[]); const comments=localGet('comments',[]);
-    const audienceCount=users.filter(u=>u.role==='audience').length+1;
-    const adminCount=users.filter(u=>u.role==='admin').length+1;
-    const artistCount=users.filter(u=>u.role==='artist').length;
-    const totalLikes=posts.reduce((a,p)=>a+(p.likes?.length||0),0);
-    const totalViews=posts.reduce((a,p)=>a+(p.views||0),0);
-    const totalDownloads=posts.reduce((a,p)=>a+(p.downloads||0),0);
-    const pendingAdmins=users.filter(u=>!u.approved).length; const pendingResets=localGet('resets',[]).length;
+    const audienceCount=users.filter(u=>u.role==='audience').length+1; const adminCount=users.filter(u=>u.role==='admin').length+1; const artistCount=users.filter(u=>u.role==='artist').length;
+    const totalLikes=posts.reduce((a,p)=>a+(p.likes?.length||0),0); const totalViews=posts.reduce((a,p)=>a+(p.views||0),0); const totalDownloads=posts.reduce((a,p)=>a+(p.downloads||0),0);
+    const pendingAdmins=users.filter(u=>!u.approved).length; const pendingResets=localGet('resets',[]).filter(r=>r.status!=='done').length;
     dashboardHTML=`<div class="settings-list"><div class="setting-item"><strong>📊 Master Admin Dashboard (v${cfg.version})</strong></div><div class="dash-grid"><div class="dash-card"><div class="dc-num">${fmtNum(audienceCount)}</div><div class="dc-label">Audience</div></div><div class="dash-card"><div class="dc-num">${fmtNum(adminCount)}</div><div class="dc-label">Admins</div></div><div class="dash-card"><div class="dc-num">${fmtNum(artistCount)}</div><div class="dc-label">Artists</div></div><div class="dash-card"><div class="dc-num">${fmtNum(posts.length)}</div><div class="dc-label">Total Posts</div></div><div class="dash-card"><div class="dc-num">${fmtNum(totalLikes)}</div><div class="dc-label">Likes</div></div><div class="dash-card"><div class="dc-num">${fmtNum(totalViews)}</div><div class="dc-label">Views</div></div><div class="dash-card"><div class="dc-num">${fmtNum(comments.length)}</div><div class="dc-label">Comments</div></div><div class="dash-card"><div class="dc-num">${fmtNum(totalDownloads)}</div><div class="dc-label">Downloads</div></div></div><div class="dash-section-title">⚡ Quick Admin Controls</div><div class="setting-item"><span>🛠 Edit Tools / Pages (Builder)</span><button class="gold" onclick="openEditTools()">Open</button></div><div class="setting-item"><span>Approve / Decline Admins <span class="cnt ${pendingAdmins===0?'zero':''}">${pendingAdmins}</span></span><button class="gold" onclick="toggleAccordion('pendingAdminsBox')">Open</button></div><div class="accordion-body" id="pendingAdminsBox"></div><div class="setting-item"><span>Password Reset Requests <span class="cnt ${pendingResets===0?'zero':''}">${pendingResets}</span></span><button class="gold" onclick="toggleAccordion('resetBox')">Open</button></div><div class="accordion-body" id="resetBox"></div><div class="setting-item"><span>Manage All Posts (Edit/Delete)</span><button class="gold" onclick="toggleAccordion('managePostsBox')">Open</button></div><div class="accordion-body" id="managePostsBox"></div><div class="setting-item"><span>Manage Members</span><button class="gold" onclick="toggleAccordion('manageMembersBox')">Open</button></div><div class="accordion-body" id="manageMembersBox"></div><div class="setting-item"><span>Register New Admin</span><button class="gold" onclick="openRegisterAdmin()">Open</button></div><div class="setting-item"><span>Broadcast Site Update Notice</span><button class="gold" onclick="broadcastUpdate()">Send</button></div><div class="setting-item"><span>Create Artist Account (Secret Code)</span><button class="gold" onclick="openCreateArtist()">Create</button></div><div class="setting-item"><span>Clear Local Media Cache</span><button class="danger" onclick="clearLocalCache()">Clear Cache</button></div></div>`;
   } else if(isArtist){
     const posts=localGet('posts',[]).filter(p=>p.author_id===currentUser.id); const follows=localGet('follows',[]).filter(f=>f.artist_id===currentUser.id);
@@ -1137,68 +1122,71 @@ function renderSettings(){
   feed.innerHTML=`<div class="settings-list"><div class="setting-item"><span>👤 Logged in as</span><strong>${currentUser.name} (${currentUser.role})</strong></div><div class="setting-item"><span>✏️ Edit Public Details (Name, Birthday, Bio, Location, Photo)</span><button class="gold" onclick="openEditDetails()">Edit</button></div>${isArtist?'<div class="setting-item"><span>🔗 Edit Artist Social Links</span><button class="gold" onclick="openEditSocialLinks()">Edit</button></div>':''}<div class="setting-item"><span>🌓 Theme</span><button onclick="toggleTheme()">Switch Light/Dark</button></div><div class="setting-item"><span>🚪 Log Out</span><button class="danger" onclick="askLogout()">Log Out</button></div></div>${dashboardHTML}`;
 }
 
-/* ================= EDIT PUBLIC DETAILS (v1.5) ================= */
-window.openEditDetails=()=>{
-  const u=currentUser;
-  openModal(`<h3>✏️ Edit Public Details</h3>
-    <img id="edPicPrev" class="profile-pic-preview ${u.bio_photo?'show':''}" src="${u.bio_photo||''}" alt="Photo">
-    <div class="form-group"><label>New Profile Photo (from device)</label><input id="edPhoto" type="file" accept="image/*" onchange="previewProfilePic(this,'edPicPrev')"></div>
-    <div class="form-group"><label>Display Name</label><input id="edName" value="${u.name||''}"></div>
-    <div class="form-group"><label>Birthday</label><input id="edBirthday" type="date" value="${u.birthday||''}"></div>
-    <div class="form-group"><label>Location</label><input id="edLocation" value="${u.location||''}"></div>
-    <div class="form-group"><label>Short Bio</label><textarea id="edBio" rows="3">${u.short_bio||''}</textarea></div>
-    <div class="modal-actions"><button class="btn-edit" onclick="saveEditDetails()">Save Changes</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`);
-};
-window.saveEditDetails=async()=>{
-  const name=document.getElementById('edName').value.trim();
-  const birthday=document.getElementById('edBirthday').value.trim();
-  const location=document.getElementById('edLocation').value.trim();
-  const short_bio=document.getElementById('edBio').value.trim();
-  const picFile=document.getElementById('edPhoto').files[0];
-  if(!name){ showToast("Name required"); return; }
-  showRing('SAVING DETAILS...','Updating profile'); updateRing(35);
-  let photoUrl=currentUser.bio_photo||'';
-  if(picFile){ try{ photoUrl=await uploadFileToStorage(picFile,'profiles'); }catch(e){ hideRing(); showToast("Photo upload failed"); return; } }
-  updateRing(80);
-  const updated={...currentUser,name,birthday,location,short_bio,bio_photo:photoUrl};
-  currentUser=updated; localStorage.setItem('tc_user',JSON.stringify(updated));
-  const users=localGet('users',[]); const idx=users.findIndex(x=>x.id===updated.id); if(idx>=0){ users[idx]={...users[idx],...updated}; localSet('users',users); }
-  try{ await sb(`profiles?id=eq.${encodeURIComponent(updated.id)}`,{method:'PATCH',body:JSON.stringify({name,birthday,location,short_bio,bio_photo:photoUrl})}); }catch(e){}
-  updateRing(100);
-  setTimeout(()=>{ hideRing(); SFX.success(); closeModal(); showToast("Public details updated!"); showBigNotif('✅ PROFILE UPDATED','Your public details were saved.','ok'); renderSettings(); },350);
-};
+/* ================= EDIT PUBLIC DETAILS ================= */
+window.openEditDetails=()=>{ const u=currentUser; openModal(`<h3>✏️ Edit Public Details</h3><img id="edPicPrev" class="profile-pic-preview ${u.bio_photo?'show':''}" src="${u.bio_photo||''}" alt="Photo"><div class="form-group"><label>New Profile Photo (from device)</label><input id="edPhoto" type="file" accept="image/*" onchange="previewProfilePic(this,'edPicPrev')"></div><div class="form-group"><label>Display Name</label><input id="edName" value="${u.name||''}"></div><div class="form-group"><label>Birthday</label><input id="edBirthday" type="date" value="${u.birthday||''}"></div><div class="form-group"><label>Location</label><input id="edLocation" value="${u.location||''}"></div><div class="form-group"><label>Short Bio</label><textarea id="edBio" rows="3">${u.short_bio||''}</textarea></div><div class="modal-actions"><button class="btn-edit" onclick="saveEditDetails()">Save Changes</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
+window.saveEditDetails=async()=>{ const name=document.getElementById('edName').value.trim(); const birthday=document.getElementById('edBirthday').value.trim(); const location=document.getElementById('edLocation').value.trim(); const short_bio=document.getElementById('edBio').value.trim(); const picFile=document.getElementById('edPhoto').files[0]; if(!name){ showToast("Name required"); return; } showRing('SAVING DETAILS...','Updating profile'); updateRing(35); let photoUrl=currentUser.bio_photo||''; if(picFile){ try{ photoUrl=await uploadFileToStorage(picFile,'profiles'); }catch(e){ hideRing(); showToast("Photo upload failed"); return; } } updateRing(80); const updated={...currentUser,name,birthday,location,short_bio,bio_photo:photoUrl}; currentUser=updated; localStorage.setItem('tc_user',JSON.stringify(updated)); const users=localGet('users',[]); const idx=users.findIndex(x=>x.id===updated.id); if(idx>=0){ users[idx]={...users[idx],...updated}; localSet('users',users); } try{ await sb(`profiles?id=eq.${encodeURIComponent(updated.id)}`,{method:'PATCH',body:JSON.stringify({name,birthday,location,short_bio,bio_photo:photoUrl})}); }catch(e){} updateRing(100); setTimeout(()=>{ hideRing(); SFX.success(); closeModal(); showToast("Public details updated!"); showBigNotif('✅ PROFILE UPDATED','Your public details were saved.','ok'); renderSettings(); },350); };
 
-/* ================= EDIT ARTIST SOCIAL LINKS (v1.5) ================= */
-window.openEditSocialLinks=()=>{
-  const s=currentUser.social_links||{};
-  openModal(`<h3>🔗 Artist Social / Streaming Links</h3>
-    <div class="form-group"><label>Facebook</label><input id="slFacebook" value="${s.Facebook||''}" placeholder="https://facebook.com/..."></div>
-    <div class="form-group"><label>Instagram</label><input id="slInstagram" value="${s.Instagram||''}" placeholder="https://instagram.com/..."></div>
-    <div class="form-group"><label>Audiomack</label><input id="slAudiomack" value="${s.Audiomack||''}" placeholder="https://audiomack.com/..."></div>
-    <div class="form-group"><label>YouTube</label><input id="slYouTube" value="${s.YouTube||''}" placeholder="https://youtube.com/..."></div>
-    <div class="form-group"><label>TikTok</label><input id="slTikTok" value="${s.TikTok||''}" placeholder="https://tiktok.com/@..."></div>
-    <div class="form-group"><label>X (Twitter)</label><input id="slX" value="${s.X||''}" placeholder="https://x.com/..."></div>
-    <div class="form-group"><label>Spotify</label><input id="slSpotify" value="${s.Spotify||''}" placeholder="https://open.spotify.com/..."></div>
-    <div class="modal-actions"><button class="btn-edit" onclick="saveSocialLinks()">Save Links</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`);
-};
-window.saveSocialLinks=async()=>{
-  const social_links={
-    Facebook:document.getElementById('slFacebook').value.trim(),
-    Instagram:document.getElementById('slInstagram').value.trim(),
-    Audiomack:document.getElementById('slAudiomack').value.trim(),
-    YouTube:document.getElementById('slYouTube').value.trim(),
-    TikTok:document.getElementById('slTikTok').value.trim(),
-    X:document.getElementById('slX').value.trim(),
-    Spotify:document.getElementById('slSpotify').value.trim()
-  };
-  const updated={...currentUser,social_links};
-  currentUser=updated; localStorage.setItem('tc_user',JSON.stringify(updated));
-  const users=localGet('users',[]); const idx=users.findIndex(x=>x.id===updated.id); if(idx>=0){ users[idx]={...users[idx],social_links}; localSet('users',users); }
-  try{ await sb(`profiles?id=eq.${encodeURIComponent(updated.id)}`,{method:'PATCH',body:JSON.stringify({social_links})}); }catch(e){}
-  SFX.success(); closeModal(); showToast("Social links saved!"); showBigNotif('🔗 LINKS SAVED','Your external links are now on your artist profile.','ok'); renderSettings();
-};
+/* ================= EDIT SOCIAL LINKS ================= */
+window.openEditSocialLinks=()=>{ const s=currentUser.social_links||{}; openModal(`<h3>🔗 Artist Social / Streaming Links</h3><div class="form-group"><label>Facebook</label><input id="slFacebook" value="${s.Facebook||''}" placeholder="https://facebook.com/..."></div><div class="form-group"><label>Instagram</label><input id="slInstagram" value="${s.Instagram||''}" placeholder="https://instagram.com/..."></div><div class="form-group"><label>Audiomack</label><input id="slAudiomack" value="${s.Audiomack||''}" placeholder="https://audiomack.com/..."></div><div class="form-group"><label>YouTube</label><input id="slYouTube" value="${s.YouTube||''}" placeholder="https://youtube.com/..."></div><div class="form-group"><label>TikTok</label><input id="slTikTok" value="${s.TikTok||''}" placeholder="https://tiktok.com/@..."></div><div class="form-group"><label>X (Twitter)</label><input id="slX" value="${s.X||''}" placeholder="https://x.com/..."></div><div class="form-group"><label>Spotify</label><input id="slSpotify" value="${s.Spotify||''}" placeholder="https://open.spotify.com/..."></div><div class="modal-actions"><button class="btn-edit" onclick="saveSocialLinks()">Save Links</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
+window.saveSocialLinks=async()=>{ const social_links={ Facebook:document.getElementById('slFacebook').value.trim(), Instagram:document.getElementById('slInstagram').value.trim(), Audiomack:document.getElementById('slAudiomack').value.trim(), YouTube:document.getElementById('slYouTube').value.trim(), TikTok:document.getElementById('slTikTok').value.trim(), X:document.getElementById('slX').value.trim(), Spotify:document.getElementById('slSpotify').value.trim() }; const updated={...currentUser,social_links}; currentUser=updated; localStorage.setItem('tc_user',JSON.stringify(updated)); const users=localGet('users',[]); const idx=users.findIndex(x=>x.id===updated.id); if(idx>=0){ users[idx]={...users[idx],social_links}; localSet('users',users); } try{ await sb(`profiles?id=eq.${encodeURIComponent(updated.id)}`,{method:'PATCH',body:JSON.stringify({social_links})}); }catch(e){} SFX.success(); closeModal(); showToast("Social links saved!"); showBigNotif('🔗 LINKS SAVED','Your external links are now on your artist profile.','ok'); renderSettings(); };
 
 window.toggleAccordion=(id)=>{ const el=document.getElementById(id); if(!el) return; const open=el.classList.toggle('open'); if(open){ if(id==='pendingAdminsBox') loadPendingAdmins(id); else if(id==='resetBox') loadResetReqs(id); else if(id==='managePostsBox') loadManagePosts(id); else if(id==='manageMembersBox') loadManageMembers(id); } };
+
+/* ================= ADMIN: RESET REQUESTS (Option A - generate code + direct set) ================= */
+window.loadResetReqs=async(boxId)=>{
+  const box=document.getElementById(boxId||'resetBox'); box.innerHTML='Loading...';
+  const reqs=localGet('resets',[]).slice().reverse();
+  if(!reqs.length){ box.innerHTML='<div class="pending-item">No reset requests.</div>'; return; }
+  box.innerHTML=reqs.map((r,idx)=>{
+    const idVal=r.email_or_phone||r.email||r.phone||'';
+    const statusTag=r.status==='done'?'✅ Done':r.status==='code_sent'?`📱 Code: <strong>${r.code}</strong>`:'⏳ Pending';
+    return `<div class="pending-item" style="flex-direction:column;align-items:stretch;gap:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>${idVal}</strong>
+        <span class="badge-role">${statusTag}</span>
+      </div>
+      <div style="font-size:11px;color:var(--txt-2)">${relTime(r.created_at)}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn-edit" onclick="generateResetCode('${idVal}')">📱 Generate Code</button>
+        <button class="btn-edit" onclick="directSetPasswordPrompt('${idVal}')">🔑 Set Password</button>
+        <button class="btn-del" onclick="removeResetReq('${idVal}')">🗑 Remove</button>
+      </div>
+    </div>`;
+  }).join('');
+};
+
+window.generateResetCode=(idVal)=>{
+  const code=Math.floor(100000+Math.random()*900000).toString();
+  const reqs=localGet('resets',[]);
+  const req=reqs.slice().reverse().find(r=>(r.email_or_phone||r.email||r.phone)===idVal && r.status!=='done');
+  if(req){ req.code=code; req.status='code_sent'; localSet('resets',reqs); }
+  try{ sb(`reset_requests?email=eq.${encodeURIComponent(idVal)}&status=eq.pending`,{method:'PATCH',body:JSON.stringify({status:'code_sent'})}); }catch(e){}
+  showBigNotif('📱 RESET CODE GENERATED', `Code for ${idVal}: ${code} — Send this to their phone number manually.`, 'ok');
+  showToast(`Reset code for ${idVal}: ${code}`);
+  SFX.notif();
+  if(document.getElementById('resetBox')?.classList.contains('open')) loadResetReqs('resetBox');
+};
+
+window.directSetPasswordPrompt=(idVal)=>{
+  const newPass=prompt(`Set new password for ${idVal} (min 6 chars):`);
+  if(!newPass||newPass.length<6){ showToast("Cancelled or password too short"); return; }
+  (async()=>{
+    let found=null;
+    try{ const rows=await sb(`profiles?or=(email.eq.${encodeURIComponent(idVal)},phone.eq.${encodeURIComponent(idVal)})&select=*`); found=rows[0]; }catch(e){}
+    if(found){ try{ await sb(`profiles?id=eq.${encodeURIComponent(found.id)}`,{method:'PATCH',body:JSON.stringify({password:newPass})}); }catch(e){} }
+    const users=localGet('users',[]); const lu=users.find(u=>u.email.toLowerCase()===idVal.toLowerCase()||u.phone===idVal); if(lu){ lu.password=newPass; localSet('users',users); }
+    const reqs=localGet('resets',[]); const req=reqs.slice().reverse().find(r=>(r.email_or_phone||r.email||r.phone)===idVal); if(req){ req.status='done'; localSet('resets',reqs); }
+    SFX.success(); showToast(`Password updated for ${idVal}`); showBigNotif('🔑 PASSWORD SET', `New password for ${idVal}: ${newPass}`, 'ok');
+    if(document.getElementById('resetBox')?.classList.contains('open')) loadResetReqs('resetBox');
+  })();
+};
+
+window.removeResetReq=(idVal)=>{
+  let reqs=localGet('resets',[]).filter(r=>(r.email_or_phone||r.email||r.phone)!==idVal);
+  localSet('resets',reqs);
+  showToast("Reset request removed");
+  if(document.getElementById('resetBox')?.classList.contains('open')) loadResetReqs('resetBox');
+};
 
 window.openRegisterAdmin=()=>{ openModal(`<h3>Register New Admin</h3><div class="form-group"><label>Full Name</label><input id="raName" placeholder="Admin name"></div><div class="form-group"><label>Email</label><input id="raEmail" type="email" placeholder="you@example.com"></div><div class="form-group"><label>Phone (26599/98/88/89)</label><input id="raPhone" placeholder="265991234567"></div><div class="form-group"><label>Password</label><input id="raPass" type="password" placeholder="min 6 chars"></div><div class="form-group"><label>Photo URL (optional)</label><input id="raPhoto" placeholder="https://..."></div><div class="modal-actions"><button class="btn-edit" onclick="createAdminDirect()">Create Admin</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
 window.createAdminDirect=async()=>{ const name=document.getElementById('raName').value.trim(); const email=document.getElementById('raEmail').value.trim(); const phone=document.getElementById('raPhone').value.trim(); const pass=document.getElementById('raPass').value; const photo=document.getElementById('raPhoto').value.trim()||PHOTO_URL; if(!name||!email||!pass){ showToast("Fill all fields"); return; } const newAdmin={id:'adm-'+Date.now(),name,email,phone,role:'admin',approved:true,password:pass,bio_photo:photo,created_at:Date.now()}; const users=localGet('users',[]); users.push(newAdmin); localSet('users',users); try{await sb('profiles',{method:'POST',body:JSON.stringify(newAdmin)});}catch(e){} closeModal(); showToast(`Admin created: ${name}`); showStatus(`👤 Admin account created — ${name}`,'ok'); alert(`Admin Account Created!\n\nName: ${name}\nEmail: ${email}\nPassword: ${pass}\n\nGive these to the admin to log in.`); renderSettings(); };
@@ -1216,22 +1204,11 @@ window.toggleActionVisibility=(key)=>{ const cfg=getCustom(); cfg.actions[key].v
 window.openVersionManager=()=>{ const cfg=getCustom(); openModal(`<h3>🔢 Version Manager</h3><p style="font-size:12px;color:var(--txt-2);margin-bottom:10px">Current Version: <strong>v${cfg.version}</strong></p><div class="form-group"><label>New Version (e.g. 1.5.0)</label><input id="newVerInput" value="${cfg.version}"></div><div class="modal-actions"><button class="btn-edit" onclick="applyVersionUpgrade()">Upgrade Version</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
 window.applyVersionUpgrade=()=>{ const cfg=getCustom(); const oldV=cfg.version; const newV=document.getElementById('newVerInput').value.trim(); if(!newV) return; cfg.version=newV; setCustom(cfg); notifyUpdate(`Upgraded system from version ${oldV} to ${newV}`,oldV,newV); closeModal(); openEditTools(); };
 
-/* v1.5: auto-notify all users when update is published */
-function notifyUpdate(changeDesc,oldV,newV){
-  const cfg=getCustom(); const prevV=oldV||cfg.version; const nextV=newV||cfg.version;
-  const dateStr=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
-  const text=`Updated On ${dateStr}: This update has changed ${changeDesc} due to the upgrade of versions from version ${prevV} to ${nextV}`;
-  const upd={id:'upd-'+Date.now(),text,created_at:Date.now()}; localSet('latest_update',upd);
-  const notifs=localGet('notifications',[]); notifs.push({to_user:'all',text_content:text,type:'update',read:false,created_at:Date.now(),action_link:''}); localSet('notifications',notifs);
-  try{sb('notifications',{method:'POST',body:JSON.stringify({to_user:'all',text_content:text,type:'update',read:false})});}catch(e){}
-  showToast("Update applied to all users!"); showBigNotif('🚀 SITE UPDATED', text, 'info'); SFX.notif(); checkUpdateBanner(); loadNotifications();
-}
+function notifyUpdate(changeDesc,oldV,newV){ const cfg=getCustom(); const prevV=oldV||cfg.version; const nextV=newV||cfg.version; const dateStr=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); const text=`Updated On ${dateStr}: This update has changed ${changeDesc} due to the upgrade of versions from version ${prevV} to ${nextV}`; const upd={id:'upd-'+Date.now(),text,created_at:Date.now()}; localSet('latest_update',upd); const notifs=localGet('notifications',[]); notifs.push({to_user:'all',text_content:text,type:'update',read:false,created_at:Date.now(),action_link:''}); localSet('notifications',notifs); try{sb('notifications',{method:'POST',body:JSON.stringify({to_user:'all',text_content:text,type:'update',read:false})});}catch(e){} showToast("Update applied to all users!"); showBigNotif('🚀 SITE UPDATED', text, 'info'); SFX.notif(); checkUpdateBanner(); loadNotifications(); }
 
 window.loadPendingAdmins=async(boxId)=>{ const box=document.getElementById(boxId||'pendingAdminsBox'); box.innerHTML='Loading...'; let rows=[]; try{ rows=await sb('profiles?approved=eq.false&select=*'); }catch{ rows=localGet('users',[]).filter(u=>!u.approved); } if(!rows.length){ box.innerHTML='<div class="pending-item">No pending admin requests.</div>'; return; } box.innerHTML=rows.map(u=>`<div class="pending-item"><div><strong>${u.name}</strong><br><span style="font-size:11px;color:var(--txt-2)">${u.email}</span></div><div style="display:flex;gap:6px"><button class="btn-edit" onclick="approveAdmin('${u.id}')">Approve</button><button class="btn-del" onclick="declineAdmin('${u.id}')">Decline</button></div></div>`).join(''); };
 window.approveAdmin=async(id)=>{ try{ await sb(`profiles?id=eq.${id}`,{method:'PATCH',body:JSON.stringify({approved:true})}); }catch(e){} const users=localGet('users',[]); const u=users.find(x=>x.id===id); if(u){u.approved=true;localSet('users',users);} showToast("Admin approved!"); showStatus("✅ Admin approved",'ok'); renderSettings(); document.getElementById('pendingAdminsBox').classList.add('open'); loadPendingAdmins('pendingAdminsBox'); };
 window.declineAdmin=async(id)=>{ try{ await sb(`profiles?id=eq.${id}`,{method:'DELETE'}); }catch(e){} const users=localGet('users',[]).filter(x=>x.id!==id); localSet('users',users); showToast("Admin request declined."); showStatus("❌ Admin declined",'warn'); renderSettings(); document.getElementById('pendingAdminsBox').classList.add('open'); loadPendingAdmins('pendingAdminsBox'); };
-window.loadResetReqs=async(boxId)=>{ const box=document.getElementById(boxId||'resetBox'); box.innerHTML='Loading...'; let rows=[]; try{ rows=await sb('reset_requests?select=*&order=created_at.desc'); }catch{ rows=localGet('resets',[]); } if(!rows.length){ box.innerHTML='<div class="pending-item">No reset requests.</div>'; return; } box.innerHTML=rows.map(r=>`<div class="pending-item"><span>${r.email}</span><button class="btn-edit" onclick="generateResetCode('${r.email}')">Generate Code</button></div>`).join(''); };
-window.generateResetCode=(email)=>{ const code=Math.floor(100000+Math.random()*900000); showToast(`Reset code for ${email}: ${code}`); SFX.notif(); };
 window.loadManagePosts=async(boxId)=>{ const box=document.getElementById(boxId||'managePostsBox'); const posts=localGet('posts',[]); if(!posts.length){ box.innerHTML='<div class="pending-item">No posts yet.</div>'; return; } box.innerHTML=posts.slice().reverse().map(p=>`<div class="pending-item"><div><strong>${p.title}</strong><br><span style="font-size:11px;color:var(--txt-2)">${p.type} · ${p.author_name}</span></div><div style="display:flex;gap:6px"><button class="btn-edit" onclick="editPostPrompt('${p.id}')">Edit</button><button class="btn-del" onclick="deletePostAdmin('${p.id}')">Delete</button></div></div>`).join(''); };
 window.editPostPrompt=(postId)=>{ const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(!p) return; const newTitle=prompt("Edit Title:",p.title); if(newTitle===null) return; const newText=prompt("Edit Description:",p.text_content||''); p.title=newTitle.trim()||p.title; if(newText!==null) p.text_content=newText; localSet('posts',posts); showToast("Post updated!"); loadManagePosts('managePostsBox'); };
 window.deletePostAdmin=async(postId)=>{ if(!confirm("Delete this post permanently?")) return; const posts=localGet('posts',[]).filter(x=>x.id!==postId); localSet('posts',posts); try{ await sb(`posts?id=eq.${postId}`,{method:'DELETE'}); }catch(e){} showToast("Post deleted."); loadManagePosts('managePostsBox'); };
@@ -1242,21 +1219,16 @@ window.openCreateArtist=()=>{ const name=prompt("Artist Name:"); if(!name) retur
 window.clearLocalCache=()=>{ localStorage.removeItem('tc_posts'); indexedDB.deleteDatabase('tc_media_db'); showToast("Local cache cleared!"); };
 window.toggleTheme=()=>{ currentTheme=currentTheme==='dark'?'light':'dark'; localStorage.setItem('tc_theme',currentTheme); document.documentElement.setAttribute('data-theme',currentTheme); SFX.copy(); };
 
-/* ================= LOGOUT CONFIRMATION (v1.5 matching screenshot) ================= */
+/* ================= LOGOUT CONFIRM ================= */
 window.askLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.add('show'); };
 window.cancelLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.remove('show'); };
-window.confirmLogout=()=>{
-  document.getElementById('logoutConfirmOverlay').classList.remove('show');
-  showRing('LOGGING OUT...','Please wait'); updateRing(40);
-  setTimeout(()=>{ updateRing(100); setTimeout(()=>{ hideRing(); localStorage.removeItem('tc_user'); currentUser=null; document.getElementById('app').classList.remove('show'); document.getElementById('auth').classList.add('show'); showAuth('landing'); showToast("Logged out."); showStatus("🚪 Logged out",'warn'); },600); },300);
-};
-window.logout=window.askLogout; // keep compatibility
+window.confirmLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.remove('show'); showRing('LOGGING OUT...','Please wait'); updateRing(40); setTimeout(()=>{ updateRing(100); setTimeout(()=>{ hideRing(); localStorage.removeItem('tc_user'); currentUser=null; document.getElementById('app').classList.remove('show'); document.getElementById('auth').classList.add('show'); showAuth('landing'); showToast("Logged out."); showStatus("🚪 Logged out",'warn'); },600); },300); };
+window.logout=window.askLogout;
 
-/* ================= MODALS ================= */
+/* ================= MODALS / PROFILE / NOTIFICATIONS ================= */
 function openModal(html){ document.getElementById('modalBox').innerHTML=html; document.getElementById('modalOverlay').classList.add('show'); }
 window.closeModal=()=>document.getElementById('modalOverlay').classList.remove('show');
 
-/* ================= PROFILE ================= */
 window.openProfile=()=>{
   const activities=localGet('activity',[]).filter(a=>a.user_id===currentUser.id).slice(-20).reverse();
   const joined=new Date(currentUser.created_at||Date.now()).toLocaleDateString();
@@ -1273,7 +1245,6 @@ window.openSchedulePost=()=>{ closeModal(); if(['owner','admin'].includes(curren
 window.undoAction=()=>{ if(!actionHistory.length) return showToast("Nothing to undo"); const last=actionHistory.pop(); redoHistory.push(last); showToast("Undone: "+last.label); };
 window.redoAction=()=>{ if(!redoHistory.length) return showToast("Nothing to redo"); const last=redoHistory.pop(); actionHistory.push(last); showToast("Redone: "+last.label); };
 
-/* ================= NOTIFICATIONS (v1.5: tap -> direct action + big front style) ================= */
 async function loadNotifications(){
   let rows=[]; try{ rows=await sb('notifications?select=*&order=created_at.desc'); }catch{ rows=localGet('notifications',[]); }
   const localRows=localGet('notifications',[]); if(!rows||!rows.length) rows=localRows;
@@ -1287,26 +1258,19 @@ async function loadNotifications(){
 window.toggleNotifs=()=>document.getElementById('notifPanel').classList.toggle('show');
 window.clearNotifs=async()=>{ try{ await sb('notifications?read=eq.false',{method:'PATCH',body:JSON.stringify({read:true})}); }catch(e){} const rows=localGet('notifications',[]).map(r=>({...r,read:true})); localSet('notifications',rows); document.getElementById('notifBadge').classList.add('hidden'); showToast("Notifications cleared"); };
 
-/* v1.5: Tap notification -> go straight to the action */
 window.handleNotifClick=(idx)=>{
   const rows=window._loadedNotifs||[]; const n=rows[idx]; if(!n) return;
   const text=n.text_content||'';
-  // Mark read locally
   const localRows=localGet('notifications',[]); localRows.forEach(r=>{ if(r.text_content===text) r.read=true; }); localSet('notifications',localRows);
   if(n.id){ try{ sb(`notifications?id=eq.${n.id}`,{method:'PATCH',body:JSON.stringify({read:true})}); }catch(e){} }
   document.getElementById('notifPanel').classList.remove('show');
   if(n.action_link){ window.location.hash=n.action_link; handleDirectLink(); return; }
-  // Smart target detection from text
-  const posts=localGet('posts',[]);
-  const mentioned=posts.find(p=>text.includes(p.title));
+  const posts=localGet('posts',[]); const mentioned=posts.find(p=>text.includes(p.title));
   if(mentioned){ jumpToPost(mentioned.id,mentioned.type); showBigNotif('📌 OPENING POST', mentioned.title, 'info'); return; }
-  const followMatch=text.match(/followed you/i);
-  if(followMatch){ showStatus('👥 Opening your followers in Settings','ok'); switchSection('E'); return; }
-  if(/comment|like|share|boost|contact|admin|artist|update/i.test(text)){ showStatus('🔔 Opening notifications / action','ok'); }
+  if(/followed you/i.test(text)){ showStatus('👥 Opening your followers in Settings','ok'); switchSection('E'); return; }
   showBigNotif('🔔 NOTIFICATION', text, 'info');
 };
 
-/* ================= SCHEDULED POSTS PUBLISHER ================= */
 setInterval(()=>{ const scheduled=localGet('scheduled_posts',[]); if(!scheduled.length) return; const now=Date.now(); const due=scheduled.filter(s=>s.publish_at<=now); if(!due.length) return; const remaining=scheduled.filter(s=>s.publish_at>now); due.forEach(s=>{ const newPost={id:'post-'+Date.now()+'-'+Math.floor(Math.random()*999),type:s.section==='A'?'biography':s.section==='B'?'video':s.section==='S'?'short':'audio',title:s.title,text_content:'Scheduled post published automatically',media_url:'',artwork_url:'',tags:[],mentions:[],author_id:s.created_by,author_name:currentUser?.name||'Admin',author_role:currentUser?.role||'admin',author_photo:'',likes:[],views:0,shares:0,downloads:0,created_at:Date.now()}; const posts=localGet('posts',[]); posts.push(newPost); localSet('posts',posts); try{sb('posts',{method:'POST',body:JSON.stringify(newPost)});}catch(e){} }); localSet('scheduled_posts',remaining); showToast("Scheduled post published!"); }, 30000);
 </script>
 <script>
