@@ -714,6 +714,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
   <div class="sec-nav" id="secNav"></div>
   <div id="customControlsBar" class="custom-controls-bar"></div>
   <div class="feed" id="feed"></div>
+  <div id="adminPanelBox"></div>
   <div class="bottom-nav" id="bottomNav"></div>
 </div>
 
@@ -735,7 +736,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
 <!-- MODAL -->
 <div class="modal-overlay" id="modalOverlay"><div class="modal" id="modalBox"></div></div>
 
-<!-- EDIT PUBLIC DETAILS PANEL (hidden by default) -->
+<!-- EDIT PUBLIC DETAILS PANEL -->
 <div class="modal-overlay" id="editDetailsOverlay">
   <div class="modal" id="editDetailsBox"></div>
 </div>
@@ -803,9 +804,17 @@ document.getElementById('splashPic').src=PHOTO_URL;
 document.getElementById('authPic').src=PHOTO_URL;
 document.getElementById('brandPic').src=PHOTO_URL;
 document.getElementById('ringPic').src=PHOTO_URL;
-document.getElementById('loginSplashPic').src=PHOTO_URL;
+if(document.getElementById('loginSplashPic')) document.getElementById('loginSplashPic').src=PHOTO_URL;
 document.documentElement.setAttribute('data-theme',currentTheme);
 document.documentElement.style.setProperty('--font-scale',FONT_SCALES[currentFontIdx]);
+
+/* V2.0 SAFETY: clear broken old storage before anything runs */
+try{
+  const rawU=localStorage.getItem('tc_user');
+  if(rawU){ const u=JSON.parse(rawU); if(!u||typeof u!=='object'||!u.role) localStorage.removeItem('tc_user'); }
+  const sec=localStorage.getItem('tc_last_section');
+  if(sec && !['A','B','C','S','D','E'].includes(sec)) localStorage.removeItem('tc_last_section');
+}catch(e){ try{ localStorage.removeItem('tc_user'); localStorage.removeItem('tc_resume'); localStorage.removeItem('tc_last_section'); }catch(_){} }
 
 /* ================= HELPERS ================= */
 function fmtNum(n){ n=Number(n)||0; if(n>=1e9) return (n/1e9).toFixed(n%1e9===0?0:1).replace(/\.0$/,'')+'b'; if(n>=1e6) return (n/1e6).toFixed(n%1e6===0?0:1).replace(/\.0$/,'')+'m'; if(n>=1e3) return (n/1e3).toFixed(n%1e3===0?0:1).replace(/\.0$/,'')+'k'; return String(n); }
@@ -825,7 +834,7 @@ function vibrate(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e
 function iphoneSuccess(){ try{ playTone(1046,0.08); setTimeout(()=>playTone(1318,0.12),70); }catch(e){} vibrate([18,40,22]); }
 function iphoneWrong(){ try{ playTone(220,0.16,'sawtooth'); setTimeout(()=>playTone(180,0.2,'sawtooth'),120); }catch(e){} vibrate([50,60,50]); }
 
-/* ================= UNIVERSAL BACK (Navigation Stack) ================= */
+/* ================= UNIVERSAL BACK ================= */
 function showBackBtn(show=true){ const b=document.getElementById('universalBackBtn'); if(b) b.style.display=show?'inline-flex':'none'; }
 function pushView(state){ navStack.push(state); showBackBtn(true); }
 function goBack(){
@@ -879,11 +888,23 @@ const SFX = { like:()=>{playTone(660,0.1);setTimeout(()=>playTone(880,0.12),60)}
 function getDirectPostParam(){ const u=new URLSearchParams(window.location.search); if(u.get('post')) return normalizePostId(u.get('post')); const h=window.location.hash||''; if(h.startsWith('#post-')) return normalizePostId(h.replace('#post-','')); if(h.startsWith('#post=')) return normalizePostId(h.replace('#post=','')); return null; }
 pendingDirectPostId = getDirectPostParam();
 
-/* ================= SPLASH + RESUME ================= */
+/* ================= SPLASH + SAFE RESUME ================= */
 let splashPct=0;
-if(pendingDirectPostId){ const sp=document.getElementById('splash'); if(sp){ sp.style.display='none'; sp.classList.add('hide'); } checkAuthState(); }
-else if(localStorage.getItem('tc_resume') && localStorage.getItem('tc_user')){ document.getElementById('splash').style.display='none'; checkAuthState(true); }
-else { const splashInterval=setInterval(()=>{ splashPct+=Math.floor(Math.random()*8)+4; if(splashPct>=100){ splashPct=100; clearInterval(splashInterval); setTimeout(()=>{ document.getElementById('splash').classList.add('hide'); setTimeout(()=>{ document.getElementById('splash').style.display='none'; checkAuthState(); },700); },300); } document.getElementById('splashBar').style.width=splashPct+'%'; document.getElementById('splashPct').textContent=splashPct; },150); }
+if(pendingDirectPostId){
+  const sp=document.getElementById('splash'); if(sp){ sp.style.display='none'; sp.classList.add('hide'); }
+  checkAuthState();
+} else if(localStorage.getItem('tc_resume') && localStorage.getItem('tc_user')){
+  try{
+    const t=JSON.parse(localStorage.getItem('tc_user'));
+    if(t && t.role){ document.getElementById('splash').style.display='none'; checkAuthState(true); }
+    else throw new Error('bad');
+  }catch(e){
+    localStorage.removeItem('tc_user'); localStorage.removeItem('tc_resume'); localStorage.removeItem('tc_last_section');
+    document.getElementById('splash').style.display='none'; checkAuthState();
+  }
+} else {
+  const splashInterval=setInterval(()=>{ splashPct+=Math.floor(Math.random()*8)+4; if(splashPct>=100){ splashPct=100; clearInterval(splashInterval); setTimeout(()=>{ document.getElementById('splash').classList.add('hide'); setTimeout(()=>{ document.getElementById('splash').style.display='none'; checkAuthState(); },700); },300); } document.getElementById('splashBar').style.width=splashPct+'%'; document.getElementById('splashPct').textContent=splashPct; },150);
+}
 
 window.showToast=(msg)=>{ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(window._toastT); window._toastT=setTimeout(()=>t.classList.remove('show'),2800); };
 
@@ -894,7 +915,7 @@ async function saveMediaIDB(key,file){ const db=await openMediaDB(); return new 
 async function getMediaIDB(key){ const db=await openMediaDB(); return new Promise((resolve,reject)=>{ const tx=db.transaction('files','readonly'); const req=tx.objectStore('files').get(key); req.onsuccess=()=>req.result?resolve(URL.createObjectURL(req.result)):resolve(''); req.onerror=()=>reject(req.error); }); }
 window.previewProfilePic=(input,previewId)=>{ const f=input.files[0]; if(!f) return; const el=document.getElementById(previewId); if(!el) return; el.src=URL.createObjectURL(f); el.classList.add('show'); };
 async function uploadFileToStorage(file,folder='profiles'){ if(!file) return ''; const safeName=`${folder}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`; const res=await fetch(`${SUPABASE_URL}/storage/v1/object/media/${safeName}`,{method:'POST',headers:{'Authorization':`Bearer ${SUPABASE_KEY}`,'apikey':SUPABASE_KEY,'Content-Type':file.type||'application/octet-stream'},body:file}); if(!res.ok) throw new Error(await res.text()); return `${SUPABASE_URL}/storage/v1/object/public/media/${safeName}`; }
-async function uploadToSupabase(file){ const safeName=`${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,'')}`; const res=await fetch(`${SUPABASE_URL}/storage/v1/object/media/${safeName}`,{ method:'POST', headers:{'Authorization':`Bearer ${SUPABASE_KEY}`,'apikey':SUPABASE_KEY,'Content-Type':file.type}, body:file }); if(!res.ok) throw new Error(await res.text()); return `${SUPABASE_URL}/storage/v1/object/public/media/${safeName}`; }
+async function uploadToSupabase(file){ const safeName=`${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`; const res=await fetch(`${SUPABASE_URL}/storage/v1/object/media/${safeName}`,{ method:'POST', headers:{'Authorization':`Bearer ${SUPABASE_KEY}`,'apikey':SUPABASE_KEY,'Content-Type':file.type}, body:file }); if(!res.ok) throw new Error(await res.text()); return `${SUPABASE_URL}/storage/v1/object/public/media/${safeName}`; }
 
 /* ================= TMC TRACKER ================= */
 let tmcTick=null;
@@ -1078,7 +1099,7 @@ function checkAuthState(resume=false){
   if(pendingDirectPostId){ showDirectDestination(pendingDirectPostId); return; }
   if(currentUser){
     enterApp();
-    if(resume){ const lastSec=localStorage.getItem('tc_last_section'); if(lastSec){ currentSection=lastSec; renderNav(); renderSection(currentSection); } }
+    if(resume){ const lastSec=localStorage.getItem('tc_last_section'); if(lastSec && ['A','B','C','S','D','E'].includes(lastSec)){ currentSection=lastSec; renderNav(); renderSection(currentSection); } }
     return;
   }
   document.getElementById('auth').classList.add('show');
@@ -1275,7 +1296,7 @@ window.openReelView=async(postId)=>{
 };
 window.closeReelView=()=>{ const rv=document.getElementById('reelView'); if(rv) rv.classList.remove('show'); };
 window.reelSendComment=(postId)=>{ const inp=document.getElementById('reelCommentInput'); const t=inp?.value.trim(); if(!t) return; const input=document.getElementById('cinput-'+postId); if(input){ input.value=t; addComment(postId); inp.value=''; } };
-window.reelReact=(kind)=>{ /* placeholder for reel single tap reactions */ };
+window.reelReact=(kind)=>{};
 
 /* ================= COMMENT STATE COLOUR ================= */
 function hasUserCommented(postId){
@@ -1284,7 +1305,7 @@ function hasUserCommented(postId){
   return comments.length>0;
 }
 
-/* ================= BUILD POST CARD (v2.0 with reactions) ================= */
+/* ================= BUILD POST CARD ================= */
 async function buildPostCard(post){
   const cfg=getCustom(); const div=document.createElement('div'); div.className='post'; div.id='post-'+post.id;
   const roleBadge=badgeHTML(post.author_role,post.author_badge); const topFanBadge=topFanBadgeHTML(post.author_id);
@@ -1330,16 +1351,12 @@ async function buildPostCard(post){
   const followBtn=post.author_role==='artist'&&post.author_id!==currentUser.id&&cfg.actions.follow.visible
     ? `<button class="fb-act ${isTopFan?'topfan-active':isFollowing?'following':''}" onclick="event.stopPropagation();toggleFollow('${post.author_id}','${post.author_name}')" oncontextmenu="longPressFollow(event,'${post.author_id}','${post.author_name}');return false;" ontouchstart="startFollowPress(event,'${post.author_id}','${post.author_name}')" ontouchend="endFollowPress(event)" onmousedown="startFollowPress(event,'${post.author_id}','${post.author_name}')" onmouseup="endFollowPress(event)">${isTopFan?'🌟 Top Fan':isFollowing?'★ Following':'➕ Follow'}</button>` : '';
 
-  // Reaction summary
   const reactionCounts={};
   Object.values(reactions).forEach(r=>{ reactionCounts[r]=(reactionCounts[r]||0)+1; });
   const reactionSummaryHTML = Object.keys(reactionCounts).length ? `<div class="reaction-summary">${Object.keys(reactionCounts).map(k=>`<span class="rx">${REACTIONS[k]?.emoji||'👍'} ${reactionCounts[k]}</span>`).join('')}</div>` : '';
 
-  const likeBtnLabel = myReaction ? `${REACTIONS[myReaction].emoji} ${REACTIONS[myReaction].label}` : `👍 Like`;
   const likeBtnClass = myReaction ? `liked-reaction ${REACTIONS[myReaction].cls}` : (isLiked ? 'liked' : '');
-  const likeBtnCount = (myReaction ? (post.likes||[]).length : (post.likes||[]).length);
   const commentClass = userCommented ? 'commented' : 'not-commented';
-
   const avatarHTML=post.author_photo?`<img src="${post.author_photo}" alt="av">`:(post.author_name?post.author_name[0].toUpperCase():'?');
   div.innerHTML=`<div class="post-head"><div class="post-avatar" onclick="openArtistProfile('${post.author_id}')">${avatarHTML}</div><div class="post-meta"><div class="post-author" onclick="openArtistProfile('${post.author_id}')">${post.author_name||'Admin'} ${roleBadge} ${topFanBadge}</div><div class="post-time">${relTime(post.created_at)}</div>${locLine}</div></div>${bodyHTML}<div class="post-tags">${tagsHTML}</div><div class="post-stats-bar"><span>👁 ${fmtNum(views)} unique views</span><span>❤ ${fmtNum(likes.length)} likes</span><span>🔗 ${fmtNum(shares)} shares</span><span>⬇ ${fmtNum(downloads)} downloads</span></div>${reactionSummaryHTML}
     <div class="fb-action-row">
@@ -1357,7 +1374,7 @@ async function buildPostCard(post){
   return div;
 }
 
-/* ================= REACTION SYSTEM (v2.0) ================= */
+/* ================= REACTION SYSTEM ================= */
 let reactionLongPressTimer=null, reactionLongFired=false;
 window.startReactionLongPress=(e,postId)=>{ reactionLongFired=false; if(reactionLongPressTimer) clearTimeout(reactionLongPressTimer); reactionLongPressTimer=setTimeout(()=>{ reactionLongFired=true; showReactionPicker(e,postId); }, 500); };
 window.endReactionLongPress=()=>{ if(reactionLongPressTimer){ clearTimeout(reactionLongPressTimer); reactionLongPressTimer=null; } };
@@ -1365,7 +1382,6 @@ window.endReactionLongPress=()=>{ if(reactionLongPressTimer){ clearTimeout(react
 window.showReactionPicker=(e,postId)=>{
   if(e && e.preventDefault) e.preventDefault();
   const btn=document.getElementById('likebtn-'+postId); if(!btn) return;
-  // remove any existing pickers
   document.querySelectorAll('.reaction-picker').forEach(p=>p.remove());
   const picker=document.createElement('div');
   picker.className='reaction-picker show';
@@ -1382,7 +1398,6 @@ window.pickReaction=async(postId, reactionKey)=>{
   const prev=p.reactions[currentUser.id];
   if(prev===reactionKey){ delete p.reactions[currentUser.id]; }
   else { p.reactions[currentUser.id]=reactionKey; SFX.like(); }
-  // sync likes array (all reactions count as likes)
   p.likes=p.likes||[];
   const reacting=p.reactions[currentUser.id];
   if(reacting){ if(!p.likes.includes(currentUser.id)) p.likes.push(currentUser.id); }
@@ -1396,7 +1411,6 @@ window.pickReaction=async(postId, reactionKey)=>{
     else { const em=document.getElementById('likeemoji-'+postId); if(em) em.textContent='👍'; }
     const lc=document.getElementById('likecount-'+postId); if(lc) lc.textContent=fmtNum(p.likes.length);
   }
-  // notify author
   if(reacting && p.author_id && p.author_id!==currentUser.id){
     const notif={to_user:p.author_id,text_content:`${currentUser.name} reacted ${REACTIONS[reacting].emoji} on ${p.title||'your post'}`,type:'reaction',read:false,created_at:Date.now()};
     const n=localGet('notifications',[]); n.push(notif); localSet('notifications',n);
@@ -1454,9 +1468,7 @@ window.toggleComments=(postId)=>{ const extra=document.getElementById('extra-'+p
 async function loadComments(postId){ const list=document.getElementById('comments-'+postId); list.innerHTML='Loading...'; let rows=[]; try{ rows=await sb(`comments?post_id=eq.${postId}&select=*&order=created_at.asc`); }catch(e){ rows=localGet('comments',[]).filter(c=>c.post_id===postId); } if(!rows||rows.length===0){ list.innerHTML='<div style="font-size:12px;color:var(--txt-2)">No comments yet.</div>'; return; } const tree=rows.filter(c=>!c.parent_id); const repliesFor=(pid)=>rows.filter(c=>c.parent_id===pid); list.innerHTML=tree.map(c=>{ const reps=repliesFor(c.id).map(r=>`<div class="comment comment-reply"><div class="comment-av">${r.photo?`<img src="${r.photo}">`:(r.name?r.name[0].toUpperCase():'?')}</div><div class="comment-body"><div class="comment-name">${r.name}</div><div class="comment-text">${r.text_content}</div></div></div>`).join(''); return `<div class="comment"><div class="comment-av">${c.photo?`<img src="${c.photo}">`:(c.name?c.name[0].toUpperCase():'?')}</div><div class="comment-body"><div class="comment-name">${c.name}</div><div class="comment-text">${c.text_content}</div><span class="comment-reply-btn" onclick="replyComment('${postId}','${c.id}','${c.name}')">↩ Reply</span></div></div>${reps}`; }).join(''); }
 window.replyComment=(postId,parentId,replyName)=>{ const input=document.getElementById('cinput-'+postId); if(!input) return; input.value='@'+replyName+' '; input.focus(); input.dataset.parentId=parentId; };
 window.addComment=async(postId)=>{ if(!requireLogin('comment')) return; const input=document.getElementById('cinput-'+postId); const text=input.value.trim(); if(!text) return; const newC={post_id:postId,user_id:currentUser.id,name:currentUser.name,role:currentUser.role,photo:currentUser.bio_photo||'',text_content:text,parent_id:input.dataset.parentId||null,created_at:Date.now()}; const localComments=localGet('comments',[]); localComments.push(newC); localSet('comments',localComments); try{await sb('comments',{method:'POST',body:JSON.stringify(newC)});}catch(e){} input.value=''; input.dataset.parentId=''; SFX.comment(); loadComments(postId);
-  // change button colour to commented
   const cbtn=document.getElementById('commentbtn-'+postId); if(cbtn){ cbtn.classList.remove('not-commented'); cbtn.classList.add('commented'); }
-  // notify author
   const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId);
   if(p && p.author_id && p.author_id!==currentUser.id){
     const notif={to_user:p.author_id,text_content:`${currentUser.name} commented on ${p.title||'your post'}: "${text.slice(0,60)}"`,type:'comment',read:false,created_at:Date.now(),post_id:postId};
@@ -1468,7 +1480,6 @@ window.addComment=async(postId)=>{ if(!requireLogin('comment')) return; const in
 /* ================= SHARE / DOWNLOAD / BOOST / PIN ================= */
 window.sharePost=async(postId,title)=>{ const cleanId=normalizePostId(postId); const url=`${window.location.origin}${window.location.pathname}?post=${cleanId}#${cleanId}`; const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(p){ p.shares=(p.shares||0)+1; localSet('posts',posts); try{await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({shares:p.shares})});}catch(e){} } if(navigator.share){ try{await navigator.share({title,url});}catch{} } else { await navigator.clipboard.writeText(url); showToast("Link copied!"); SFX.copy(); } };
 
-/* ================= DOWNLOAD v2.0 (blob fetch → real file + artwork together) ================= */
 window.downloadPost=async(type,url,title,postId)=>{
   if(!requireLogin('download')) return;
   if(!url) return showToast("No media to download");
@@ -1487,7 +1498,6 @@ window.downloadPost=async(type,url,title,postId)=>{
     a.download=safeTitle+suffix+ext;
     document.body.appendChild(a); a.click(); a.remove();
     URL.revokeObjectURL(blobUrl); updateRing(75);
-    // artwork together
     if(type==='audio' && artUrl){
       try{
         const aRes=await fetch(artUrl,{mode:'cors'});
@@ -1504,7 +1514,6 @@ window.downloadPost=async(type,url,title,postId)=>{
     if(p){ p.downloads=(p.downloads||0)+1; localSet('posts',posts); try{await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({downloads:p.downloads})});}catch(e){} }
     setTimeout(()=>{ hideRing(); SFX.download(); showToast(`✅ Downloaded: ${safeTitle}${suffix}${ext}`); showStatus("✅ Download complete",'ok'); },400);
   }catch(e){
-    // Fallback: open URL (still works if CORS blocks blob)
     const a=document.createElement('a'); a.href=url; a.download=safeTitle+suffix+ext; a.target='_blank'; a.click();
     updateRing(100); setTimeout(()=>{ hideRing(); SFX.download(); showToast("Download started"); },300);
   }
@@ -1530,7 +1539,7 @@ window.openArtistProfile=async(artistId)=>{
   openModal(`<h3>👤 ${artistName}</h3><div class="artist-profile-head"><div class="post-avatar">${artistPhoto?`<img src="${artistPhoto}">`:(artistName?artistName[0].toUpperCase():'?')}</div><div><strong>${artistName}</strong> ${badgeHTML(prof?prof.role:'artist')}<br><span class="artist-meta-line">${fmtNum(totalPosts)} posts · ${follows.length} followers</span>${loc?`<br><span class="artist-meta-line">📍 ${loc}</span>`:''}</div></div>${bio?`<div class="post-text" style="margin-bottom:8px">${bio}</div>`:''}${socialHTML?`<div class="social-links-row">${socialHTML}</div>`:''}${credHTML}<div class="dash-section-title">Posts (${fmtNum(totalPosts)})</div>${allPosts.length?allPosts.slice().reverse().map(p=>`<div class="pending-item" onclick="closeModal();jumpToPost('${p.id}','${p.type}')"><div><strong>${p.title}</strong><br><span style="font-size:11px;color:var(--txt-2)">${p.type}</span></div><span class="badge-role">Open</span></div>`).join(''):'<div style="font-size:12px;color:var(--txt-2)">No posts yet.</div>'}<div class="modal-actions"><button class="btn-edit" onclick="toggleFollow('${artistId}','${artistName}');closeModal();">${isFollowing?'★ Following':'➕ Follow'}</button><button class="btn-del" onclick="closeModal()">Close</button></div>`);
 };
 
-/* ================= EDIT PUBLIC DETAILS (v2.0) ================= */
+/* ================= EDIT PUBLIC DETAILS ================= */
 window.openEditDetails=()=>{
   if(!requireLogin('edit details')) return;
   const ov=document.getElementById('editDetailsOverlay'); const box=document.getElementById('editDetailsBox');
@@ -1557,7 +1566,7 @@ window.savePublicDetails=async()=>{
   SFX.success(); showToast("✅ Public details updated"); renderSettings();
 };
 
-/* ================= EDIT SOCIAL LINKS (v2.0) ================= */
+/* ================= EDIT SOCIAL LINKS ================= */
 window.openEditSocialLinks=()=>{
   if(!requireLogin('edit social links')) return;
   const ov=document.getElementById('editSocialOverlay'); const box=document.getElementById('editSocialBox');
@@ -1794,7 +1803,7 @@ window.toggleAccordion=(id)=>{ const el=document.getElementById(id); if(!el) ret
 window.openRegisterAdmin=()=>{ openModal(`<h3>Register New Admin</h3><div class="form-group"><label>Full Name</label><input id="raName" placeholder="Admin name"></div><div class="form-group"><label>Email</label><input id="raEmail" type="email" placeholder="you@example.com"></div><div class="form-group"><label>Phone (26599/98/88/89)</label><input id="raPhone" placeholder="265991234567"></div><div class="form-group"><label>Password</label><input id="raPass" type="password" placeholder="min 6 chars"></div><div class="form-group"><label>Photo URL (optional)</label><input id="raPhoto" placeholder="https://..."></div><div class="modal-actions"><button class="btn-edit" onclick="createAdminDirect()">Create Admin</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
 window.createAdminDirect=async()=>{ const name=document.getElementById('raName').value.trim(); const email=document.getElementById('raEmail').value.trim(); const phone=document.getElementById('raPhone').value.trim(); const pass=document.getElementById('raPass').value; const photo=document.getElementById('raPhoto').value.trim()||PHOTO_URL; if(!name||!email||!pass){ showToast("Fill all fields"); return; } const newAdmin={id:'adm-'+Date.now(),name,email,phone,role:'admin',approved:true,password:pass,bio_photo:photo,created_at:Date.now()}; const users=localGet('users',[]); users.push(newAdmin); localSet('users',users); try{await sb('profiles',{method:'POST',body:JSON.stringify(newAdmin)});}catch(e){} closeModal(); showToast(`Admin created: ${name}`); showStatus(`👤 Admin account created — ${name}`,'ok'); alert(`Admin Account Created!\n\nName: ${name}\nEmail: ${email}\nPassword: ${pass}\n\nGive these to the admin to log in.`); renderSettings(); };
 
-/* ================= EDIT TOOLS / VERSION (with auto-notify) ================= */
+/* ================= EDIT TOOLS / VERSION ================= */
 window.openEditTools=()=>{ const cfg=getCustom(); const box=document.getElementById('adminPanelBox'); if(!box){ openModal('<p>Settings panel not open</p>'); return; } box.innerHTML=`<div class="upload-box"><h3>🛠 Edit Tools / Pages — v${cfg.version}</h3><div class="edit-page-list"><div class="edit-page-card" onclick="openPageEditor('audio')"><span>🎵 Edit Music Audios Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('video')"><span>🎬 Edit Music Videos Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('biography')"><span>📖 Edit Biography / Podcast Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('auth')"><span>🔑 Edit Login & Sign Up Screen</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('contact')"><span>📩 Edit Contact Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('settings')"><span>⚙ Edit Settings Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openVersionManager()"><span>🔢 Upgrade Version (v${cfg.version})</span><span>🚀</span></div></div></div>`; };
 window.openPageEditor=(pageKey)=>{ const cfg=getCustom(); const box=document.getElementById('adminPanelBox'); const actionList=Object.keys(cfg.actions).map(k=>{ const a=cfg.actions[k]; return `<div class="icon-edit-item" onclick="editActionItem('${k}')"><div class="icon-edit-preview" style="color:${a.color}">${a.icon}</div><div class="icon-edit-label">${a.label} ${a.visible?'':'(Hidden)'}</div></div>`; }).join(''); box.innerHTML=`<div class="upload-box"><h3>✏️ Editing Page: ${pageKey.toUpperCase()}</h3><div class="icon-edit-grid">${actionList}</div><button class="auth-btn btn-primary" style="margin-top:14px" onclick="openEditTools()">Back to Pages</button></div>`; };
 window.editActionItem=(key)=>{ const cfg=getCustom(); const a=cfg.actions[key]; openModal(`<h3>Edit: ${a.label}</h3><div style="text-align:center;font-size:32px;margin-bottom:10px;color:${a.color}">${a.icon}</div><div class="modal-actions" style="flex-direction:column"><button class="btn-edit" onclick="promptEditLabel('${key}')">✏️ Edit Label / Word</button><button class="btn-edit" onclick="promptChangeIcon('${key}')">😀 Change Icon</button><button class="btn-edit" onclick="promptChangeColor('${key}')">🟢 Change Color</button><button class="btn-edit" onclick="toggleActionVisibility('${key}')">${a.visible?'🙈 Hide (Delete for all)':'👁 Show again'}</button><button class="btn-del" onclick="closeModal()">Close</button></div>`); };
@@ -1807,7 +1816,6 @@ window.toggleActionVisibility=(key)=>{ const cfg=getCustom(); cfg.actions[key].v
 window.openVersionManager=()=>{ const cfg=getCustom(); openModal(`<h3>🔢 Version Manager</h3><p style="font-size:12px;color:var(--txt-2);margin-bottom:10px">Current Version: <strong>v${cfg.version}</strong></p><div class="form-group"><label>New Version (e.g. 2.0.1)</label><input id="newVerInput" value="${cfg.version}"></div><div class="modal-actions"><button class="btn-edit" onclick="applyVersionUpgrade()">Upgrade Version & Notify All</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
 window.applyVersionUpgrade=()=>{ const cfg=getCustom(); const oldV=cfg.version; const newV=document.getElementById('newVerInput').value.trim(); if(!newV) return; cfg.version=newV; setCustom(cfg); notifyUpdate(`Upgraded system from version ${oldV} to ${newV}`,oldV,newV,true); closeModal(); openEditTools(); renderSettings(); };
 
-/* AUTO NOTIFY on version upgrade (v2.0) */
 function notifyUpdate(changeDesc,oldV,newV,autoNotifyAll){
   const cfg=getCustom(); const prevV=oldV||cfg.version; const nextV=newV||cfg.version;
   const dateStr=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
@@ -1818,10 +1826,8 @@ function notifyUpdate(changeDesc,oldV,newV,autoNotifyAll){
   showToast("Update applied to all users!"); showBigNotif('🚀 SITE UPDATED', `v${prevV} → v${nextV}`, 'ok'); SFX.notif(); checkUpdateBanner(); loadNotifications();
 }
 
-/* ================= BROADCAST UPDATE (FIXED — no duplication) ================= */
 window.broadcastUpdate=()=>{ const msg=prompt("Enter site update message for all users:"); if(!msg) return; const text=msg.trim(); const upd={id:'upd-'+Date.now(),text,created_at:Date.now()}; localSet('latest_update',upd); const notifs=localGet('notifications',[]); notifs.push({to_user:'all',text_content:text,type:'update',read:false,created_at:Date.now()}); localSet('notifications',notifs); try{ sb('notifications',{method:'POST',body:JSON.stringify({to_user:'all',text_content:text,type:'update',read:false})}); }catch(e){} showToast("Update notice sent!"); showStatus("🔔 Update notice sent",'ok'); SFX.notif(); checkUpdateBanner(); loadNotifications(); };
 
-/* ================= NOTIFICATION TAP → GO TO ACTION (v2.0) ================= */
 function goToNotifAction(n){
   const np=document.getElementById('notifPanel'); if(np) np.classList.remove('show');
   if(n.post_id){ jumpToPost(n.post_id, n.post_type || 'biography'); return; }
@@ -1830,7 +1836,6 @@ function goToNotifAction(n){
   if(n.type==='update'){ checkUpdateBanner(); return; }
 }
 
-/* ================= NOTIFICATION LIST (v2.0 with tap + unread styling) ================= */
 async function loadNotifications(){
   let rows=[]; try{ rows=await sb('notifications?select=*&order=created_at.desc'); }catch(e){ rows=localGet('notifications',[]); }
   const localRows=localGet('notifications',[]); if(!rows||!rows.length) rows=localRows;
@@ -1863,7 +1868,7 @@ window.openCreateArtist=()=>{ const name=prompt("Artist Name:"); if(!name) retur
 window.clearLocalCache=()=>{ localStorage.removeItem('tc_posts'); indexedDB.deleteDatabase('tc_media_db'); showToast("Local cache cleared!"); };
 window.toggleTheme=()=>{ currentTheme=currentTheme==='dark'?'light':'dark'; localStorage.setItem('tc_theme',currentTheme); document.documentElement.setAttribute('data-theme',currentTheme); SFX.copy(); };
 
-/* ================= LOGOUT with confirm ================= */
+/* ================= LOGOUT ================= */
 window.askLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.add('show'); };
 window.cancelLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.remove('show'); };
 window.confirmLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.remove('show'); showRing('LOGGING OUT...','Please wait'); updateRing(40); setTimeout(()=>{ updateRing(100); setTimeout(()=>{ hideRing(); localStorage.removeItem('tc_user'); localStorage.removeItem('tc_resume'); currentUser=null; document.getElementById('app').classList.remove('show'); document.getElementById('auth').classList.add('show'); showAuth('landing'); showToast("Logged out."); showStatus("🚪 Logged out",'warn'); },600); },300); };
@@ -1900,6 +1905,9 @@ let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferredPrompt=e; const banner=document.getElementById('pwaInstallBanner'); if(banner) banner.style.display='flex'; });
 window.installPWA=async()=>{ if(!deferredPrompt) return; deferredPrompt.prompt(); const {outcome}=await deferredPrompt.userChoice; deferredPrompt=null; const banner=document.getElementById('pwaInstallBanner'); if(banner) banner.style.display='none'; };
 window.dismissPwaBanner=()=>{ const banner=document.getElementById('pwaInstallBanner'); if(banner) banner.style.display='none'; };
+
+/* ================= GLOBAL ERROR FALLBACK (never blank) ================= */
+window.addEventListener('error', ()=>{ try{ if(document.getElementById('app') && !document.querySelector('.post') && !document.querySelector('.upload-box') && !document.querySelector('.fb-menu')){ currentUser=currentUser||GUEST_USER; isGuestMode=true; enterApp(); } }catch(e){} });
 </script>
 <script>
 if ('serviceWorker' in navigator) {
