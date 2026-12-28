@@ -5,9 +5,12 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
   "orientation": "portrait",
   "background_color": "#0a0a0c",
   "theme_color": "#0a0a0c",
+  "prefer_related_applications": false,
+  "categories": ["music", "entertainment"],
   "icons": [
     {
       "src": "icon-192.png",
