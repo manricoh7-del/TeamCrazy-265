@@ -808,12 +808,18 @@ if(document.getElementById('loginSplashPic')) document.getElementById('loginSpla
 document.documentElement.setAttribute('data-theme',currentTheme);
 document.documentElement.style.setProperty('--font-scale',FONT_SCALES[currentFontIdx]);
 
-/* V2.0 SAFETY: clear broken old storage before anything runs */
+/* V2.0 SAFETY: clear broken old storage + resume timeout */
 try{
   const rawU=localStorage.getItem('tc_user');
   if(rawU){ const u=JSON.parse(rawU); if(!u||typeof u!=='object'||!u.role) localStorage.removeItem('tc_user'); }
   const sec=localStorage.getItem('tc_last_section');
   if(sec && !['A','B','C','S','D','E'].includes(sec)) localStorage.removeItem('tc_last_section');
+  const resumeAt = Number(localStorage.getItem('tc_resume_at')||0);
+  if(resumeAt && (Date.now()-resumeAt > 3600000)){
+    localStorage.removeItem('tc_resume');
+    localStorage.removeItem('tc_last_section');
+  }
+  localStorage.setItem('tc_resume_at', String(Date.now()));
 }catch(e){ try{ localStorage.removeItem('tc_user'); localStorage.removeItem('tc_resume'); localStorage.removeItem('tc_last_section'); }catch(_){} }
 
 /* ================= HELPERS ================= */
@@ -1036,7 +1042,7 @@ window.loginUnified=async()=>{
   if(!idInput||!pass){ showToast("Enter Email/Phone and Password"); iphoneWrong(); return; }
   if((idInput.toLowerCase()===OWNER_EMAIL.toLowerCase()||idInput===OWNER_PROFILE.phone) && cat==='admin'){
     if(pass!==OWNER_PASS){ showToast("Wrong Owner password."); iphoneWrong(); return; }
-    isGuestMode=false; currentUser={...OWNER_PROFILE}; localStorage.setItem('tc_user',JSON.stringify(currentUser)); localStorage.setItem('tc_resume','1'); iphoneSuccess();
+    isGuestMode=false; currentUser={...OWNER_PROFILE}; localStorage.setItem('tc_user',JSON.stringify(currentUser)); localStorage.setItem('tc_resume','1'); localStorage.setItem('tc_resume_at',String(Date.now())); iphoneSuccess();
     showLoginSplash(currentUser.name, ()=>{ enterApp(); }); return;
   }
   let found=null;
@@ -1050,7 +1056,7 @@ window.loginUnified=async()=>{
     if(found.secret_code && !artistCode){ showToast("Enter Artist Secret Code."); iphoneWrong(); return; }
     if(found.secret_code && artistCode && found.secret_code!==artistCode){ showToast("Invalid Artist Secret Code!"); iphoneWrong(); return; }
   }
-  isGuestMode=false; currentUser=found; localStorage.setItem('tc_user',JSON.stringify(currentUser)); localStorage.setItem('tc_resume','1'); iphoneSuccess();
+  isGuestMode=false; currentUser=found; localStorage.setItem('tc_user',JSON.stringify(currentUser)); localStorage.setItem('tc_resume','1'); localStorage.setItem('tc_resume_at',String(Date.now())); iphoneSuccess();
   if(found.role==='artist') transferArtistOwnership(found);
   showLoginSplash(currentUser.name, ()=>{ enterApp(); });
 };
@@ -1092,7 +1098,7 @@ function injectResetCompletionFields(){
 }
 setTimeout(injectResetCompletionFields, 300);
 
-/* ================= AUTH STATE / DIRECT LINK / RESUME ================= */
+/* ================= AUTH STATE / DIRECT LINK / SAFE RESUME ================= */
 function checkAuthState(resume=false){
   const saved=localStorage.getItem('tc_user');
   if(saved){ try{ currentUser=JSON.parse(saved); isGuestMode=false; }catch{} }
@@ -1129,21 +1135,39 @@ window.exitDirectDestination=(silent=false)=>{
   showBackBtn(false);
   enterApp();
 };
+
+/* SAFE enterApp */
 function enterApp(){
-  if(!currentUser){ currentUser={...GUEST_USER}; isGuestMode=true; }
-  document.getElementById('auth').classList.remove('show');
-  document.getElementById('directDestinationView').classList.remove('show');
-  document.getElementById('app').classList.add('show');
-  renderNav(); if(!isGuestMode) loadTMCForUser(currentUser); renderSection(currentSection);
-  loadNotifications(); checkUpdateBanner(); renderCustomControls();
-  if(navStack.length===0) showBackBtn(false);
-  localStorage.setItem('tc_last_section', currentSection);
-  localStorage.setItem('tc_resume','1');
+  try{
+    if(!currentUser){ currentUser={...GUEST_USER}; isGuestMode=true; }
+    document.getElementById('auth').classList.remove('show');
+    document.getElementById('directDestinationView').classList.remove('show');
+    document.getElementById('app').classList.add('show');
+    if(!['A','B','C','S','D','E'].includes(currentSection)) currentSection='A';
+    renderNav();
+    if(!isGuestMode) loadTMCForUser(currentUser);
+    try{ renderSection(currentSection); }
+    catch(err){ console.warn('renderSection failed, fallback to A:', err); currentSection='A'; renderNav(); renderSection('A'); }
+    loadNotifications();
+    checkUpdateBanner();
+    renderCustomControls();
+    if(navStack.length===0) showBackBtn(false);
+    localStorage.setItem('tc_last_section', currentSection);
+    localStorage.setItem('tc_resume','1');
+    localStorage.setItem('tc_resume_at', String(Date.now()));
+  }catch(e){
+    console.error('enterApp error:', e);
+    try{
+      currentUser=currentUser||{...GUEST_USER}; isGuestMode=true;
+      document.getElementById('app').classList.add('show');
+      currentSection='A'; renderNav(); renderSection('A');
+    }catch(_){}
+  }
 }
 function checkUpdateBanner(){ const latestUpdate=localGet('latest_update',null); if(latestUpdate&&!localStorage.getItem('tc_dismissed_update_'+latestUpdate.id)){ document.getElementById('updateBannerText').textContent=`🔔 ${latestUpdate.text}`; document.getElementById('updateBanner').classList.add('show'); } }
 window.dismissUpdateBanner=()=>{ const latestUpdate=localGet('latest_update',null); if(latestUpdate) localStorage.setItem('tc_dismissed_update_'+latestUpdate.id,'1'); document.getElementById('updateBanner').classList.remove('show'); };
 
-/* ================= GOOGLE INDEXING — dynamic meta per post ================= */
+/* ================= GOOGLE INDEXING ================= */
 function updateMetaForPost(post){
   if(!post) return;
   const title = `${post.title||'Post'} — TeamCrazy Media`;
@@ -1199,16 +1223,22 @@ window.switchSection=async(id, ev)=>{
   lastTabTap={id,time:now}; currentSection=id; localStorage.setItem('tc_last_section',id); renderNav(); await renderSection(id);
 };
 
-/* ================= FEED ================= */
+/* ================= FEED + SAFE renderSection ================= */
 const feed=document.getElementById('feed');
 async function renderSection(sec){
-  if(sec==='A') await loadFeed('biography');
-  else if(sec==='B') await loadFeed('video');
-  else if(sec==='C') await loadFeed('audio');
-  else if(sec==='S') await loadFeed('short');
-  else if(sec==='D'){ if(['owner','admin','artist'].includes(currentUser.role)) renderUploadAdmin(); else renderContact(); }
-  else if(sec==='E') renderSettings();
-  setTimeout(setupShortClipObservers, 400);
+  try{
+    if(sec==='A') await loadFeed('biography');
+    else if(sec==='B') await loadFeed('video');
+    else if(sec==='C') await loadFeed('audio');
+    else if(sec==='S') await loadFeed('short');
+    else if(sec==='D'){ if(['owner','admin','artist'].includes(currentUser.role)) renderUploadAdmin(); else renderContact(); }
+    else if(sec==='E') renderSettings();
+    else { currentSection='A'; await loadFeed('biography'); }
+    setTimeout(setupShortClipObservers, 400);
+  }catch(e){
+    console.warn('renderSection error:', e);
+    if(sec!=='A'){ currentSection='A'; renderNav(); await loadFeed('biography'); }
+  }
 }
 function buildTrendingHTML(posts){
   const pinned=posts.filter(p=>p.is_pinned).sort((a,b)=>(Number(b.pinned_at)||0)-(Number(a.pinned_at)||0));
@@ -1779,7 +1809,8 @@ function renderCustomControls(){
   if(!visible.length) return;
   const bar=document.createElement('div'); bar.className='custom-controls-bar';
   bar.innerHTML=visible.map(c=>`<button class="custom-ctrl-btn" onclick="runCustomControl('${c.id}')">${c.icon_photo?`<img src="${c.icon_photo}">`:c.icon} ${c.label}</button>`).join('');
-  const appEl=document.getElementById('app'); if(appEl) appEl.insertBefore(bar, feed);
+  const appEl=document.getElementById('app'); const anchor=document.getElementById('feed');
+  if(appEl && anchor) appEl.insertBefore(bar, anchor);
 }
 window.runCustomControl=(id)=>{
   const c=localGet('custom_controls',[]).find(x=>x.id===id); if(!c) return;
@@ -1871,7 +1902,7 @@ window.toggleTheme=()=>{ currentTheme=currentTheme==='dark'?'light':'dark'; loca
 /* ================= LOGOUT ================= */
 window.askLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.add('show'); };
 window.cancelLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.remove('show'); };
-window.confirmLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.remove('show'); showRing('LOGGING OUT...','Please wait'); updateRing(40); setTimeout(()=>{ updateRing(100); setTimeout(()=>{ hideRing(); localStorage.removeItem('tc_user'); localStorage.removeItem('tc_resume'); currentUser=null; document.getElementById('app').classList.remove('show'); document.getElementById('auth').classList.add('show'); showAuth('landing'); showToast("Logged out."); showStatus("🚪 Logged out",'warn'); },600); },300); };
+window.confirmLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.remove('show'); showRing('LOGGING OUT...','Please wait'); updateRing(40); setTimeout(()=>{ updateRing(100); setTimeout(()=>{ hideRing(); localStorage.removeItem('tc_user'); localStorage.removeItem('tc_resume'); localStorage.removeItem('tc_resume_at'); currentUser=null; document.getElementById('app').classList.remove('show'); document.getElementById('auth').classList.add('show'); showAuth('landing'); showToast("Logged out."); showStatus("🚪 Logged out",'warn'); },600); },300); };
 
 /* ================= MODALS ================= */
 function openModal(html){ document.getElementById('modalBox').innerHTML=html; document.getElementById('modalOverlay').classList.add('show'); }
@@ -1906,7 +1937,7 @@ window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferr
 window.installPWA=async()=>{ if(!deferredPrompt) return; deferredPrompt.prompt(); const {outcome}=await deferredPrompt.userChoice; deferredPrompt=null; const banner=document.getElementById('pwaInstallBanner'); if(banner) banner.style.display='none'; };
 window.dismissPwaBanner=()=>{ const banner=document.getElementById('pwaInstallBanner'); if(banner) banner.style.display='none'; };
 
-/* ================= GLOBAL ERROR FALLBACK (never blank) ================= */
+/* ================= GLOBAL ERROR FALLBACK ================= */
 window.addEventListener('error', ()=>{ try{ if(document.getElementById('app') && !document.querySelector('.post') && !document.querySelector('.upload-box') && !document.querySelector('.fb-menu')){ currentUser=currentUser||GUEST_USER; isGuestMode=true; enterApp(); } }catch(e){} });
 </script>
 <script>
