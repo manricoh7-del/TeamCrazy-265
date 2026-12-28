@@ -1,4 +1,4 @@
-const CACHE_NAME = 'teamcrazy-v2.0';
+const CACHE_NAME = 'teamcrazy-v2.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -23,10 +23,23 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
   if (url.hostname.includes('supabase.co')) {
     e.respondWith(fetch(req).catch(() => caches.match(req)));
     return;
   }
+
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+    e.respondWith(
+      fetch(req).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(c => c.put('./index.html', copy)).catch(()=>{});
+        return res;
+      }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(req).then(cached => cached || fetch(req).then(res => {
       const copy = res.clone();
