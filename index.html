@@ -26,6 +26,8 @@
   --txt:#f5f3fa; --txt-2:#b4adc7; --ok:#22c55e; --bad:#ef4444;
   --blue-verify:#1d9bf0; --ring:#22c55e; --font-scale: 1;
   --fb-menu-bg:#18191a; --fb-menu-row:#242526; --fb-menu-txt:#e4e6eb; --fb-menu-sub:#b0b3b8;
+  --react-like:#3b82f6; --react-love:#ef4444; --react-haha:#f59e0b; --react-wow:#f59e0b;
+  --react-sad:#f59e0b; --react-angry:#ef4444; --react-wink:#eab308; --react-inlove:#ec4899;
 }
 html[data-theme="light"]{
   --bg:#f5f3f9; --bg-2:#ffffff; --card:#ffffff; --line:#e2dcee;
@@ -39,7 +41,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 input,textarea,select{font-family:inherit}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--fire);border-radius:4px}
 
-/* V1.9 UNIVERSAL BACK BUTTON (Facebook / Mikozi style pill) */
+/* V2.0 UNIVERSAL BACK BUTTON (Facebook / Mikozi style pill) */
 .back-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:42px;height:42px;padding:0 14px;border-radius:99px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);color:#fff;font-weight:900;font-size:18px;backdrop-filter:blur(6px);z-index:9500}
 .back-pill:active{transform:scale(.94)}
 .back-pill.fixed{position:fixed;top:14px;left:14px}
@@ -56,7 +58,7 @@ input,textarea,select{font-family:inherit}
 .splash-bar > div{height:100%;width:0;background:linear-gradient(90deg,var(--fire),var(--gold));transition:width .2s}
 .splash-pct{font-weight:800;color:var(--gold);font-size:14px}
 
-/* V1.9 LOGIN SUCCESS SPLASH OVERLAY */
+/* V2.0 LOGIN SUCCESS SPLASH OVERLAY */
 #loginSplash{position:fixed;inset:0;z-index:9998;background:radial-gradient(circle at 50% 40%,#2a1608,#0a0a0c 70%);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #loginSplash.show{display:flex;animation:authIn .2s}
 #loginSplash .ls-title{font-size:16px;font-weight:900;color:var(--ok);letter-spacing:1px;text-align:center;padding:0 20px}
@@ -200,7 +202,7 @@ html[data-theme="light"] .topbar{background:rgba(245,243,249,.94)}
 .short-clip-badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px}
 .bio-photo{width:100%;border-radius:16px;margin-bottom:14px;max-height:460px;object-fit:cover;display:block;background:#000}
 
-/* V1.9 MIKOZI MULTI-PHOTO MOSAIC GRID */
+/* V2.0 MIKOZI MULTI-PHOTO MOSAIC GRID */
 .mikozi-grid{display:grid;gap:2px;border-radius:14px;overflow:hidden;margin-bottom:12px;background:#000}
 .mikozi-grid.g1{grid-template-columns:1fr}
 .mikozi-grid.g2{grid-template-columns:1fr 1fr}
@@ -215,14 +217,14 @@ html[data-theme="light"] .topbar{background:rgba(245,243,249,.94)}
 .mz-more{position:absolute;inset:0;background:rgba(0,0,0,.55);color:#fff;font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center}
 .mz-tile{position:relative;overflow:hidden}
 
-/* V1.9 LIGHTBOX (with Back) */
+/* V2.0 LIGHTBOX */
 #lightboxOverlay{position:fixed;inset:0;z-index:9950;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center}
 #lightboxOverlay.show{display:flex}
 #lightboxOverlay img{max-width:100%;max-height:85vh;object-fit:contain;border-radius:8px}
 #lightboxOverlay .lb-count{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:6px 14px;border-radius:99px;font-weight:900;font-size:13px}
 #lightboxOverlay .back-pill{position:fixed;top:14px;left:14px}
 
-/* V1.9 REEL / CLIP VIEW STYLE */
+/* V2.0 REEL VIEW */
 .reel-view{position:fixed;inset:0;z-index:9400;background:#000;display:none;flex-direction:column}
 .reel-view.show{display:flex}
 .reel-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:10}
@@ -238,14 +240,32 @@ html[data-theme="light"] .topbar{background:rgba(245,243,249,.94)}
 .reel-tabs{display:flex;gap:16px;padding:10px 4px 0;font-size:13px;font-weight:800;color:#aaa}
 .reel-tabs .active{color:#fff}
 
-/* FACEBOOK-STYLE STATS + ACTION ROW */
+/* V2.0 FACEBOOK-STYLE ACTION ROW (upgraded with reaction colour + comment colour state) */
 .post-stats-bar{display:flex;gap:14px;font-size:12px;color:var(--txt-2);margin-bottom:8px;padding:0 2px;flex-wrap:wrap}
 .fb-action-row{display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:8px;gap:4px}
-.fb-act{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;color:var(--txt-2);padding:6px 4px;border-radius:8px}
+.fb-act{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;color:var(--txt-2);padding:6px 4px;border-radius:8px;transition:color .2s;position:relative}
 .fb-act:active{background:var(--bg-2)}
-.fb-act.liked{color:var(--bad)}
+.fb-act.liked{color:var(--react-like)}
+.fb-act.liked-reaction{color:#fff;font-weight:900}
+.fb-act.liked-reaction.love{color:var(--react-love)}
+.fb-act.liked-reaction.haha{color:var(--react-haha)}
+.fb-act.liked-reaction.wow{color:var(--react-wow)}
+.fb-act.liked-reaction.sad{color:var(--react-sad)}
+.fb-act.liked-reaction.angry{color:var(--react-angry)}
+.fb-act.liked-reaction.wink{color:var(--react-wink)}
+.fb-act.liked-reaction.inlove{color:var(--react-inlove)}
+.fb-act.commented{color:#ffffff}
+.fb-act.not-commented{color:#8b8698}
 .fb-act.following{color:var(--gold)}
-.fb-act.topfan-active{color:var(--gold)}
+.fb-act.topfan-active{color:#1a1526;background:linear-gradient(135deg,var(--fire),var(--gold-2))}
+
+/* V2.0 REACTION PICKER (long-press popup) */
+.reaction-picker{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(6px);background:#242526;border:1px solid #3a3b3c;border-radius:99px;padding:6px 8px;display:none;gap:4px;box-shadow:0 12px 40px rgba(0,0,0,.6);z-index:20;white-space:nowrap;opacity:0;transition:opacity .15s,transform .15s}
+.reaction-picker.show{display:flex;opacity:1;transform:translateX(-50%) translateY(0)}
+.reaction-pick{font-size:26px;padding:6px;border-radius:50%;transition:transform .15s;cursor:pointer;line-height:1;background:none}
+.reaction-pick:hover{transform:scale(1.3)}
+.reaction-pick:active{transform:scale(1.15)}
+
 .post-actions{display:flex;gap:8px;padding-top:4px;flex-wrap:wrap}
 .act-btn{flex:1;min-width:78px;padding:11px 8px;border-radius:11px;background:var(--bg-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;color:var(--txt);transition:.15s}
 .act-btn:active{transform:scale(.94)}
@@ -255,6 +275,10 @@ html[data-theme="light"] .topbar{background:rgba(245,243,249,.94)}
 .act-btn.following{color:var(--gold);border-color:var(--gold);background:rgba(245,158,11,.12)}
 .act-btn.fav{color:var(--gold);border-color:var(--gold);background:rgba(245,158,11,.12)}
 .act-btn.topfan-active{color:#1a1526;background:linear-gradient(135deg,var(--fire),var(--gold-2));border-color:transparent}
+
+/* V2.0 REACTION SUMMARY (under stats) */
+.reaction-summary{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--txt-2);margin-bottom:4px;flex-wrap:wrap}
+.reaction-summary .rx{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:99px;font-weight:800}
 
 .post-extra{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 .comment{display:flex;gap:8px;padding:7px 0;font-size:13px}
@@ -385,7 +409,7 @@ html[data-theme="light"] .topbar{background:rgba(245,243,249,.94)}
 .cc-icon-pick.selected{border-color:var(--gold);background:rgba(245,158,11,.2)}
 .cc-preview-row{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border:1px dashed var(--gold);border-radius:10px;margin:8px 0;font-weight:900}
 
-/* EDIT TOOLS / COLOR PICKERS */
+/* EDIT TOOLS */
 .edit-page-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .edit-page-card{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
 .icon-edit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
@@ -408,6 +432,14 @@ html[data-theme="light"] .topbar{background:rgba(245,243,249,.94)}
 .social-links-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .social-pill{padding:7px 12px;border-radius:99px;background:var(--bg-2);border:1px solid var(--line);font-size:11px;font-weight:800;color:var(--gold);text-decoration:none;display:inline-flex;align-items:center;gap:5px}
 .artist-meta-line{font-size:11px;color:var(--txt-2);margin-top:3px}
+
+/* V2.0 PUBLIC DETAILS / SOCIAL LINKS EDIT FORMS */
+.detail-form-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:560px;margin:0 auto 14px}
+.detail-form-card h3{font-size:15px;font-weight:800;color:var(--gold);margin-bottom:12px}
+.detail-avatar-preview{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);margin:0 auto 12px;display:block;background:#000}
+.social-edit-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.social-edit-row label{font-size:11px;font-weight:800;color:var(--txt-2);min-width:88px}
+.social-edit-row input{flex:1;padding:10px 12px;border-radius:10px;background:var(--bg-2);color:var(--txt);border:1px solid var(--line);font-size:12px;outline:none}
 
 /* NOTIF PANEL */
 .notif-panel{position:fixed;top:58px;right:10px;width:min(340px,92vw);max-height:75vh;overflow-y:auto;background:#242526;border:1px solid #3a3b3c;border-radius:16px;z-index:500;box-shadow:0 20px 60px rgba(0,0,0,.65);display:none}
@@ -462,7 +494,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
 .success-box h2{font-size:16px;font-weight:900;color:var(--ok);letter-spacing:1px;margin-bottom:6px}
 .success-box p{font-size:12px;color:var(--txt-2)}
 
-/* PURE DIRECT-LINK DESTINATION VIEW */
+/* V2.0 DIRECT LINK DESTINATION VIEW */
 #directDestinationView{position:fixed;inset:0;z-index:9400;background:var(--bg);background-image:var(--bg-glow);display:none;overflow-y:auto;padding:16px;padding-top:66px;padding-bottom:60px}
 #directDestinationView.show{display:block}
 .ddv-top{position:fixed;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;z-index:9410}
@@ -471,11 +503,11 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
 .ddv-tap-hint{margin-top:14px;text-align:center;font-size:11px;color:var(--txt-2);font-weight:700;letter-spacing:.5px}
 .ddv-open-btn{margin-top:10px;width:100%;padding:13px;border-radius:12px;background:linear-gradient(135deg,var(--fire),var(--gold));color:#1a1526;font-weight:900;font-size:14px}
 
-/* ADMIN ARTIST CREDENTIALS POPUP */
+/* V2.0 ADMIN ARTIST CREDENTIALS POPUP */
 .artist-cred-box{background:var(--bg-2);border:1px dashed var(--gold);border-radius:10px;padding:10px;margin:8px 0;font-size:12px;line-height:1.6;word-break:break-word}
 .artist-cred-box strong{color:var(--gold)}
 
-/* V1.9 CUSTOM FLOATING CONTROLS */
+/* V2.0 CUSTOM FLOATING CONTROLS */
 .custom-controls-bar{display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px}
 .custom-ctrl-btn{padding:9px 14px;border-radius:99px;background:var(--card);border:1px solid var(--gold);color:var(--gold);font-weight:900;font-size:12px;display:inline-flex;align-items:center;gap:6px}
 .custom-ctrl-btn img{width:18px;height:18px;object-fit:cover;border-radius:4px}
@@ -483,7 +515,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
 </head>
 <body>
 
-<!-- UNIVERSAL BACK PILL (V1.9) -->
+<!-- UNIVERSAL BACK PILL -->
 <button id="universalBackBtn" class="back-pill fixed" onclick="handleUniversalBack()" style="display:none">←</button>
 
 <!-- RING LOADER -->
@@ -499,7 +531,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
   <div class="ring-sub" id="ringSub">Please wait</div>
 </div>
 
-<!-- COMMAND STATUS BANNER -->
+<!-- STATUS BANNER -->
 <div id="statusBanner">
   <span id="statusBannerTxt">Message</span>
   <button onclick="hideStatusBanner()">✕</button>
@@ -514,10 +546,10 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
   </div>
 </div>
 
-<!-- LOGIN SUCCESS SPLASH (V1.9) -->
+<!-- LOGIN SUCCESS SPLASH -->
 <div id="loginSplash">
   <img id="loginSplashPic" class="splash-pic" alt="TeamCrazy Media">
-  <div class="ls-title" id="loginSplashTxt">LOGGING IN...</div>
+  <div class="ls-title" id="loginSplashTitle">LOGGING IN...</div>
 </div>
 
 <div id="splash">
@@ -527,9 +559,9 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
   <div class="splash-pct"><span id="splashPct">0</span>%</div>
 </div>
 
-<!-- PWA INSTALL BANNER (V1.9) -->
-<div id="pwaInstallBanner" style="display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9850;background:#18191a;border:1px solid var(--gold);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.6)">
-  <span style="font-size:12px;font-weight:800;color:var(--gold)">📲 Install TeamCrazy App (no browser bar)</span>
+<!-- PWA INSTALL BANNER -->
+<div id="pwaInstallBanner" style="display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9850;background:#18191a;border:1px solid var(--gold);border-radius:14px;padding:10px 14px;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.6)">
+  <span style="font-size:12px;font-weight:800;color:var(--gold)">📲 Install TeamCrazy App</span>
   <button onclick="installPWA()" style="padding:8px 12px;border-radius:8px;background:linear-gradient(135deg,var(--fire),var(--gold));color:#1a1526;font-weight:900;font-size:12px;border:none">Install</button>
   <button onclick="dismissPwaBanner()" style="color:#aaa;font-weight:900;font-size:16px">✕</button>
 </div>
@@ -546,7 +578,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
       <div class="auth-share"><span class="share-pill">YouTube</span><span class="share-pill">Facebook</span><span class="share-pill">TikTok</span><span class="share-pill">X</span></div>
     </div>
 
-    <!-- LOGIN WITH SEPARATED CATEGORIES -->
+    <!-- LOGIN -->
     <div id="authLogin" style="display:none">
       <div class="auth-section-title">LOG IN — CHOOSE CATEGORY</div>
       <div class="login-cat-row">
@@ -576,7 +608,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
 
     <!-- AUDIENCE SIGN UP -->
     <div id="authSignupAudience" style="display:none">
-      <div class="auth-section-title">SIGN UP — AUDIENCE (Auto Password)</div>
+      <div class="auth-section-title">SIGN UP — AUDIENCE</div>
       <img id="suPicPrev" class="profile-pic-preview" alt="Profile preview">
       <div class="form-group"><label>Profile Photo (from device — required)</label><input id="suPhoto" type="file" accept="image/*" onchange="previewProfilePic(this,'suPicPrev')"></div>
       <div class="form-group"><label>Full Name</label><input id="suName" placeholder="Your name"></div>
@@ -591,7 +623,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
 
     <!-- ARTIST SIGN UP -->
     <div id="authSignupArtist" style="display:none">
-      <div class="auth-section-title">SIGN UP — ARTIST (Auto Password + Secret Code)</div>
+      <div class="auth-section-title">SIGN UP — ARTIST</div>
       <img id="sarPicPrev" class="profile-pic-preview" alt="Profile preview">
       <div class="form-group"><label>Profile Photo (from device — required)</label><input id="sarPhoto" type="file" accept="image/*" onchange="previewProfilePic(this,'sarPicPrev')"></div>
       <div class="form-group"><label>Artist / Stage Name (Requested)</label><input id="sarName" placeholder="Your artist name"></div>
@@ -606,7 +638,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
 
     <!-- ADMIN SIGN UP -->
     <div id="authSignupAdmin" style="display:none">
-      <div class="auth-section-title">SIGN UP — ADMIN (Manual Approval)</div>
+      <div class="auth-section-title">SIGN UP — ADMIN</div>
       <img id="saPicPrev" class="profile-pic-preview" alt="Profile preview">
       <div class="form-group"><label>Profile Photo (from device — required)</label><input id="saPhoto" type="file" accept="image/*" onchange="previewProfilePic(this,'saPicPrev')"></div>
       <div class="form-group"><label>Full Name</label><input id="saName" placeholder="Your name"></div>
@@ -620,6 +652,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
       <a class="auth-link" onclick="showAuth('signup')">Back</a>
     </div>
 
+    <!-- PASSWORD RESET -->
     <div id="authReset" style="display:none">
       <div class="auth-section-title">PASSWORD RESET</div>
       <div class="form-group"><label>Your Email</label><input id="rsEmail" type="email" placeholder="you@example.com"></div>
@@ -639,14 +672,14 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
   <div class="ddv-wrap" id="ddvContent"></div>
 </div>
 
-<!-- LIGHTBOX (V1.9 with Back) -->
+<!-- LIGHTBOX -->
 <div id="lightboxOverlay">
   <button class="back-pill" onclick="closeLightbox()">←</button>
   <img id="lightboxImg" alt="Photo">
   <div class="lb-count" id="lightboxCount">1 / 1</div>
 </div>
 
-<!-- REEL / CLIP VIEW (V1.9) -->
+<!-- REEL / CLIP VIEW -->
 <div class="reel-view" id="reelView">
   <div class="reel-top">
     <button class="back-pill" onclick="closeReelView()">←</button>
@@ -665,6 +698,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
   </div>
 </div>
 
+<!-- MAIN APP -->
 <div id="app">
   <div class="topbar">
     <div class="brand"><img id="brandPic" class="brand-mark" alt="TC"><span>TeamCrazy Media</span></div>
@@ -688,7 +722,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
   <div class="search-results" id="searchResults"></div>
 </div>
 
-<!-- GREY BLURRED NOTIFICATION PANEL -->
+<!-- NOTIFICATIONS PANEL (grey blurred FB-style) -->
 <div class="notif-panel" id="notifPanel">
   <div class="notif-head">
     <div class="nh-left"><span>Notifications</span></div>
@@ -698,9 +732,20 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
   <div id="notifList"></div>
 </div>
 
+<!-- MODAL -->
 <div class="modal-overlay" id="modalOverlay"><div class="modal" id="modalBox"></div></div>
 
-<!-- CONFIRM LOGOUT DIALOG -->
+<!-- EDIT PUBLIC DETAILS PANEL (hidden by default) -->
+<div class="modal-overlay" id="editDetailsOverlay">
+  <div class="modal" id="editDetailsBox"></div>
+</div>
+
+<!-- EDIT SOCIAL LINKS PANEL -->
+<div class="modal-overlay" id="editSocialOverlay">
+  <div class="modal" id="editSocialBox"></div>
+</div>
+
+<!-- LOGOUT CONFIRM -->
 <div id="logoutConfirmOverlay">
   <div class="logout-confirm-box">
     <div class="logout-confirm-title">Confirm log out?</div>
@@ -726,6 +771,18 @@ const GUEST_USER = { id:"guest", name:"Guest", role:"guest", approved:true, bio_
 const TMC_ARTIST_GOAL = 7;
 const TMC_ADMIN_GOAL = 5000;
 
+const REACTIONS = {
+  like:   { emoji:"👍", label:"Like",     color:"#3b82f6", cls:"like"   },
+  love:   { emoji:"❤️", label:"Love",     color:"#ef4444", cls:"love"   },
+  haha:   { emoji:"😂", label:"Haha",     color:"#f59e0b", cls:"haha"   },
+  wow:    { emoji:"😮", label:"Wow",      color:"#f59e0b", cls:"wow"    },
+  sad:    { emoji:"😢", label:"Sad",      color:"#f59e0b", cls:"sad"    },
+  angry:  { emoji:"😡", label:"Angry",    color:"#ef4444", cls:"angry"  },
+  laugh:  { emoji:"🤣", label:"Laughing", color:"#f59e0b", cls:"haha"   },
+  inlove: { emoji:"😍", label:"In-love",  color:"#ec4899", cls:"inlove" },
+  wink:   { emoji:"😉", label:"Wink",     color:"#eab308", cls:"wink"   }
+};
+
 let currentUser=null, currentSection='A', currentTheme=localStorage.getItem('tc_theme')||'dark', notifCount=0;
 let currentFontIdx = Number(sessionStorage.getItem('tc_font_idx') || 1);
 const FONT_SCALES=[0.9,1,1.15,1.3];
@@ -746,6 +803,7 @@ document.getElementById('splashPic').src=PHOTO_URL;
 document.getElementById('authPic').src=PHOTO_URL;
 document.getElementById('brandPic').src=PHOTO_URL;
 document.getElementById('ringPic').src=PHOTO_URL;
+document.getElementById('loginSplashPic').src=PHOTO_URL;
 document.documentElement.setAttribute('data-theme',currentTheme);
 document.documentElement.style.setProperty('--font-scale',FONT_SCALES[currentFontIdx]);
 
@@ -769,38 +827,20 @@ function iphoneWrong(){ try{ playTone(220,0.16,'sawtooth'); setTimeout(()=>playT
 
 /* ================= UNIVERSAL BACK (Navigation Stack) ================= */
 function showBackBtn(show=true){ const b=document.getElementById('universalBackBtn'); if(b) b.style.display=show?'inline-flex':'none'; }
-function pushView(state){
-  navStack.push(state);
-  showBackBtn(true);
-}
+function pushView(state){ navStack.push(state); showBackBtn(true); }
 function goBack(){
-  // 1) Lightbox open?
-  const lb=document.getElementById('lightboxOverlay');
-  if(lb && lb.classList.contains('show')){ closeLightbox(); return; }
-  // 2) Reel view open?
-  const rv=document.getElementById('reelView');
-  if(rv && rv.classList.contains('show')){ rv.classList.remove('show'); return; }
-  // 3) Modal open?
-  const mo=document.getElementById('modalOverlay');
-  if(mo && mo.classList.contains('show')){ closeModal(); return; }
-  // 4) Direct destination view?
+  const lb=document.getElementById('lightboxOverlay'); if(lb && lb.classList.contains('show')){ closeLightbox(); return; }
+  const rv=document.getElementById('reelView'); if(rv && rv.classList.contains('show')){ rv.classList.remove('show'); return; }
+  const mo=document.getElementById('modalOverlay'); if(mo && mo.classList.contains('show')){ closeModal(); return; }
+  const ed=document.getElementById('editDetailsOverlay'); if(ed && ed.classList.contains('show')){ ed.classList.remove('show'); return; }
+  const es=document.getElementById('editSocialOverlay'); if(es && es.classList.contains('show')){ es.classList.remove('show'); return; }
   if(directViewActive){ exitDirectDestination(); return; }
-  // 5) Search overlay?
-  const so=document.getElementById('searchOverlay');
-  if(so && so.classList.contains('show')){ closeSearch(); return; }
-  // 6) Notification panel?
-  const np=document.getElementById('notifPanel');
-  if(np && np.classList.contains('show')){ np.classList.remove('show'); return; }
-  // 7) Nav stack pop
-  if(navStack.length){
-    const prev=navStack.pop();
-    if(prev && prev.section){ currentSection=prev.section; renderNav(); renderSection(prev.section); }
-    if(!navStack.length) showBackBtn(false);
-    return;
-  }
-  // 8) Already at main -> exit
+  const so=document.getElementById('searchOverlay'); if(so && so.classList.contains('show')){ closeSearch(); return; }
+  const np=document.getElementById('notifPanel'); if(np && np.classList.contains('show')){ np.classList.remove('show'); return; }
+  if(navStack.length){ const prev=navStack.pop(); if(prev && prev.section){ currentSection=prev.section; renderNav(); renderSection(prev.section); } if(!navStack.length) showBackBtn(false); return; }
   showToast("You are at the main page");
 }
+window.handleUniversalBack=()=>goBack();
 window.goBack=goBack;
 
 /* ================= GUEST GATE ================= */
@@ -841,16 +881,9 @@ pendingDirectPostId = getDirectPostParam();
 
 /* ================= SPLASH + RESUME ================= */
 let splashPct=0;
-if(pendingDirectPostId){
-  const sp=document.getElementById('splash'); if(sp){ sp.style.display='none'; sp.classList.add('hide'); }
-  checkAuthState();
-} else if(localStorage.getItem('tc_resume') && localStorage.getItem('tc_user')){
-  // Instant resume: no splash, restore directly
-  document.getElementById('splash').style.display='none';
-  checkAuthState(true);
-} else {
-  const splashInterval=setInterval(()=>{ splashPct+=Math.floor(Math.random()*8)+4; if(splashPct>=100){ splashPct=100; clearInterval(splashInterval); setTimeout(()=>{ document.getElementById('splash').classList.add('hide'); setTimeout(()=>{ document.getElementById('splash').style.display='none'; checkAuthState(); },700); },300); } document.getElementById('splashBar').style.width=splashPct+'%'; document.getElementById('splashPct').textContent=splashPct; },150);
-}
+if(pendingDirectPostId){ const sp=document.getElementById('splash'); if(sp){ sp.style.display='none'; sp.classList.add('hide'); } checkAuthState(); }
+else if(localStorage.getItem('tc_resume') && localStorage.getItem('tc_user')){ document.getElementById('splash').style.display='none'; checkAuthState(true); }
+else { const splashInterval=setInterval(()=>{ splashPct+=Math.floor(Math.random()*8)+4; if(splashPct>=100){ splashPct=100; clearInterval(splashInterval); setTimeout(()=>{ document.getElementById('splash').classList.add('hide'); setTimeout(()=>{ document.getElementById('splash').style.display='none'; checkAuthState(); },700); },300); } document.getElementById('splashBar').style.width=splashPct+'%'; document.getElementById('splashPct').textContent=splashPct; },150); }
 
 window.showToast=(msg)=>{ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(window._toastT); window._toastT=setTimeout(()=>t.classList.remove('show'),2800); };
 
@@ -914,7 +947,6 @@ window.showAuth=(view)=>{ ['landing','login','signup','signupAudience','signupAr
 window.comingSoon=(p)=>showToast(`${p} login is coming soon!`);
 window.selectLoginCategory=(cat)=>{ loginCategory=cat; document.getElementById('loginRole').value=cat; document.getElementById('artistCodeGroup').style.display=(cat==='artist')?'block':'none'; ['catAudience','catArtist','catAdmin'].forEach(id=>{ const el=document.getElementById(id); if(el) el.classList.remove('active'); }); const map={audience:'catAudience',artist:'catArtist',admin:'catAdmin'}; const active=document.getElementById(map[cat]||'catAudience'); if(active) active.classList.add('active'); };
 
-/* --- LOGIN SUCCESS SPLASH --- */
 function showLoginSplash(name, cb){
   const ls=document.getElementById('loginSplash');
   document.getElementById('loginSplashTitle').textContent=`✅ YOU HAVE SUCCESSFULLY LOGGED IN, ${name}`;
@@ -922,7 +954,6 @@ function showLoginSplash(name, cb){
   setTimeout(()=>{ ls.classList.remove('show'); if(typeof cb==='function') cb(); }, 1300);
 }
 
-/* --- SIGN UP AUDIENCE (auto password) --- */
 window.signupAudience=async()=>{
   const picFile=document.getElementById('suPhoto').files[0];
   const name=document.getElementById('suName').value.trim(); const email=document.getElementById('suEmail').value.trim(); const phone=document.getElementById('suPhone').value.trim(); const location=document.getElementById('suLocation').value.trim(); const short_bio=document.getElementById('suBio').value.trim(); const birthday=document.getElementById('suBirthday').value.trim();
@@ -941,7 +972,6 @@ window.signupAudience=async()=>{
   setTimeout(()=>{ hideRing(); iphoneSuccess(); showToast(`WELCOME, ${name}!`); showBigNotif('✅ ACCOUNT CREATED', `${name} · Auto Password: ${pass}`, 'ok'); alert(`Account Created (Audience)!\n\nEmail: ${email}\nAuto Password: ${pass}\n\nSave this password!`); isGuestMode=false; currentUser=newUser; localStorage.setItem('tc_user',JSON.stringify(currentUser)); localStorage.setItem('tc_resume','1'); showLoginSplash(name, ()=>{ enterApp(); }); },400);
 };
 
-/* --- SIGN UP ARTIST (auto password + secret code, pending approval) --- */
 window.signupArtist=async()=>{
   const picFile=document.getElementById('sarPhoto').files[0];
   const name=document.getElementById('sarName').value.trim(); const email=document.getElementById('sarEmail').value.trim(); const phone=document.getElementById('sarPhone').value.trim(); const location=document.getElementById('sarLocation').value.trim(); const short_bio=document.getElementById('sarBio').value.trim(); const birthday=document.getElementById('sarBirthday').value.trim();
@@ -962,7 +992,6 @@ window.signupArtist=async()=>{
   setTimeout(()=>{ hideRing(); iphoneSuccess(); showToast("Artist request submitted. Wait for Admin approval."); showBigNotif('⏳ ARTIST REQUEST SENT', `${name} · Pass: ${pass} · Code: ${secret}`, 'warn'); alert(`Artist Request Submitted!\n\nName: ${name}\nEmail: ${email}\nAuto Password: ${pass}\nSecret Code: ${secret}\n\nWait for Admin approval.`); showAuth('login'); },350);
 };
 
-/* --- SIGN UP ADMIN (manual approval) --- */
 window.signupAdmin=async()=>{
   const picFile=document.getElementById('saPhoto').files[0];
   const name=document.getElementById('saName').value.trim(); const email=document.getElementById('saEmail').value.trim(); const phone=document.getElementById('saPhone').value.trim(); const location=document.getElementById('saLocation').value.trim(); const short_bio=document.getElementById('saBio').value.trim(); const birthday=document.getElementById('saBirthday').value.trim(); const pass=document.getElementById('saPass').value;
@@ -981,7 +1010,6 @@ window.signupAdmin=async()=>{
   setTimeout(()=>{ hideRing(); showToast("Admin request submitted. Wait for Owner/Admin approval."); showStatus(`⏳ Waiting for approval...`,'warn'); },300);
 };
 
-/* --- LOGIN (strict category checks) --- */
 window.loginUnified=async()=>{
   const idInput=document.getElementById('loginId').value.trim(); const pass=document.getElementById('loginPass').value; const artistCode=document.getElementById('loginArtistCode').value.trim(); const cat=loginCategory;
   if(!idInput||!pass){ showToast("Enter Email/Phone and Password"); iphoneWrong(); return; }
@@ -1050,10 +1078,7 @@ function checkAuthState(resume=false){
   if(pendingDirectPostId){ showDirectDestination(pendingDirectPostId); return; }
   if(currentUser){
     enterApp();
-    if(resume){
-      const lastSec=localStorage.getItem('tc_last_section');
-      if(lastSec){ currentSection=lastSec; renderNav(); renderSection(currentSection); }
-    }
+    if(resume){ const lastSec=localStorage.getItem('tc_last_section'); if(lastSec){ currentSection=lastSec; renderNav(); renderSection(currentSection); } }
     return;
   }
   document.getElementById('auth').classList.add('show');
@@ -1067,6 +1092,7 @@ function showDirectDestination(pid){
   document.getElementById('ddvContent').innerHTML='<div class="empty"><div class="e-icon">⏳</div><p>Loading...</p></div>';
   const posts=localGet('posts',[]); const p=posts.find(x=>x.id===pid||('post-'+x.id)===pid);
   if(!p){ document.getElementById('ddvContent').innerHTML='<div class="empty"><div class="e-icon">📭</div><p>Post not found.</p></div>'; return; }
+  updateMetaForPost(p);
   setTimeout(async ()=>{
     const card=await buildPostCard(p); const wrap=document.getElementById('ddvContent'); wrap.innerHTML=''; wrap.appendChild(card);
     const hint=document.createElement('div'); hint.className='ddv-tap-hint'; hint.textContent='Tap Like, Comment, Follow or any button to open full TeamCrazy Media'; wrap.appendChild(hint);
@@ -1087,16 +1113,31 @@ function enterApp(){
   document.getElementById('auth').classList.remove('show');
   document.getElementById('directDestinationView').classList.remove('show');
   document.getElementById('app').classList.add('show');
-  renderNav();
-  if(!isGuestMode) loadTMCForUser(currentUser);
-  renderSection(currentSection);
-  loadNotifications(); checkUpdateBanner();
+  renderNav(); if(!isGuestMode) loadTMCForUser(currentUser); renderSection(currentSection);
+  loadNotifications(); checkUpdateBanner(); renderCustomControls();
   if(navStack.length===0) showBackBtn(false);
   localStorage.setItem('tc_last_section', currentSection);
   localStorage.setItem('tc_resume','1');
 }
 function checkUpdateBanner(){ const latestUpdate=localGet('latest_update',null); if(latestUpdate&&!localStorage.getItem('tc_dismissed_update_'+latestUpdate.id)){ document.getElementById('updateBannerText').textContent=`🔔 ${latestUpdate.text}`; document.getElementById('updateBanner').classList.add('show'); } }
 window.dismissUpdateBanner=()=>{ const latestUpdate=localGet('latest_update',null); if(latestUpdate) localStorage.setItem('tc_dismissed_update_'+latestUpdate.id,'1'); document.getElementById('updateBanner').classList.remove('show'); };
+
+/* ================= GOOGLE INDEXING — dynamic meta per post ================= */
+function updateMetaForPost(post){
+  if(!post) return;
+  const title = `${post.title||'Post'} — TeamCrazy Media`;
+  const desc  = (post.text_content||'Stream on TeamCrazy Media').slice(0,150);
+  const img   = post.artwork_url || PHOTO_URL;
+  document.title = title;
+  setMeta('description', desc); setMeta('og:title', title); setMeta('og:description', desc); setMeta('og:image', img);
+  const url = `${window.location.origin}${window.location.pathname}?post=${post.id}`;
+  setMeta('og:url', url);
+}
+function setMeta(name, content){
+  let el = document.querySelector(`meta[name="${name}"]`) || document.querySelector(`meta[property="${name}"]`);
+  if(!el){ el = document.createElement('meta'); el.setAttribute(name.startsWith('og:')?'property':'name', name); document.head.appendChild(el); }
+  el.setAttribute('content', content);
+}
 
 /* ================= ARTIST OWNERSHIP TRANSFER ================= */
 function transferArtistOwnership(artist){ const posts=localGet('posts',[]); let changed=0; posts.forEach(p=>{ if((p.author_name||'').toLowerCase()===artist.name.toLowerCase() && !p.is_owned){ p.author_id=artist.id; p.owner_id=artist.id; p.author_role='artist'; p.is_owned=true; p.owner_artist_id=artist.id; if(artist.bio_photo) p.author_photo=artist.bio_photo; changed++; } }); if(changed) localSet('posts',posts); }
@@ -1109,7 +1150,7 @@ window.jumpToPost=(postId,type)=>{ const sec=type==='biography'?'A':type==='vide
 function autoPlayPost(postId){ const postEl=document.getElementById('post-'+postId); if(!postEl) return; const vid=postEl.querySelector('video'); const aud=postEl.querySelector('audio'); if(vid){ vid.muted=true; vid.play().catch(()=>{}); } else if(aud){ const id=aud.id.replace('aud-',''); expandAudio(id, postEl.querySelector('.audio-mini')); setTimeout(()=>{ const a=document.getElementById('aud-'+id); const btn=document.getElementById('playbtn-'+id); if(a){ a.play().catch(()=>{}); if(btn) btn.textContent='⏸'; } },300); } }
 
 /* ================= CUSTOM ACTIONS & APPEARANCE ================= */
-const DEFAULT_CUSTOM = { version:"1.9.0", actions:{ like:{icon:"❤",label:"Like",color:"#ef4444",visible:true}, comment:{icon:"💬",label:"Comment",color:"#6d28d9",visible:true}, share:{icon:"🔗",label:"Share",color:"#22c55e",visible:true}, download:{icon:"⬇",label:"Download",color:"#f59e0b",visible:true}, follow:{icon:"➕",label:"Follow",color:"#7c3aed",visible:true}, boost:{icon:"🚀",label:"Boost",color:"#f59e0b",visible:true}, upload:{icon:"⬆",label:"Upload",color:"#f59e0b",visible:true}, contact:{icon:"📩",label:"Contact",color:"#6d28d9",visible:true}, settings:{icon:"⚙",label:"Settings",color:"#f59e0b",visible:true} }, pages:{biography:{visible:true},video:{visible:true},audio:{visible:true},upload:{visible:true},contact:{visible:true},settings:{visible:true}} };
+const DEFAULT_CUSTOM = { version:"2.0.0", actions:{ like:{icon:"👍",label:"Like",color:"#3b82f6",visible:true}, comment:{icon:"💬",label:"Comment",color:"#6d28d9",visible:true}, share:{icon:"🔗",label:"Share",color:"#22c55e",visible:true}, download:{icon:"⬇",label:"Download",color:"#f59e0b",visible:true}, follow:{icon:"➕",label:"Follow",color:"#7c3aed",visible:true}, boost:{icon:"🚀",label:"Boost",color:"#f59e0b",visible:true}, upload:{icon:"⬆",label:"Upload",color:"#f59e0b",visible:true}, contact:{icon:"📩",label:"Contact",color:"#6d28d9",visible:true}, settings:{icon:"⚙",label:"Settings",color:"#f59e0b",visible:true} }, pages:{biography:{visible:true},video:{visible:true},audio:{visible:true},short:{visible:true},upload:{visible:true},contact:{visible:true},settings:{visible:true}} };
 function getCustom(){ const saved=localGet('site_custom',null); if(!saved) return JSON.parse(JSON.stringify(DEFAULT_CUSTOM)); return {...DEFAULT_CUSTOM,...saved,actions:{...DEFAULT_CUSTOM.actions,...(saved.actions||{})},pages:{...DEFAULT_CUSTOM.pages,...(saved.pages||{})}}; }
 function setCustom(cfg){ localSet('site_custom',cfg); try{ sb('site_config',{method:'POST',body:JSON.stringify({id:'default',data:cfg,updated_at:Date.now()})}); }catch(e){} }
 window.cycleTextSize=()=>{ currentFontIdx=(currentFontIdx+1)%FONT_SCALES.length; sessionStorage.setItem('tc_font_idx',currentFontIdx); document.documentElement.style.setProperty('--font-scale',FONT_SCALES[currentFontIdx]); showToast("Text size: "+["Small","Normal","Large","XL"][currentFontIdx]); SFX.copy(); };
@@ -1137,7 +1178,7 @@ window.switchSection=async(id, ev)=>{
   lastTabTap={id,time:now}; currentSection=id; localStorage.setItem('tc_last_section',id); renderNav(); await renderSection(id);
 };
 
-/* ================= FEED (Trending + Following-first + newest-first) ================= */
+/* ================= FEED ================= */
 const feed=document.getElementById('feed');
 async function renderSection(sec){
   if(sec==='A') await loadFeed('biography');
@@ -1184,16 +1225,11 @@ function incrementUniqueView(post){
   try{ sb(`posts?id=eq.${post.id}`,{method:'PATCH',body:JSON.stringify({viewed_by:viewedBy,views:viewedBy.length})}); }catch(e){}
 }
 
-/* ================= LIGHTBOX + MIKOZI MULTI-PHOTO ================= */
+/* ================= LIGHTBOX + MULTI-PHOTO ================= */
 window.openLightbox=(photos, idx=0)=>{
   if(typeof photos==='string') photos=[photos];
   lightboxPhotos=photos; lightboxIndex=idx;
-  let ov=document.getElementById('lightboxOverlay');
-  if(!ov){
-    ov=document.createElement('div'); ov.id='lightboxOverlay';
-    ov.innerHTML=`<button class="back-pill" onclick="closeLightbox()">←</button><img id="lightboxImg"><div class="lb-count" id="lightboxCount"></div>`;
-    document.body.appendChild(ov);
-  }
+  const ov=document.getElementById('lightboxOverlay');
   ov.classList.add('show');
   document.getElementById('lightboxImg').src=photos[idx];
   document.getElementById('lightboxCount').textContent=`${idx+1} / ${photos.length}`;
@@ -1207,7 +1243,6 @@ function buildPhotoGalleryHTML(photos){
   if(count===2) return `<div class="mikozi-grid g2">${photos.slice(0,2).map((u,i)=>`<img src="${u}" onclick='openLightbox(${JSON.stringify(photos)},${i})'>`).join('')}</div>`;
   if(count===3) return `<div class="mikozi-grid g3">${photos.slice(0,3).map((u,i)=>`<img src="${u}" onclick='openLightbox(${JSON.stringify(photos)},${i})'>`).join('')}</div>`;
   if(count===4) return `<div class="mikozi-grid g4">${photos.slice(0,4).map((u,i)=>`<img src="${u}" onclick='openLightbox(${JSON.stringify(photos)},${i})'>`).join('')}</div>`;
-  // 5+: 2 large top + 3 small bottom, last shows +N
   const top=photos.slice(0,2), bottom=photos.slice(2,5), extra=count-5;
   return `<div class="mikozi-grid g5">
     ${top.map((u,i)=>`<div class="mz-tile mz-top"><img src="${u}" onclick='openLightbox(${JSON.stringify(photos)},${i})'></div>`).join('')}
@@ -1220,35 +1255,36 @@ window.openReelView=async(postId)=>{
   const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(!p) return;
   let url=p.short_video_url||p.media_url||'';
   if(p.media_idb_key&&!url){ try{ url=await getMediaIDB(p.media_idb_key); }catch(e){} }
-  let rv=document.getElementById('reelView');
-  if(!rv){
-    rv=document.createElement('div'); rv.id='reelView'; rv.className='reel-view';
-    document.body.appendChild(rv);
-  }
-  rv.innerHTML=`
-    <div class="reel-top">
-      <button class="back-pill" onclick="closeReelView()">←</button>
-      <span class="reel-waslive">Was live</span>
-      <button class="back-pill" onclick="sharePost('${p.id}','${(p.title||'').replace(/'/g,"")}')">🔗</button>
+  const rv=document.getElementById('reelView');
+  rv.querySelector('.reel-media').innerHTML=`<video src="${url}" autoplay muted loop playsinline controls></video>`;
+  rv.querySelector('.reel-top').innerHTML=`
+    <button class="back-pill" onclick="closeReelView()">←</button>
+    <span class="reel-waslive">Was live</span>
+    <button class="back-pill" onclick="sharePost('${p.id}','${(p.title||'').replace(/'/g,"")}')">🔗</button>`;
+  rv.querySelector('.reel-bottom').innerHTML=`
+    <div class="reel-hint">Comments and reactions will appear based on when people left them during the reel.</div>
+    <div class="reel-comment-row">
+      <button class="reel-react" onclick="toggleReaction('${p.id}','like')">👍</button>
+      <button class="reel-react love" onclick="toggleReaction('${p.id}','love')">❤</button>
+      <input id="reelCommentInput" placeholder="Write a comment...">
+      <button class="reel-react" onclick="reelSendComment('${p.id}')">➤</button>
     </div>
-    <div class="reel-media"><video src="${url}" autoplay muted loop playsinline controls></video></div>
-    <div class="reel-bottom">
-      <div class="reel-hint">Comments and reactions will appear based on when people left them during the reel.</div>
-      <div class="reel-comment-row">
-        <button class="reel-react" onclick="toggleLikeInline('${p.id}','short')">👍</button>
-        <button class="reel-react love" onclick="toggleLikeInline('${p.id}','short')">❤</button>
-        <input id="reelCommentInput" placeholder="Write a comment...">
-        <button class="reel-react" onclick="reelSendComment('${p.id}')">➤</button>
-      </div>
-      <div class="reel-tabs"><span class="active">Comments</span><span>Your replies</span></div>
-    </div>`;
+    <div class="reel-tabs"><span class="active">Comments</span><span>Your replies</span></div>`;
   rv.classList.add('show');
   showBackBtn(false);
 };
 window.closeReelView=()=>{ const rv=document.getElementById('reelView'); if(rv) rv.classList.remove('show'); };
 window.reelSendComment=(postId)=>{ const inp=document.getElementById('reelCommentInput'); const t=inp?.value.trim(); if(!t) return; const input=document.getElementById('cinput-'+postId); if(input){ input.value=t; addComment(postId); inp.value=''; } };
+window.reelReact=(kind)=>{ /* placeholder for reel single tap reactions */ };
 
-/* ================= BUILD POST CARD ================= */
+/* ================= COMMENT STATE COLOUR ================= */
+function hasUserCommented(postId){
+  if(!currentUser || isGuestMode) return false;
+  const comments=localGet('comments',[]).filter(c=>c.post_id===postId && c.user_id===currentUser.id);
+  return comments.length>0;
+}
+
+/* ================= BUILD POST CARD (v2.0 with reactions) ================= */
 async function buildPostCard(post){
   const cfg=getCustom(); const div=document.createElement('div'); div.className='post'; div.id='post-'+post.id;
   const roleBadge=badgeHTML(post.author_role,post.author_badge); const topFanBadge=topFanBadgeHTML(post.author_id);
@@ -1256,13 +1292,19 @@ async function buildPostCard(post){
   let mediaURL=post.media_url||''; let artURL=post.artwork_url||''; let shortURL=post.short_video_url||'';
   if(post.media_idb_key&&!mediaURL){try{mediaURL=await getMediaIDB(post.media_idb_key);}catch{}}
   if(post.art_idb_key&&!artURL){try{artURL=await getMediaIDB(post.art_idb_key);}catch{}}
-  const likes=post.likes||[]; const isLiked=currentUser?likes.includes(currentUser.id):false;
+  const reactions=post.reactions||{};
+  const myReaction = currentUser && !isGuestMode ? reactions[currentUser.id] : null;
+  const likes = post.likes||[];
+  const isLiked = currentUser ? likes.includes(currentUser.id) : false;
   const views=post.views||0; const shares=post.shares||0; const downloads=post.downloads||0;
   const follows=localGet('follows',[]); const isFollowing=currentUser?follows.some(f=>f.follower_id===currentUser.id&&f.artist_id===post.author_id):false;
   const favs=localGet('favourites',[]); const isFav=currentUser?favs.some(f=>f.user_id===currentUser.id&&f.post_id===post.id):false;
   const topFans=localGet('top_fans',{}); const isTopFan=currentUser&&topFans[post.author_id]&&topFans[post.author_id].includes(currentUser.id);
   const catHTML=post.category?`<span class="post-category">${post.category}</span>`:'';
+  const userCommented = hasUserCommented(post.id);
+
   if(!viewedPostsThisSession.has(post.id)){ viewedPostsThisSession.add(post.id); setTimeout(()=>incrementUniqueView(post),300); }
+
   let bodyHTML='';
   if(post.type==='biography'){
     const txt=post.text_content||''; const shortTxt=txt.length>180?txt.slice(0,180)+'...':txt; const hasMore=txt.length>180;
@@ -1278,20 +1320,32 @@ async function buildPostCard(post){
     const trackListHTML=tracks.length>1?`<div class="track-list">${tracks.map((t,i)=>`<div class="track-row ${i===0?'active':''}" onclick="switchTrack('${post.id}',${i})"><span>${i+1}. ${t.title}</span><span>▶</span></div>`).join('')}</div>`:'';
     bodyHTML=`<div class="audio-mini" onclick="expandAudio('${post.id}', this)">${artURL?`<img class="audio-mini-cover" src="${artURL}">`:`<div class="audio-mini-cover"></div>`}<div class="audio-mini-info"><div class="audio-mini-artist">${post.author_name||'TeamCrazy Media'}</div><div class="audio-mini-title">${post.title}</div></div><div class="audio-mini-actions">${downloads>0?'<span class="audio-mini-check">✓</span>':''}<span class="audio-mini-dots">⋮</span></div></div>
     <div class="audio-card" id="audiocard-${post.id}" data-postid="${post.id}">${artURL?`<div class="audio-cover"><img src="${artURL}" alt="cover"></div>`:''}<div class="audio-artist">${post.author_name||'TeamCrazy Media'}</div><div class="audio-track" id="trk-${post.id}">${post.title} ${catHTML}</div>
-    <div class="audio-pills"><button class="audio-pill ${isLiked?'liked':''}" onclick="event.stopPropagation();toggleLikeInline('${post.id}','audio')">❤ Like</button><button class="audio-pill" onclick="event.stopPropagation();addToFavourites('${post.id}')">☰+ Playlist</button><button class="audio-pill ${downloads>0?'downloaded':''}" onclick="event.stopPropagation();downloadPost('audio','${mediaURL}','${(post.title||'').replace(/'/g,"")}','${post.id}')">⬇ ${downloads>0?'Downloaded':'Download'}</button></div>
+    <div class="audio-pills"><button class="audio-pill ${isLiked?'liked':''}" onclick="event.stopPropagation();toggleReaction('${post.id}','like')">❤ Like</button><button class="audio-pill" onclick="event.stopPropagation();addToFavourites('${post.id}')">☰+ Playlist</button><button class="audio-pill ${downloads>0?'downloaded':''}" onclick="event.stopPropagation();downloadPost('audio','${mediaURL}','${(post.title||'').replace(/'/g,"")}','${post.id}')">⬇ ${downloads>0?'Downloaded':'Download'}</button></div>
     <div class="audio-wave" id="wave-${post.id}">${bars}</div><div class="audio-times"><span id="curtime-${post.id}">0:00</span><span id="totaltime-${post.id}">0:00</span></div><div class="audio-progress-line"><div id="prog-${post.id}"></div></div>
     <audio id="aud-${post.id}" src="${tracks[0].url}" preload="metadata" ontimeupdate="updateAudioUI('${post.id}')" onloadedmetadata="setAudioTotal('${post.id}')" onended="audioEnded('${post.id}')"></audio>
     <div class="audio-controls"><button class="audio-ctrl-btn" onclick="event.stopPropagation();sharePost('${post.id}','${(post.title||'').replace(/'/g,"")}')">⋯</button><button class="audio-ctrl-btn" onclick="event.stopPropagation();seekAudio('${post.id}', -10)">⏮</button><button class="audio-play-big" id="playbtn-${post.id}" onclick="event.stopPropagation();toggleAudioPlay('${post.id}')">▶</button><button class="audio-ctrl-btn" onclick="event.stopPropagation();seekAudio('${post.id}', 10)">⏭</button><button class="audio-ctrl-btn" onclick="event.stopPropagation();showToast('Shuffle On')">🔀</button></div>${trackListHTML}</div>${post.text_content?`<div class="post-text">${post.text_content}</div>`:''}`;
   }
+
   const locLine = post.post_location ? `<div class="post-location">📍 ${post.author_name||'TeamCrazy Media'} is in ${post.post_location}</div>` : '';
   const followBtn=post.author_role==='artist'&&post.author_id!==currentUser.id&&cfg.actions.follow.visible
-    ? `<button class="fb-act ${isTopFan?'topfan-active':isFollowing?'following':''}" id="followbtn-${post.id}" onclick="event.stopPropagation();toggleFollow('${post.author_id}','${post.author_name}')" oncontextmenu="longPressFollow(event,'${post.author_id}','${post.author_name}');return false;" ontouchstart="startFollowPress(event,'${post.author_id}','${post.author_name}')" ontouchend="endFollowPress(event)" onmousedown="startFollowPress(event,'${post.author_id}','${post.author_name}')" onmouseup="endFollowPress(event)">${isTopFan?'🌟 Top Fan':isFollowing?'★ Following':'➕ Follow'}</button>` : '';
+    ? `<button class="fb-act ${isTopFan?'topfan-active':isFollowing?'following':''}" onclick="event.stopPropagation();toggleFollow('${post.author_id}','${post.author_name}')" oncontextmenu="longPressFollow(event,'${post.author_id}','${post.author_name}');return false;" ontouchstart="startFollowPress(event,'${post.author_id}','${post.author_name}')" ontouchend="endFollowPress(event)" onmousedown="startFollowPress(event,'${post.author_id}','${post.author_name}')" onmouseup="endFollowPress(event)">${isTopFan?'🌟 Top Fan':isFollowing?'★ Following':'➕ Follow'}</button>` : '';
+
+  // Reaction summary
+  const reactionCounts={};
+  Object.values(reactions).forEach(r=>{ reactionCounts[r]=(reactionCounts[r]||0)+1; });
+  const reactionSummaryHTML = Object.keys(reactionCounts).length ? `<div class="reaction-summary">${Object.keys(reactionCounts).map(k=>`<span class="rx">${REACTIONS[k]?.emoji||'👍'} ${reactionCounts[k]}</span>`).join('')}</div>` : '';
+
+  const likeBtnLabel = myReaction ? `${REACTIONS[myReaction].emoji} ${REACTIONS[myReaction].label}` : `👍 Like`;
+  const likeBtnClass = myReaction ? `liked-reaction ${REACTIONS[myReaction].cls}` : (isLiked ? 'liked' : '');
+  const likeBtnCount = (myReaction ? (post.likes||[]).length : (post.likes||[]).length);
+  const commentClass = userCommented ? 'commented' : 'not-commented';
+
   const avatarHTML=post.author_photo?`<img src="${post.author_photo}" alt="av">`:(post.author_name?post.author_name[0].toUpperCase():'?');
-  div.innerHTML=`<div class="post-head"><div class="post-avatar" onclick="openArtistProfile('${post.author_id}')">${avatarHTML}</div><div class="post-meta"><div class="post-author" onclick="openArtistProfile('${post.author_id}')">${post.author_name||'Admin'} ${roleBadge} ${topFanBadge}</div><div class="post-time">${relTime(post.created_at)}</div>${locLine}</div></div>${bodyHTML}<div class="post-tags">${tagsHTML}</div><div class="post-stats-bar"><span>👁 ${fmtNum(views)} unique views</span><span>❤ ${fmtNum(likes.length)} likes</span><span>🔗 ${fmtNum(shares)} shares</span><span>⬇ ${fmtNum(downloads)} downloads</span></div>
+  div.innerHTML=`<div class="post-head"><div class="post-avatar" onclick="openArtistProfile('${post.author_id}')">${avatarHTML}</div><div class="post-meta"><div class="post-author" onclick="openArtistProfile('${post.author_id}')">${post.author_name||'Admin'} ${roleBadge} ${topFanBadge}</div><div class="post-time">${relTime(post.created_at)}</div>${locLine}</div></div>${bodyHTML}<div class="post-tags">${tagsHTML}</div><div class="post-stats-bar"><span>👁 ${fmtNum(views)} unique views</span><span>❤ ${fmtNum(likes.length)} likes</span><span>🔗 ${fmtNum(shares)} shares</span><span>⬇ ${fmtNum(downloads)} downloads</span></div>${reactionSummaryHTML}
     <div class="fb-action-row">
-      ${cfg.actions.like.visible?`<button class="fb-act ${isLiked?'liked':''}" onclick="event.stopPropagation();toggleLikeInline('${post.id}','${post.type}')">❤ <span id="likecount-${post.id}">${fmtNum(likes.length)}</span></button>`:''}
-      ${cfg.actions.comment.visible?`<button class="fb-act" onclick="toggleComments('${post.id}')">💬 Comment</button>`:''}
-      ${cfg.actions.share.visible?`<button class="fb-act" onclick="sharePost('${post.id}','${(post.title||'').replace(/'/g,"")}')">🔗 Share</button>`:''}
+      <button class="fb-act ${likeBtnClass}" id="likebtn-${post.id}" onclick="toggleReaction('${post.id}','like')" onmousedown="startReactionLongPress(event,'${post.id}')" onmouseup="endReactionLongPress()" onmouseleave="endReactionLongPress()" ontouchstart="startReactionLongPress(event,'${post.id}')" ontouchend="endReactionLongPress()" oncontextmenu="showReactionPicker(event,'${post.id}');return false;"><span id="likeemoji-${post.id}">${myReaction?REACTIONS[myReaction].emoji:'👍'}</span> <span id="likecount-${post.id}">${fmtNum(likes.length)}</span></button>
+      <button class="fb-act ${commentClass}" id="commentbtn-${post.id}" onclick="toggleComments('${post.id}')">💬 Comment</button>
+      <button class="fb-act" onclick="sharePost('${post.id}','${(post.title||'').replace(/'/g,"")}')">🔗 Share</button>
       ${followBtn}
     </div>
     <div class="post-actions">
@@ -1302,6 +1356,60 @@ async function buildPostCard(post){
     <div class="post-extra" id="extra-${post.id}" style="display:none"><div class="comment-list" id="comments-${post.id}"></div><div class="comment-form"><input id="cinput-${post.id}" placeholder="Write a comment..."><button onclick="addComment('${post.id}')">Send</button></div></div>`;
   return div;
 }
+
+/* ================= REACTION SYSTEM (v2.0) ================= */
+let reactionLongPressTimer=null, reactionLongFired=false;
+window.startReactionLongPress=(e,postId)=>{ reactionLongFired=false; if(reactionLongPressTimer) clearTimeout(reactionLongPressTimer); reactionLongPressTimer=setTimeout(()=>{ reactionLongFired=true; showReactionPicker(e,postId); }, 500); };
+window.endReactionLongPress=()=>{ if(reactionLongPressTimer){ clearTimeout(reactionLongPressTimer); reactionLongPressTimer=null; } };
+
+window.showReactionPicker=(e,postId)=>{
+  if(e && e.preventDefault) e.preventDefault();
+  const btn=document.getElementById('likebtn-'+postId); if(!btn) return;
+  // remove any existing pickers
+  document.querySelectorAll('.reaction-picker').forEach(p=>p.remove());
+  const picker=document.createElement('div');
+  picker.className='reaction-picker show';
+  picker.innerHTML=Object.keys(REACTIONS).map(k=>`<button class="reaction-pick" onclick="pickReaction('${postId}','${k}')">${REACTIONS[k].emoji}</button>`).join('');
+  btn.style.position='relative'; btn.appendChild(picker);
+  setTimeout(()=>{ document.addEventListener('click', function closePicker(ev){ if(!picker.contains(ev.target)){ picker.remove(); document.removeEventListener('click', closePicker); } }); }, 50);
+};
+
+window.pickReaction=async(postId, reactionKey)=>{
+  if(!requireLogin('react')) return;
+  document.querySelectorAll('.reaction-picker').forEach(p=>p.remove());
+  const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(!p) return;
+  p.reactions=p.reactions||{};
+  const prev=p.reactions[currentUser.id];
+  if(prev===reactionKey){ delete p.reactions[currentUser.id]; }
+  else { p.reactions[currentUser.id]=reactionKey; SFX.like(); }
+  // sync likes array (all reactions count as likes)
+  p.likes=p.likes||[];
+  const reacting=p.reactions[currentUser.id];
+  if(reacting){ if(!p.likes.includes(currentUser.id)) p.likes.push(currentUser.id); }
+  else { p.likes=p.likes.filter(x=>x!==currentUser.id); }
+  localSet('posts',posts);
+  try{ await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({reactions:p.reactions,likes:p.likes})}); }catch(e){}
+  const btn=document.getElementById('likebtn-'+postId);
+  if(btn){
+    btn.classList.remove('liked','liked-reaction','love','haha','wow','sad','angry','wink','inlove');
+    if(reacting){ btn.classList.add('liked-reaction', REACTIONS[reacting].cls); const em=document.getElementById('likeemoji-'+postId); if(em) em.textContent=REACTIONS[reacting].emoji; }
+    else { const em=document.getElementById('likeemoji-'+postId); if(em) em.textContent='👍'; }
+    const lc=document.getElementById('likecount-'+postId); if(lc) lc.textContent=fmtNum(p.likes.length);
+  }
+  // notify author
+  if(reacting && p.author_id && p.author_id!==currentUser.id){
+    const notif={to_user:p.author_id,text_content:`${currentUser.name} reacted ${REACTIONS[reacting].emoji} on ${p.title||'your post'}`,type:'reaction',read:false,created_at:Date.now()};
+    const n=localGet('notifications',[]); n.push(notif); localSet('notifications',n);
+    try{ await sb('notifications',{method:'POST',body:JSON.stringify(notif)}); }catch(e){}
+  }
+  if(directViewActive){ setTimeout(()=>exitDirectDestination(),400); }
+};
+
+window.toggleReaction=async(postId, defaultKey='like')=>{
+  if(reactionLongFired){ reactionLongFired=false; return; }
+  if(!requireLogin('react')) return;
+  await pickReaction(postId, defaultKey);
+};
 
 /* ================= SHORT CLIP AUTO-PLAY ================= */
 let shortClipObserver=null;
@@ -1319,16 +1427,7 @@ window.toggleAudioPlay=(id)=>{ const a=document.getElementById('aud-'+id); const
 window.seekAudio=(id,delta)=>{ const a=document.getElementById('aud-'+id); if(a) a.currentTime=Math.max(0,Math.min(a.duration||0,a.currentTime+delta)); };
 window.audioEnded=(id)=>{ const btn=document.getElementById('playbtn-'+id); if(btn) btn.textContent='▶'; };
 
-/* ================= LIKE / FOLLOW / FAVOURITES ================= */
-window.toggleLikeInline=async(postId,type)=>{
-  if(!requireLogin('like')) return;
-  const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(!p) return; p.likes=p.likes||[];
-  const wasLiked=p.likes.includes(currentUser.id); if(wasLiked) p.likes=p.likes.filter(x=>x!==currentUser.id); else { p.likes.push(currentUser.id); SFX.like(); }
-  localSet('posts',posts);
-  const card=document.getElementById('post-'+postId); if(card){ const lc=document.getElementById('likecount-'+postId); if(lc) lc.textContent=fmtNum(p.likes.length); }
-  try{ await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({likes:p.likes})}); }catch(e){}
-  if(directViewActive){ setTimeout(()=>exitDirectDestination(),400); }
-};
+/* ================= FOLLOW ================= */
 let followPressTimer=null, followLongFired=false;
 window.startFollowPress=(e,artistId,artistName)=>{ followLongFired=false; if(followPressTimer) clearTimeout(followPressTimer); followPressTimer=setTimeout(()=>{ followLongFired=true; setTopFanAndAuto(artistId,artistName); }, 800); };
 window.endFollowPress=(e)=>{ if(followPressTimer){ clearTimeout(followPressTimer); followPressTimer=null; } if(followLongFired){ if(e&&e.preventDefault) e.preventDefault(); followLongFired=false; } };
@@ -1343,8 +1442,7 @@ function setTopFanAndAuto(artistId,artistName){
   const topFans=localGet('top_fans',{}); topFans[artistId]=topFans[artistId]||[];
   if(!topFans[artistId].includes(currentUser.id)) topFans[artistId].push(currentUser.id);
   localSet('top_fans',topFans);
-  SFX.success(); showToast(`🌟 You are the Top Fan of ${artistName}!`);
-  showBigNotif('🌟 TOP FAN ACTIVATED', `You now follow ${artistName}`, 'ok');
+  SFX.success(); showToast(`🌟 You are the Top Fan of ${artistName}!`); showBigNotif('🌟 TOP FAN ACTIVATED', `You now follow ${artistName}`, 'ok');
   if(directViewActive){ setTimeout(()=>exitDirectDestination(),400); return; }
   renderSection(currentSection);
 }
@@ -1355,15 +1453,67 @@ window.addToFavourites=async(postId)=>{ if(!requireLogin('save to favourites')) 
 window.toggleComments=(postId)=>{ const extra=document.getElementById('extra-'+postId); const show=extra.style.display==='none'; extra.style.display=show?'block':'none'; if(show) loadComments(postId); };
 async function loadComments(postId){ const list=document.getElementById('comments-'+postId); list.innerHTML='Loading...'; let rows=[]; try{ rows=await sb(`comments?post_id=eq.${postId}&select=*&order=created_at.asc`); }catch(e){ rows=localGet('comments',[]).filter(c=>c.post_id===postId); } if(!rows||rows.length===0){ list.innerHTML='<div style="font-size:12px;color:var(--txt-2)">No comments yet.</div>'; return; } const tree=rows.filter(c=>!c.parent_id); const repliesFor=(pid)=>rows.filter(c=>c.parent_id===pid); list.innerHTML=tree.map(c=>{ const reps=repliesFor(c.id).map(r=>`<div class="comment comment-reply"><div class="comment-av">${r.photo?`<img src="${r.photo}">`:(r.name?r.name[0].toUpperCase():'?')}</div><div class="comment-body"><div class="comment-name">${r.name}</div><div class="comment-text">${r.text_content}</div></div></div>`).join(''); return `<div class="comment"><div class="comment-av">${c.photo?`<img src="${c.photo}">`:(c.name?c.name[0].toUpperCase():'?')}</div><div class="comment-body"><div class="comment-name">${c.name}</div><div class="comment-text">${c.text_content}</div><span class="comment-reply-btn" onclick="replyComment('${postId}','${c.id}','${c.name}')">↩ Reply</span></div></div>${reps}`; }).join(''); }
 window.replyComment=(postId,parentId,replyName)=>{ const input=document.getElementById('cinput-'+postId); if(!input) return; input.value='@'+replyName+' '; input.focus(); input.dataset.parentId=parentId; };
-window.addComment=async(postId)=>{ if(!requireLogin('comment')) return; const input=document.getElementById('cinput-'+postId); const text=input.value.trim(); if(!text) return; const newC={post_id:postId,user_id:currentUser.id,name:currentUser.name,role:currentUser.role,photo:currentUser.bio_photo||'',text_content:text,parent_id:input.dataset.parentId||null,created_at:Date.now()}; const localComments=localGet('comments',[]); localComments.push(newC); localSet('comments',localComments); try{await sb('comments',{method:'POST',body:JSON.stringify(newC)});}catch(e){} input.value=''; input.dataset.parentId=''; SFX.comment(); loadComments(postId); };
+window.addComment=async(postId)=>{ if(!requireLogin('comment')) return; const input=document.getElementById('cinput-'+postId); const text=input.value.trim(); if(!text) return; const newC={post_id:postId,user_id:currentUser.id,name:currentUser.name,role:currentUser.role,photo:currentUser.bio_photo||'',text_content:text,parent_id:input.dataset.parentId||null,created_at:Date.now()}; const localComments=localGet('comments',[]); localComments.push(newC); localSet('comments',localComments); try{await sb('comments',{method:'POST',body:JSON.stringify(newC)});}catch(e){} input.value=''; input.dataset.parentId=''; SFX.comment(); loadComments(postId);
+  // change button colour to commented
+  const cbtn=document.getElementById('commentbtn-'+postId); if(cbtn){ cbtn.classList.remove('not-commented'); cbtn.classList.add('commented'); }
+  // notify author
+  const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId);
+  if(p && p.author_id && p.author_id!==currentUser.id){
+    const notif={to_user:p.author_id,text_content:`${currentUser.name} commented on ${p.title||'your post'}: "${text.slice(0,60)}"`,type:'comment',read:false,created_at:Date.now(),post_id:postId};
+    const n=localGet('notifications',[]); n.push(notif); localSet('notifications',n);
+    try{ await sb('notifications',{method:'POST',body:JSON.stringify(notif)}); }catch(e){}
+  }
+};
 
 /* ================= SHARE / DOWNLOAD / BOOST / PIN ================= */
 window.sharePost=async(postId,title)=>{ const cleanId=normalizePostId(postId); const url=`${window.location.origin}${window.location.pathname}?post=${cleanId}#${cleanId}`; const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(p){ p.shares=(p.shares||0)+1; localSet('posts',posts); try{await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({shares:p.shares})});}catch(e){} } if(navigator.share){ try{await navigator.share({title,url});}catch{} } else { await navigator.clipboard.writeText(url); showToast("Link copied!"); SFX.copy(); } };
-window.downloadPost=async(type,url,title,postId)=>{ if(!requireLogin('download')) return; if(!url) return showToast("No media"); const safeTitle=((title||'media').replace(/[^a-zA-Z0-9 _-]/g,'').trim()||'media'); const ext=type==='audio'?'.mp3':type==='video'?'.mp4':type==='short'?'.mp4':'.jpg'; showRing('DOWNLOADING...', title||'media'); updateRing(30); try{ const res=await fetch(url,{mode:'cors'}); const blob=await res.blob(); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=safeTitle+ext; a.click(); updateRing(100); setTimeout(()=>{ hideRing(); SFX.download(); showToast("Downloaded successfully"); },350); }catch(e){ const a=document.createElement('a'); a.href=url; a.download=safeTitle+ext; a.target='_blank'; a.click(); updateRing(100); setTimeout(()=>hideRing(),300); } };
+
+/* ================= DOWNLOAD v2.0 (blob fetch → real file + artwork together) ================= */
+window.downloadPost=async(type,url,title,postId)=>{
+  if(!requireLogin('download')) return;
+  if(!url) return showToast("No media to download");
+  const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId);
+  const artUrl=p?(p.artwork_url||''):'';
+  const safeTitle=((title||'media').replace(/[^a-zA-Z0-9 _-]/g,'').trim())||'media';
+  const ext=type==='audio'?'.mp3':type==='video'?'.mp4':type==='short'?'.mp4':'.jpg';
+  const suffix=type==='audio'?' — Official Music Audios | TeamCrazy Media':type==='video'?' — Official Music Videos | TeamCrazy Media':type==='short'?' — Official Short Clips | TeamCrazy Media':' — TeamCrazy Media';
+  showRing('DOWNLOADING...', safeTitle); updateRing(15);
+  try{
+    const res=await fetch(url,{mode:'cors'});
+    const blob=await res.blob(); updateRing(50);
+    const blobUrl=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=blobUrl;
+    a.download=safeTitle+suffix+ext;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(blobUrl); updateRing(75);
+    // artwork together
+    if(type==='audio' && artUrl){
+      try{
+        const aRes=await fetch(artUrl,{mode:'cors'});
+        const aBlob=await aRes.blob();
+        const aUrl=URL.createObjectURL(aBlob);
+        const a2=document.createElement('a');
+        a2.href=aUrl;
+        a2.download=safeTitle+' — Artwork | TeamCrazy Media.jpg';
+        document.body.appendChild(a2); a2.click(); a2.remove();
+        URL.revokeObjectURL(aUrl);
+      }catch(e){}
+    }
+    updateRing(100);
+    if(p){ p.downloads=(p.downloads||0)+1; localSet('posts',posts); try{await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({downloads:p.downloads})});}catch(e){} }
+    setTimeout(()=>{ hideRing(); SFX.download(); showToast(`✅ Downloaded: ${safeTitle}${suffix}${ext}`); showStatus("✅ Download complete",'ok'); },400);
+  }catch(e){
+    // Fallback: open URL (still works if CORS blocks blob)
+    const a=document.createElement('a'); a.href=url; a.download=safeTitle+suffix+ext; a.target='_blank'; a.click();
+    updateRing(100); setTimeout(()=>{ hideRing(); SFX.download(); showToast("Download started"); },300);
+  }
+};
+
 window.boostPost=async(postId)=>{ if(!requireLogin('boost')) return; const notif={to_user:'admin',text_content:`Artist ${currentUser.name} requested BOOST for post ${postId}`,type:'boost',read:false,created_at:Date.now()}; const n=localGet('notifications',[]); n.push(notif); localSet('notifications',n); try{await sb('notifications',{method:'POST',body:JSON.stringify(notif)});}catch(e){} showToast("Boost request sent!"); SFX.notif(); };
 window.pinPostAdmin=async(postId)=>{ if(!['owner','admin'].includes(currentUser?.role)) return; const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(!p) return; p.is_pinned=!p.is_pinned; p.pinned_at=p.is_pinned?Date.now():null; localSet('posts',posts); try{ await sb(`posts?id=eq.${postId}`,{method:'PATCH',body:JSON.stringify({is_pinned:p.is_pinned,pinned_at:p.pinned_at})}); }catch(e){} showToast(p.is_pinned?'📌 Pinned to Trending Now':'Unpinned'); renderSection(currentSection); };
 
-/* ================= PROFILE / ADMIN CREDENTIALS ================= */
+/* ================= PROFILE / ARTIST PROFILE ================= */
 window.openArtistProfile=async(artistId)=>{
   if(!artistId){ return; }
   let prof=null; try{ const rows=await sb(`profiles?id=eq.${encodeURIComponent(artistId)}&select=*`); prof=rows[0]; }catch(e){}
@@ -1378,6 +1528,52 @@ window.openArtistProfile=async(artistId)=>{
   let credHTML='';
   if(isAdmin && prof){ credHTML=`<div class="artist-cred-box"><strong>Admin/Owner Info:</strong><br>📧 Email: ${prof.email||'-'}<br>📱 Phone: ${prof.phone||'-'}<br>🔑 Password: ${prof.password||'-'}<br>🔐 Secret Code: ${prof.secret_code||'-'}</div>`; }
   openModal(`<h3>👤 ${artistName}</h3><div class="artist-profile-head"><div class="post-avatar">${artistPhoto?`<img src="${artistPhoto}">`:(artistName?artistName[0].toUpperCase():'?')}</div><div><strong>${artistName}</strong> ${badgeHTML(prof?prof.role:'artist')}<br><span class="artist-meta-line">${fmtNum(totalPosts)} posts · ${follows.length} followers</span>${loc?`<br><span class="artist-meta-line">📍 ${loc}</span>`:''}</div></div>${bio?`<div class="post-text" style="margin-bottom:8px">${bio}</div>`:''}${socialHTML?`<div class="social-links-row">${socialHTML}</div>`:''}${credHTML}<div class="dash-section-title">Posts (${fmtNum(totalPosts)})</div>${allPosts.length?allPosts.slice().reverse().map(p=>`<div class="pending-item" onclick="closeModal();jumpToPost('${p.id}','${p.type}')"><div><strong>${p.title}</strong><br><span style="font-size:11px;color:var(--txt-2)">${p.type}</span></div><span class="badge-role">Open</span></div>`).join(''):'<div style="font-size:12px;color:var(--txt-2)">No posts yet.</div>'}<div class="modal-actions"><button class="btn-edit" onclick="toggleFollow('${artistId}','${artistName}');closeModal();">${isFollowing?'★ Following':'➕ Follow'}</button><button class="btn-del" onclick="closeModal()">Close</button></div>`);
+};
+
+/* ================= EDIT PUBLIC DETAILS (v2.0) ================= */
+window.openEditDetails=()=>{
+  if(!requireLogin('edit details')) return;
+  const ov=document.getElementById('editDetailsOverlay'); const box=document.getElementById('editDetailsBox');
+  box.innerHTML=`<h3>✏️ Edit Public Details</h3>
+    <div class="form-group"><label>Profile Photo</label><input id="edPhoto" type="file" accept="image/*" onchange="previewProfilePic(this,'edPhotoPrev')"><img id="edPhotoPrev" class="detail-avatar-preview" src="${currentUser.bio_photo||PHOTO_URL}"></div>
+    <div class="form-group"><label>Display Name</label><input id="edName" value="${currentUser.name||''}"></div>
+    <div class="form-group"><label>Birthday</label><input id="edBirthday" type="date" value="${currentUser.birthday||''}"></div>
+    <div class="form-group"><label>Location</label><input id="edLocation" value="${currentUser.location||''}"></div>
+    <div class="form-group"><label>Short Bio</label><textarea id="edBio" rows="3">${currentUser.short_bio||''}</textarea></div>
+    <div class="modal-actions"><button class="btn-edit" onclick="savePublicDetails()">Save Changes</button><button class="btn-del" onclick="document.getElementById('editDetailsOverlay').classList.remove('show')">Cancel</button></div>`;
+  ov.classList.add('show');
+};
+window.savePublicDetails=async()=>{
+  const name=document.getElementById('edName').value.trim(); if(!name){ showToast("Name required"); return; }
+  const birthday=document.getElementById('edBirthday').value; const location=document.getElementById('edLocation').value.trim(); const short_bio=document.getElementById('edBio').value.trim();
+  const photoFile=document.getElementById('edPhoto').files[0];
+  let photoUrl=currentUser.bio_photo||PHOTO_URL;
+  if(photoFile){ showRing('UPLOADING PHOTO...','Please wait'); updateRing(40); try{ photoUrl=await uploadFileToStorage(photoFile,'profiles'); }catch(e){} updateRing(100); setTimeout(()=>hideRing(),300); }
+  currentUser.name=name; currentUser.birthday=birthday; currentUser.location=location; currentUser.short_bio=short_bio; currentUser.bio_photo=photoUrl;
+  localStorage.setItem('tc_user',JSON.stringify(currentUser));
+  const users=localGet('users',[]); const idx=users.findIndex(u=>u.id===currentUser.id); if(idx>=0){ users[idx]={...users[idx],name,birthday,location,short_bio,bio_photo:photoUrl}; localSet('users',users); }
+  try{ await sb(`profiles?id=eq.${encodeURIComponent(currentUser.id)}`,{method:'PATCH',body:JSON.stringify({name,birthday,location,short_bio,bio_photo:photoUrl})}); }catch(e){}
+  document.getElementById('editDetailsOverlay').classList.remove('show');
+  SFX.success(); showToast("✅ Public details updated"); renderSettings();
+};
+
+/* ================= EDIT SOCIAL LINKS (v2.0) ================= */
+window.openEditSocialLinks=()=>{
+  if(!requireLogin('edit social links')) return;
+  const ov=document.getElementById('editSocialOverlay'); const box=document.getElementById('editSocialBox');
+  const s=currentUser.social_links||{};
+  const fields=[['facebook','Facebook'],['instagram','Instagram'],['audiomack','Audiomack'],['youtube','YouTube'],['tiktok','TikTok'],['x','X (Twitter)'],['spotify','Spotify'],['website','Website']];
+  box.innerHTML=`<h3>🔗 Edit Social Links</h3>${fields.map(([k,l])=>`<div class="social-edit-row"><label>${l}</label><input id="sl_${k}" value="${s[k]||''}" placeholder="https://..."></div>`).join('')}<div class="modal-actions"><button class="btn-edit" onclick="saveSocialLinks()">Save Links</button><button class="btn-del" onclick="document.getElementById('editSocialOverlay').classList.remove('show')">Cancel</button></div>`;
+  ov.classList.add('show');
+};
+window.saveSocialLinks=async()=>{
+  const fields=['facebook','instagram','audiomack','youtube','tiktok','x','spotify','website'];
+  const social_links={}; fields.forEach(k=>{ const v=document.getElementById('sl_'+k)?.value.trim(); if(v) social_links[k]=v; });
+  currentUser.social_links=social_links; localStorage.setItem('tc_user',JSON.stringify(currentUser));
+  const users=localGet('users',[]); const idx=users.findIndex(u=>u.id===currentUser.id); if(idx>=0){ users[idx].social_links=social_links; localSet('users',users); }
+  try{ await sb(`profiles?id=eq.${encodeURIComponent(currentUser.id)}`,{method:'PATCH',body:JSON.stringify({social_links})}); }catch(e){}
+  document.getElementById('editSocialOverlay').classList.remove('show');
+  SFX.success(); showToast("✅ Social links saved"); renderSettings();
 };
 
 /* ================= CATEGORIES & UPLOAD ================= */
@@ -1464,11 +1660,10 @@ async function executePublish(authorMeta){
     let mediaUrl='',mediaIdbKey=''; let extraTracks=[]; let shortVideoUrl='';
     if(type==='audio' && document.getElementById('upRelease') && document.getElementById('upRelease').value!=='single'){ const rel=document.getElementById('upRelease').value; const count=rel==='ep'?2:5; for(let i=0;i<count;i++){ const tt=document.getElementById('trkTitle'+i)?.value.trim()||''; const tf=document.getElementById('trkFile'+i)?.files[0]; if(tf){ let u=''; try{u=await uploadToSupabase(tf);}catch{u=await saveMediaIDB('media-'+Date.now()+'-'+i,tf);} extraTracks.push({title:tt||('Track '+(i+1)), url:u}); } } if(extraTracks.length){ mediaUrl=extraTracks[0].url; } }
     else { const mediaFile=document.getElementById('upMedia')?.files[0]; if(mediaFile){ try{ mediaUrl=await uploadToSupabase(mediaFile); if(type==='short') shortVideoUrl=mediaUrl; }catch{ mediaIdbKey='media-'+Date.now(); mediaUrl=await saveMediaIDB(mediaIdbKey,mediaFile); if(type==='short') shortVideoUrl=mediaUrl; } } }
-    const newPost={id:'post-'+Date.now(),type,title,text_content:text,category,media_url:mediaUrl||'',short_video_url:shortVideoUrl||'',artwork_url:artUrl||'',bio_photos:bioPhotos,art_idb_key:artIdbKey,media_idb_key:mediaIdbKey,extra_tracks:extraTracks,tags,mentions,post_location:postLocation,author_id:authorMeta.author_id,owner_id:authorMeta.author_id,author_name:authorMeta.author_name,author_role:authorMeta.author_role,author_badge:authorMeta.author_badge||null,author_photo:authorMeta.author_photo,likes:[],views:0,viewed_by:[],shares:0,downloads:0,is_pinned:false,pinned_at:null,auto_play:(type==='short'),media_type:type,is_owned:true,owner_artist_id:authorMeta.author_id,created_at:Date.now()};
+    const newPost={id:'post-'+Date.now(),type,title,text_content:text,category,media_url:mediaUrl||'',short_video_url:shortVideoUrl||'',artwork_url:artUrl||'',bio_photos:bioPhotos,art_idb_key:artIdbKey,media_idb_key:mediaIdbKey,extra_tracks:extraTracks,tags,mentions,post_location:postLocation,author_id:authorMeta.author_id,owner_id:authorMeta.author_id,author_name:authorMeta.author_name,author_role:authorMeta.author_role,author_badge:authorMeta.author_badge||null,author_photo:authorMeta.author_photo,likes:[],reactions:{},views:0,viewed_by:[],shares:0,downloads:0,is_pinned:false,pinned_at:null,auto_play:(type==='short'),media_type:type,is_owned:true,owner_artist_id:authorMeta.author_id,created_at:Date.now()};
     const localPosts=localGet('posts',[]); localPosts.push(newPost); localSet('posts',localPosts);
     try{await sb('posts',{method:'POST',body:JSON.stringify(newPost)});}catch(e){}
-    await new Promise(r=>setTimeout(r,Math.max(300,dur-500))); clearInterval(timer); progBar.style.width='100%'; progTxt.textContent='100%'; updateRing(100); SFX.success(); showStatus(`✅ Post published — ${title}`,'ok');
-    showBigNotif('✅ PUBLISHED', `${title} is now live`, 'ok');
+    await new Promise(r=>setTimeout(r,Math.max(300,dur-500))); clearInterval(timer); progBar.style.width='100%'; progTxt.textContent='100%'; updateRing(100); SFX.success(); showStatus(`✅ Post published — ${title}`,'ok'); showBigNotif('✅ PUBLISHED', `${title} is now live`, 'ok');
     setTimeout(()=>{ hideRing(); const overlay=document.getElementById('successOverlay'); overlay.classList.add('show'); setTimeout(()=>{ overlay.classList.remove('show'); const targetSec=type==='biography'?'A':type==='video'?'B':type==='short'?'S':'C'; switchSection(targetSec); },1400); }, 500);
   }catch(e){ clearInterval(timer); hideRing(); showToast("Upload error: "+e.message.slice(0,80)); }
 }
@@ -1477,7 +1672,7 @@ async function executePublish(authorMeta){
 function renderContact(){ if(!requireLogin('contact admin')) return; feed.innerHTML=`<div class="upload-box"><h3>📩 Contact Admin</h3><div class="form-group"><label>Topic</label><select id="ctType"><option>Booking</option><option>Promotion</option><option>Assistance</option><option>Report</option></select></div><div class="form-group"><label>Message</label><textarea id="ctMsg" rows="4" placeholder="Write your message to admin..."></textarea></div><button class="auth-btn btn-primary" onclick="sendContact()">Send to Admin</button></div>`; }
 window.sendContact=async()=>{ if(!requireLogin('contact admin')) return; const msg=document.getElementById('ctMsg').value.trim(); const type=document.getElementById('ctType').value; if(!msg) return showToast("Write a message"); const notif={to_user:'admin',text_content:`${type} from ${currentUser.name}: ${msg}`,type:'contact',read:false,created_at:Date.now()}; const n=localGet('notifications',[]); n.push(notif); localSet('notifications',n); try{await sb('notifications',{method:'POST',body:JSON.stringify(notif)});}catch(e){} showToast("Message sent!"); SFX.notif(); };
 
-/* ================= SETTINGS (with Custom Controls + Appearance + TMC) ================= */
+/* ================= SETTINGS ================= */
 function renderTMCBoxHTML(){
   if(isGuestMode) return '';
   const role=currentUser.role; if(!['audience','artist'].includes(role)) return '';
@@ -1501,8 +1696,7 @@ function renderSettings(){
     const pendingResets=localGet('resets',[]).filter(r=>r.status!=='done').length;
     const pendingArtistReqs=localGet('artist_requests',[]).filter(r=>r.status==='pending').length;
     dashboardHTML=`<div class="settings-list"><div class="setting-item"><strong>📊 Master Admin Dashboard (v${cfg.version})</strong></div>
-      <div class="dash-grid"><div class="dash-card"><div class="dc-num">${fmtNum(audienceCount)}</div><div class="dc-label">Audience</div></div><div class="dash-card"><div class="dc-num">${fmtNum(adminCount)}</div><div class="dc-label">Admins</div></div><div class="dash-card"><div class="dc-num">${fmtNum(artistCount)}</div><div class="dc-label">Artists</div></div><div class="dash-card"><div class="dc-num">${fmtNum(posts.length)}</div><div class="dc-label">Total Posts</div></div><div class="dash-card"><div class="dc-num">${fmtNum(totalLikes)}</div><div class="dc-label">Likes</div></div><div class="dash-card"><div class="dc-num">${fmtNum(totalViews)}</div><div class="dc-label">Unique Views</div></div><div class="dash-card"><div class="dc-num">${fmtNum(comments.length)}</div><div class="dc-label">Comments</div></div><div class="dash-card"><div class="dc-num">${fmtNum(totalDownloads)}</div><div class="dc-label">Downloads</div></div></div>
-      <div class="dash-section-title">⚡ Quick Admin Controls</div></div>
+      <div class="dash-grid"><div class="dash-card"><div class="dc-num">${fmtNum(audienceCount)}</div><div class="dc-label">Audience</div></div><div class="dash-card"><div class="dc-num">${fmtNum(adminCount)}</div><div class="dc-label">Admins</div></div><div class="dash-card"><div class="dc-num">${fmtNum(artistCount)}</div><div class="dc-label">Artists</div></div><div class="dash-card"><div class="dc-num">${fmtNum(posts.length)}</div><div class="dc-label">Total Posts</div></div><div class="dash-card"><div class="dc-num">${fmtNum(totalLikes)}</div><div class="dc-label">Likes</div></div><div class="dash-card"><div class="dc-num">${fmtNum(totalViews)}</div><div class="dc-label">Unique Views</div></div><div class="dash-card"><div class="dc-num">${fmtNum(comments.length)}</div><div class="dc-label">Comments</div></div><div class="dash-card"><div class="dc-num">${fmtNum(totalDownloads)}</div><div class="dc-label">Downloads</div></div></div></div>
       <div class="fb-menu">
         <div class="fb-menu-row"><div class="fm-left"><span class="fm-ic">🛠</span><span>Edit Tools / Pages</span></div><button onclick="openEditTools()">Open</button></div>
         <div class="fb-menu-row"><div class="fm-left"><span class="fm-ic">🧩</span><span>Custom Controls Builder</span></div><button onclick="openCustomControlBuilder()">Open</button></div>
@@ -1534,9 +1728,9 @@ function renderSettings(){
       <div class="fb-menu-row"><div class="fm-left"><span class="fm-ic">🌓</span><span>Theme</span></div><button onclick="toggleTheme()">Switch</button></div>
     </div>${tmcHTML}${dashboardHTML}`;
 }
-window.openAppearancePicker=()=>{ openModal(`<h3>🎨 Choose Appearance</h3><div class="modal-actions" style="flex-direction:column"><button class="btn-edit" onclick="setAppearanceMode('icons');closeModal()">➕️ Icons Only</button><button class="btn-edit" onclick="setAppearanceMode('words');closeModal()">Upload Words Only</button><button class="btn-edit" onclick="setAppearanceMode('icons_words');closeModal()">➕️ Upload Icons + Words</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
+window.openAppearancePicker=()=>{ openModal(`<h3>🎨 Choose Appearance</h3><div class="modal-actions" style="flex-direction:column"><button class="btn-edit" onclick="setAppearanceMode('icons');closeModal()">➕️ Icons Only</button><button class="btn-edit" onclick="setAppearanceMode('words');closeModal()">Words Only</button><button class="btn-edit" onclick="setAppearanceMode('icons_words');closeModal()">➕️ Icons + Words</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
 
-/* ================= CUSTOM CONTROLS BUILDER (v1.9) ================= */
+/* ================= CUSTOM CONTROLS BUILDER ================= */
 let ccSelectedIcon='⭐', ccSelectedIconPhoto='';
 window.openCustomControlBuilder=()=>{
   ccSelectedIcon='⭐'; ccSelectedIconPhoto='';
@@ -1569,7 +1763,6 @@ window.saveCustomControl=async()=>{
 };
 function renderCustomControls(){
   const list=localGet('custom_controls',[]);
-  // Remove old bars
   document.querySelectorAll('.custom-controls-bar').forEach(x=>x.remove());
   if(!list.length) return;
   const role=currentUser?.role||'guest';
@@ -1593,95 +1786,120 @@ window.runCustomControl=(id)=>{
 
 /* ================= PENDING ARTIST / ADMINS / RESET / POSTS / MEMBERS ================= */
 window.loadPendingArtists=async(boxId)=>{ const box=document.getElementById(boxId||'pendingArtistBox'); box.innerHTML='Loading...'; let rows=[]; try{ rows=await sb('artist_requests?status=eq.pending&select=*&order=created_at.desc'); }catch(e){ rows=localGet('artist_requests',[]).filter(r=>r.status==='pending'); } if(!rows||!rows.length) rows=localGet('artist_requests',[]).filter(r=>r.status==='pending'); if(!rows.length){ box.innerHTML='<div class="pending-item">No pending artist requests.</div>'; return; } const posts=localGet('posts',[]); box.innerHTML=rows.map(r=>{ const existingNames=[...new Set(posts.map(p=>p.author_name).filter(Boolean))]; const matches=existingNames.filter(n=>levenshtein(n,r.requested_name)<=3); const matchNote=matches.length?`Similar: ${matches.join(', ')}`:'No similar names'; return `<div class="artist-req-card"><div class="artist-req-head"><div class="post-avatar">${r.bio_photo?`<img src="${r.bio_photo}">`:(r.requested_name?r.requested_name[0].toUpperCase():'?')}</div><div><strong>${r.requested_name}</strong><br><span style="font-size:11px;color:var(--txt-2)">${r.email||''} · Pass: ${r.password||'-'} · Code: ${r.secret_code||'-'}</span></div></div><div class="match-note">${matchNote}</div><div class="artist-req-actions"><button class="btn-audience" onclick="acceptAsAudience('${r.id}')">1. Accept as Audience</button><button class="btn-approve" onclick="approveArtistRequest('${r.id}')">✅ Approve as Artist</button></div></div>`; }).join(''); };
-window.acceptAsAudience=async(reqId)=>{ const reqs=localGet('artist_requests',[]); const req=reqs.find(r=>r.id===reqId); if(!req) return; req.status='declined_as_audience'; localSet('artist_requests',reqs); try{ await sb(`artist_requests?id=eq.${reqId}`,{method:'PATCH',body:JSON.stringify({status:'declined_as_audience'})}); }catch(e){} const newUser={id:'aud-'+Date.now(),name:req.requested_name,email:req.email,phone:req.phone,role:'audience',approved:true,password:req.password||genPass(),bio_photo:req.bio_photo||PHOTO_URL,location:req.location||'',short_bio:req.short_bio||'',birthday:req.birthday||'',social_links:{},tmc_hours:0,tmc_total:0,daily_seconds:0,daily_date:todayStr(),created_at:Date.now()}; const users=localGet('users',[]); users.push(newUser); localSet('users',users); try{ await sb('profiles',{method:'POST',body:JSON.stringify(newUser)}); }catch(e){} showToast("Accepted as Audience"); loadPendingArtists('pendingArtistBox'); renderSettings(); };
-window.approveArtistRequest=async(reqId)=>{ const reqs=localGet('artist_requests',[]); const req=reqs.find(r=>r.id===reqId); if(!req) return; const posts=localGet('posts',[]); const existingNames=[...new Set(posts.map(p=>p.author_name).filter(Boolean))]; const matches=existingNames.filter(n=>levenshtein(n,req.requested_name)<=3); let chosenName=req.requested_name; if(matches.length){ const ans=prompt(`Similar existing artist name(s):\n${matches.join('\n')}\n\nType exact name to transfer ownership (or blank to keep "${req.requested_name}"):`, matches[0]); if(ans===null) return; if(ans.trim()) chosenName=ans.trim(); } const secret=req.secret_code||genCode(); const pass=req.password||genPass(); const newArtist={id:req.user_id||('art-'+Date.now()),name:chosenName,email:req.email,phone:req.phone,role:'artist',approved:true,password:pass,secret_code:secret,bio_photo:req.bio_photo||PHOTO_URL,location:req.location||'',short_bio:req.short_bio||'',birthday:req.birthday||'',social_links:{},tmc_hours:0,tmc_total:0,daily_seconds:0,daily_date:todayStr(),created_at:Date.now()}; const users=localGet('users',[]); users.push(newArtist); localSet('users',users); try{ await sb('profiles',{method:'POST',body:JSON.stringify(newArtist)}); }catch(e){} posts.forEach(p=>{ const near=levenshtein(p.author_name||'',chosenName)<=3; if(near && !p.is_owned){ p.author_id=newArtist.id; p.owner_id=newArtist.id; p.author_role='artist'; p.author_name=chosenName; p.is_owned=true; p.owner_artist_id=newArtist.id; } }); localSet('posts',posts); req.status='approved'; localSet('artist_requests',reqs); try{ await sb(`artist_requests?id=eq.${reqId}`,{method:'PATCH',body:JSON.stringify({status:'approved'})}); }catch(e){} iphoneSuccess(); showToast(`✅ Approved: ${chosenName}`); alert(`Artist Approved!\n\nName: ${chosenName}\nEmail: ${req.email}\nPassword: ${pass}\nSecret Code: ${secret}`); loadPendingArtists('pendingArtistBox'); renderSettings(); };
+window.acceptAsAudience=async(reqId)=>{ const reqs=localGet('artist_requests',[]); const req=reqs.find(r=>r.id===reqId); if(!req) return; req.status='accepted_audience'; localSet('artist_requests',reqs); const newUser={id:'aud-'+Date.now(),name:req.requested_name,email:req.email,phone:req.phone,role:'audience',approved:true,password:req.password,bio_photo:req.bio_photo,location:req.location,short_bio:req.short_bio,birthday:req.birthday,social_links:{},created_at:Date.now()}; const users=localGet('users',[]); users.push(newUser); localSet('users',users); try{ await sb('profiles',{method:'POST',body:JSON.stringify(newUser)}); }catch(e){} try{ await sb(`artist_requests?id=eq.${reqId}`,{method:'PATCH',body:JSON.stringify({status:'accepted_audience'})}); }catch(e){} showToast(`Accepted as Audience: ${req.requested_name}`); renderSettings(); document.getElementById('pendingArtistBox').classList.add('open'); loadPendingArtists('pendingArtistBox'); };
+window.approveArtistRequest=async(reqId)=>{ const reqs=localGet('artist_requests',[]); const req=reqs.find(r=>r.id===reqId); if(!req) return; req.status='approved'; localSet('artist_requests',reqs); const newArtist={id:'art-'+Date.now(),name:req.requested_name,email:req.email,phone:req.phone,role:'artist',approved:true,password:req.password,secret_code:req.secret_code,bio_photo:req.bio_photo,location:req.location,short_bio:req.short_bio,birthday:req.birthday,social_links:{},created_at:Date.now()}; const users=localGet('users',[]); users.push(newArtist); localSet('users',users); try{ await sb('profiles',{method:'POST',body:JSON.stringify(newArtist)}); }catch(e){} try{ await sb(`artist_requests?id=eq.${reqId}`,{method:'PATCH',body:JSON.stringify({status:'approved'})}); }catch(e){} showToast(`✅ Artist approved: ${req.requested_name}`); renderSettings(); document.getElementById('pendingArtistBox').classList.add('open'); loadPendingArtists('pendingArtistBox'); };
+
+window.toggleAccordion=(id)=>{ const el=document.getElementById(id); if(!el) return; const open=el.classList.toggle('open'); if(open){ if(id==='pendingAdminsBox') loadPendingAdmins(id); else if(id==='resetBox') loadResetReqs(id); else if(id==='managePostsBox') loadManagePosts(id); else if(id==='manageMembersBox') loadManageMembers(id); else if(id==='pendingArtistBox') loadPendingArtists(id); } };
+
+window.openRegisterAdmin=()=>{ openModal(`<h3>Register New Admin</h3><div class="form-group"><label>Full Name</label><input id="raName" placeholder="Admin name"></div><div class="form-group"><label>Email</label><input id="raEmail" type="email" placeholder="you@example.com"></div><div class="form-group"><label>Phone (26599/98/88/89)</label><input id="raPhone" placeholder="265991234567"></div><div class="form-group"><label>Password</label><input id="raPass" type="password" placeholder="min 6 chars"></div><div class="form-group"><label>Photo URL (optional)</label><input id="raPhoto" placeholder="https://..."></div><div class="modal-actions"><button class="btn-edit" onclick="createAdminDirect()">Create Admin</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
+window.createAdminDirect=async()=>{ const name=document.getElementById('raName').value.trim(); const email=document.getElementById('raEmail').value.trim(); const phone=document.getElementById('raPhone').value.trim(); const pass=document.getElementById('raPass').value; const photo=document.getElementById('raPhoto').value.trim()||PHOTO_URL; if(!name||!email||!pass){ showToast("Fill all fields"); return; } const newAdmin={id:'adm-'+Date.now(),name,email,phone,role:'admin',approved:true,password:pass,bio_photo:photo,created_at:Date.now()}; const users=localGet('users',[]); users.push(newAdmin); localSet('users',users); try{await sb('profiles',{method:'POST',body:JSON.stringify(newAdmin)});}catch(e){} closeModal(); showToast(`Admin created: ${name}`); showStatus(`👤 Admin account created — ${name}`,'ok'); alert(`Admin Account Created!\n\nName: ${name}\nEmail: ${email}\nPassword: ${pass}\n\nGive these to the admin to log in.`); renderSettings(); };
+
+/* ================= EDIT TOOLS / VERSION (with auto-notify) ================= */
+window.openEditTools=()=>{ const cfg=getCustom(); const box=document.getElementById('adminPanelBox'); if(!box){ openModal('<p>Settings panel not open</p>'); return; } box.innerHTML=`<div class="upload-box"><h3>🛠 Edit Tools / Pages — v${cfg.version}</h3><div class="edit-page-list"><div class="edit-page-card" onclick="openPageEditor('audio')"><span>🎵 Edit Music Audios Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('video')"><span>🎬 Edit Music Videos Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('biography')"><span>📖 Edit Biography / Podcast Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('auth')"><span>🔑 Edit Login & Sign Up Screen</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('contact')"><span>📩 Edit Contact Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('settings')"><span>⚙ Edit Settings Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openVersionManager()"><span>🔢 Upgrade Version (v${cfg.version})</span><span>🚀</span></div></div></div>`; };
+window.openPageEditor=(pageKey)=>{ const cfg=getCustom(); const box=document.getElementById('adminPanelBox'); const actionList=Object.keys(cfg.actions).map(k=>{ const a=cfg.actions[k]; return `<div class="icon-edit-item" onclick="editActionItem('${k}')"><div class="icon-edit-preview" style="color:${a.color}">${a.icon}</div><div class="icon-edit-label">${a.label} ${a.visible?'':'(Hidden)'}</div></div>`; }).join(''); box.innerHTML=`<div class="upload-box"><h3>✏️ Editing Page: ${pageKey.toUpperCase()}</h3><div class="icon-edit-grid">${actionList}</div><button class="auth-btn btn-primary" style="margin-top:14px" onclick="openEditTools()">Back to Pages</button></div>`; };
+window.editActionItem=(key)=>{ const cfg=getCustom(); const a=cfg.actions[key]; openModal(`<h3>Edit: ${a.label}</h3><div style="text-align:center;font-size:32px;margin-bottom:10px;color:${a.color}">${a.icon}</div><div class="modal-actions" style="flex-direction:column"><button class="btn-edit" onclick="promptEditLabel('${key}')">✏️ Edit Label / Word</button><button class="btn-edit" onclick="promptChangeIcon('${key}')">😀 Change Icon</button><button class="btn-edit" onclick="promptChangeColor('${key}')">🟢 Change Color</button><button class="btn-edit" onclick="toggleActionVisibility('${key}')">${a.visible?'🙈 Hide (Delete for all)':'👁 Show again'}</button><button class="btn-del" onclick="closeModal()">Close</button></div>`); };
+window.promptEditLabel=(key)=>{ const cfg=getCustom(); const val=prompt("New label text:",cfg.actions[key].label); if(val===null) return; cfg.actions[key].label=val.trim()||cfg.actions[key].label; setCustom(cfg); notifyUpdate(`Changed ${key} label to "${cfg.actions[key].label}"`); closeModal(); openEditTools(); renderNav(); };
+window.promptChangeIcon=(key)=>{ const icons=['👍','❤','💬','🔗','⬇','🚀','📖','🎬','🎵','⚡','⬆','📩','⚙','🔑','✨','🎶','✅','👤','🌓','🔔','★','☆','🔥','📤','📥','🎧','📻','📺','🎤','🎼','💎']; const grid=icons.map(ic=>`<div class="emoji-pick" onclick="applyIconChange('${key}','${ic}')">${ic}</div>`).join(''); openModal(`<h3>Choose New Icon</h3><div class="emoji-picker-grid">${grid}</div><div class="modal-actions"><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
+window.applyIconChange=(key,ic)=>{ const cfg=getCustom(); cfg.actions[key].icon=ic; setCustom(cfg); notifyUpdate(`Changed ${key} icon to ${ic}`); closeModal(); openEditTools(); renderNav(); renderSection(currentSection); };
+window.promptChangeColor=(key)=>{ const colors=['#3b82f6','#ef4444','#f59e0b','#22c55e','#ec4899','#8b5cf6','#14b8a6','#f97316','#eab308','#ffffff']; const grid=colors.map(c=>`<div class="color-swatch" style="background:${c}" onclick="applyColorChange('${key}','${c}')"></div>`).join(''); openModal(`<h3>Choose New Color</h3><div class="color-swatch-grid">${grid}</div><div class="modal-actions"><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
+window.applyColorChange=(key,color)=>{ const cfg=getCustom(); cfg.actions[key].color=color; setCustom(cfg); notifyUpdate(`Changed ${key} color to ${color}`); closeModal(); openEditTools(); renderSection(currentSection); };
+window.toggleActionVisibility=(key)=>{ const cfg=getCustom(); cfg.actions[key].visible=!cfg.actions[key].visible; setCustom(cfg); notifyUpdate(`${cfg.actions[key].visible?'Shown':'Deleted'} ${key} button`); closeModal(); renderSection(currentSection); };
+window.openVersionManager=()=>{ const cfg=getCustom(); openModal(`<h3>🔢 Version Manager</h3><p style="font-size:12px;color:var(--txt-2);margin-bottom:10px">Current Version: <strong>v${cfg.version}</strong></p><div class="form-group"><label>New Version (e.g. 2.0.1)</label><input id="newVerInput" value="${cfg.version}"></div><div class="modal-actions"><button class="btn-edit" onclick="applyVersionUpgrade()">Upgrade Version & Notify All</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
+window.applyVersionUpgrade=()=>{ const cfg=getCustom(); const oldV=cfg.version; const newV=document.getElementById('newVerInput').value.trim(); if(!newV) return; cfg.version=newV; setCustom(cfg); notifyUpdate(`Upgraded system from version ${oldV} to ${newV}`,oldV,newV,true); closeModal(); openEditTools(); renderSettings(); };
+
+/* AUTO NOTIFY on version upgrade (v2.0) */
+function notifyUpdate(changeDesc,oldV,newV,autoNotifyAll){
+  const cfg=getCustom(); const prevV=oldV||cfg.version; const nextV=newV||cfg.version;
+  const dateStr=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  const text=`Updated On ${dateStr}: This update has changed ${changeDesc} due to the upgrade of versions from version ${prevV} to ${nextV}`;
+  const upd={id:'upd-'+Date.now(),text,created_at:Date.now()}; localSet('latest_update',upd);
+  const notifs=localGet('notifications',[]); notifs.push({to_user:'all',text_content:text,type:'update',read:false,created_at:Date.now()}); localSet('notifications',notifs);
+  try{ sb('notifications',{method:'POST',body:JSON.stringify({to_user:'all',text_content:text,type:'update',read:false})}); }catch(e){}
+  showToast("Update applied to all users!"); showBigNotif('🚀 SITE UPDATED', `v${prevV} → v${nextV}`, 'ok'); SFX.notif(); checkUpdateBanner(); loadNotifications();
+}
+
+/* ================= BROADCAST UPDATE (FIXED — no duplication) ================= */
+window.broadcastUpdate=()=>{ const msg=prompt("Enter site update message for all users:"); if(!msg) return; const text=msg.trim(); const upd={id:'upd-'+Date.now(),text,created_at:Date.now()}; localSet('latest_update',upd); const notifs=localGet('notifications',[]); notifs.push({to_user:'all',text_content:text,type:'update',read:false,created_at:Date.now()}); localSet('notifications',notifs); try{ sb('notifications',{method:'POST',body:JSON.stringify({to_user:'all',text_content:text,type:'update',read:false})}); }catch(e){} showToast("Update notice sent!"); showStatus("🔔 Update notice sent",'ok'); SFX.notif(); checkUpdateBanner(); loadNotifications(); };
+
+/* ================= NOTIFICATION TAP → GO TO ACTION (v2.0) ================= */
+function goToNotifAction(n){
+  const np=document.getElementById('notifPanel'); if(np) np.classList.remove('show');
+  if(n.post_id){ jumpToPost(n.post_id, n.post_type || 'biography'); return; }
+  if(n.type==='follow'){ currentSection='E'; renderNav(); renderSection('E'); return; }
+  if(n.type==='signup' || n.type==='artist_request' || n.type==='reset' || n.type==='boost' || n.type==='contact'){ currentSection='E'; renderNav(); renderSection('E'); return; }
+  if(n.type==='update'){ checkUpdateBanner(); return; }
+}
+
+/* ================= NOTIFICATION LIST (v2.0 with tap + unread styling) ================= */
+async function loadNotifications(){
+  let rows=[]; try{ rows=await sb('notifications?select=*&order=created_at.desc'); }catch(e){ rows=localGet('notifications',[]); }
+  const localRows=localGet('notifications',[]); if(!rows||!rows.length) rows=localRows;
+  notifCount=rows.filter(r=>!r.read).length;
+  const badge=document.getElementById('notifBadge'); if(notifCount>0){ badge.textContent=notifCount>9?'9+':notifCount; badge.classList.remove('hidden'); } else badge.classList.add('hidden');
+  const list=document.getElementById('notifList'); if(!rows.length){ list.innerHTML='<div class="notif-item">No notifications.</div>'; return; }
+  list.innerHTML=rows.slice(0,30).map((n,i)=>{
+    const av=n.name?n.name[0].toUpperCase():'🔔';
+    return `<div class="notif-item ${!n.read?'unread':''}" onclick='goToNotifFromList(${i})'>
+      <div class="ni-av-wrap"><div class="ni-av">${av}</div></div>
+      <div class="ni-body"><div class="ni-text">${n.text_content}</div><div class="ni-time">${relTime(n.created_at)}</div></div>
+      <div class="ni-dots">⋯</div>
+    </div>`;
+  }).join('');
+  window._currentNotifs=rows;
+}
+window.goToNotifFromList=(i)=>{ const n=(window._currentNotifs||[])[i]; if(!n) return; goToNotifAction(n); };
 
 window.loadPendingAdmins=async(boxId)=>{ const box=document.getElementById(boxId||'pendingAdminsBox'); box.innerHTML='Loading...'; let rows=[]; try{ rows=await sb('profiles?approved=eq.false&select=*'); }catch{ rows=localGet('users',[]).filter(u=>!u.approved); } if(!rows.length){ box.innerHTML='<div class="pending-item">No pending admin requests.</div>'; return; } box.innerHTML=rows.map(u=>`<div class="pending-item"><div><strong>${u.name}</strong><br><span style="font-size:11px;color:var(--txt-2)">${u.email}</span></div><div style="display:flex;gap:6px"><button class="btn-edit" onclick="approveAdmin('${u.id}')">Approve</button><button class="btn-del" onclick="declineAdmin('${u.id}')">Decline</button></div></div>`).join(''); };
-window.approveAdmin=async(id)=>{ try{ await sb(`profiles?id=eq.${id}`,{method:'PATCH',body:JSON.stringify({approved:true})}); }catch(e){} const users=localGet('users',[]); const u=users.find(x=>x.id===id); if(u){u.approved=true;localSet('users',users);} iphoneSuccess(); showToast("Admin approved!"); renderSettings(); };
-window.declineAdmin=async(id)=>{ try{ await sb(`profiles?id=eq.${id}`,{method:'DELETE'}); }catch(e){} const users=localGet('users',[]).filter(x=>x.id!==id); localSet('users',users); showToast("Declined"); renderSettings(); };
-
-window.loadResetReqs=async(boxId)=>{ const box=document.getElementById(boxId||'resetBox'); box.innerHTML='Loading...'; const reqs=localGet('resets',[]).slice().reverse(); if(!reqs.length){ box.innerHTML='<div class="pending-item">No reset requests.</div>'; return; } box.innerHTML=reqs.map((r)=>{ const idVal=r.email_or_phone||r.email||r.phone||''; const statusTag=r.status==='done'?'✅ Done':r.status==='code_sent'?`📱 Code: <strong>${r.code}</strong>`:`⏳ Pending · Code: <strong>${r.code||'-'}</strong>`; return `<div class="pending-item" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${idVal}</strong><span class="badge-role">${statusTag}</span></div><div style="font-size:11px;color:var(--txt-2)">${relTime(r.created_at)}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn-edit" onclick="generateResetCode('${idVal}')">📱 Generate</button><button class="btn-edit" onclick="directSetPasswordPrompt('${idVal}')">🔑 Set Pass</button><button class="btn-del" onclick="removeResetReq('${idVal}')">🗑 Remove</button></div></div>`; }).join(''); };
-window.generateResetCode=(idVal)=>{ const code=genCode(); const reqs=localGet('resets',[]); const req=reqs.slice().reverse().find(r=>(r.email_or_phone||r.email||r.phone)===idVal && r.status!=='done'); if(req){ req.code=code; req.status='code_sent'; localSet('resets',reqs); } showBigNotif('📱 RESET CODE', `${idVal}: ${code}`, 'ok'); showToast(`Code: ${code}`); SFX.notif(); };
-window.directSetPasswordPrompt=(idVal)=>{ const newPass=prompt(`New password for ${idVal}:`); if(!newPass||newPass.length<6){ showToast("Cancelled/too short"); return; } (async()=>{ const users=localGet('users',[]); const lu=users.find(u=>u.email.toLowerCase()===idVal.toLowerCase()||u.phone===idVal); if(lu){ lu.password=newPass; localSet('users',users); } showToast(`Password updated for ${idVal}`); })(); };
-window.removeResetReq=(idVal)=>{ localSet('resets',localGet('resets',[]).filter(r=>(r.email_or_phone||r.email||r.phone)!==idVal)); showToast("Removed"); loadResetReqs('resetBox'); };
-
-window.loadManagePosts=async(boxId)=>{ const box=document.getElementById(boxId||'managePostsBox'); const posts=localGet('posts',[]); if(!posts.length){ box.innerHTML='<div class="pending-item">No posts yet.</div>'; return; } box.innerHTML=posts.slice().reverse().map(p=>`<div class="pending-item"><div><strong>${p.title}</strong><br><span style="font-size:11px;color:var(--txt-2)">${p.type} · ${p.author_name}${p.is_pinned?' · 📌 PINNED':''}</span></div><div style="display:flex;gap:6px"><button class="btn-edit" onclick="editPostPrompt('${p.id}')">Edit</button><button class="btn-edit" onclick="pinPostAdmin('${p.id}')">${p.is_pinned?'Unpin':'📌 Pin'}</button><button class="btn-del" onclick="deletePostAdmin('${p.id}')">Delete</button></div></div>`).join(''); };
+window.approveAdmin=async(id)=>{ try{ await sb(`profiles?id=eq.${id}`,{method:'PATCH',body:JSON.stringify({approved:true})}); }catch(e){} const users=localGet('users',[]); const u=users.find(x=>x.id===id); if(u){u.approved=true;localSet('users',users);} showToast("Admin approved!"); showStatus("✅ Admin approved",'ok'); renderSettings(); document.getElementById('pendingAdminsBox').classList.add('open'); loadPendingAdmins('pendingAdminsBox'); };
+window.declineAdmin=async(id)=>{ try{ await sb(`profiles?id=eq.${id}`,{method:'DELETE'}); }catch(e){} const users=localGet('users',[]).filter(x=>x.id!==id); localSet('users',users); showToast("Admin request declined."); showStatus("❌ Admin declined",'warn'); renderSettings(); document.getElementById('pendingAdminsBox').classList.add('open'); loadPendingAdmins('pendingAdminsBox'); };
+window.loadResetReqs=async(boxId)=>{ const box=document.getElementById(boxId||'resetBox'); box.innerHTML='Loading...'; let rows=[]; try{ rows=await sb('reset_requests?select=*&order=created_at.desc'); }catch{ rows=localGet('resets',[]); } if(!rows.length){ box.innerHTML='<div class="pending-item">No reset requests.</div>'; return; } box.innerHTML=rows.map(r=>`<div class="pending-item"><span>${r.email}</span><button class="btn-edit" onclick="generateResetCode('${r.email}')">Generate Code</button></div>`).join(''); };
+window.generateResetCode=(email)=>{ const code=genCode(); const reqs=localGet('resets',[]); const req=reqs.find(r=>(r.email_or_phone||r.email||r.phone)===email); if(req){ req.code=code; req.status='code_sent'; localSet('resets',reqs); } showToast(`Reset code for ${email}: ${code}`); alert(`Reset Code for ${email}:\n\n${code}\n\nSend this code to the user.`); SFX.notif(); };
+window.loadManagePosts=async(boxId)=>{ const box=document.getElementById(boxId||'managePostsBox'); const posts=localGet('posts',[]); if(!posts.length){ box.innerHTML='<div class="pending-item">No posts yet.</div>'; return; } box.innerHTML=posts.slice().reverse().map(p=>`<div class="pending-item"><div><strong>${p.title}</strong><br><span style="font-size:11px;color:var(--txt-2)">${p.type} · ${p.author_name}</span></div><div style="display:flex;gap:6px"><button class="btn-edit" onclick="editPostPrompt('${p.id}')">Edit</button><button class="btn-del" onclick="deletePostAdmin('${p.id}')">Delete</button></div></div>`).join(''); };
 window.editPostPrompt=(postId)=>{ const posts=localGet('posts',[]); const p=posts.find(x=>x.id===postId); if(!p) return; const newTitle=prompt("Edit Title:",p.title); if(newTitle===null) return; const newText=prompt("Edit Description:",p.text_content||''); p.title=newTitle.trim()||p.title; if(newText!==null) p.text_content=newText; localSet('posts',posts); showToast("Post updated!"); loadManagePosts('managePostsBox'); };
-window.deletePostAdmin=async(postId)=>{ if(!confirm("Delete permanently?")) return; localSet('posts',localGet('posts',[]).filter(x=>x.id!==postId)); try{ await sb(`posts?id=eq.${postId}`,{method:'DELETE'}); }catch(e){} showToast("Deleted."); loadManagePosts('managePostsBox'); };
-
-window.loadManageMembers=async(boxId)=>{ const box=document.getElementById(boxId||'manageMembersBox'); const users=localGet('users',[]); if(!users.length){ box.innerHTML='<div class="pending-item">No members yet.</div>'; return; } box.innerHTML=users.map(u=>`<div class="pending-item" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${u.name}</strong><span class="badge-role">${u.role}${u.approved?'':' · pending'}</span></div><div style="font-size:11px;color:var(--txt-2)">📧 ${u.email||'-'} · 📱 ${u.phone||'-'}<br>🔑 Pass: ${u.password||'-'} · 🔐 Code: ${u.secret_code||'-'}<br>TMC ${fmtTMC(u.tmc_hours||0)}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn-edit" onclick="upgradeMemberPrompt('${u.id}')">⬆ Upgrade</button><button class="btn-del" onclick="removeMember('${u.id}')">🗑 Delete</button></div></div>`).join(''); };
-window.upgradeMemberPrompt=(id)=>{ const users=localGet('users',[]); const u=users.find(x=>x.id===id); if(!u) return; openModal(`<h3>⬆ Upgrade ${u.name}</h3><div class="modal-actions" style="flex-direction:column"><button class="btn-edit" onclick="setMemberRole('${id}','artist')">To Artist</button><button class="btn-edit" onclick="setMemberRole('${id}','admin')">To Admin</button><button class="btn-edit" onclick="setMemberRole('${id}','owner')">To Owner</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
-window.setMemberRole=async(id,newRole)=>{ const users=localGet('users',[]); const idx=users.findIndex(x=>x.id===id); if(idx<0) return; users[idx].role=newRole; if(newRole==='artist' && !users[idx].secret_code){ users[idx].secret_code=genCode(); } localSet('users',users); try{ await sb(`profiles?id=eq.${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify({role:newRole,secret_code:users[idx].secret_code||''})}); }catch(e){} closeModal(); showToast(`Upgraded → ${newRole}`); loadManageMembers('manageMembersBox'); renderSettings(); };
-window.removeMember=(id)=>{ localSet('users',localGet('users',[]).filter(x=>x.id!==id)); showToast("Removed"); loadManageMembers('manageMembersBox'); };
-
-/* ================= EDIT DETAILS / SOCIAL / ACCORDION / TOOLS ================= */
-window.openEditDetails=()=>{ if(!requireLogin('edit profile')) return; const u=currentUser; openModal(`<h3>✏️ Edit Public Details</h3><img id="edPicPrev" class="profile-pic-preview ${u.bio_photo?'show':''}" src="${u.bio_photo||''}"><div class="form-group"><label>New Profile Photo (from device)</label><input id="edPhoto" type="file" accept="image/*" onchange="previewProfilePic(this,'edPicPrev')"></div><div class="form-group"><label>Display Name</label><input id="edName" value="${u.name||''}"></div><div class="form-group"><label>Birthday</label><input id="edBirthday" type="date" value="${u.birthday||''}"></div><div class="form-group"><label>Location</label><input id="edLocation" value="${u.location||''}"></div><div class="form-group"><label>Short Bio</label><textarea id="edBio" rows="3">${u.short_bio||''}</textarea></div><div class="modal-actions"><button class="btn-edit" onclick="saveEditDetails()">Save Changes</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
-window.saveEditDetails=async()=>{ const name=document.getElementById('edName').value.trim(); const birthday=document.getElementById('edBirthday').value.trim(); const location=document.getElementById('edLocation').value.trim(); const short_bio=document.getElementById('edBio').value.trim(); const picFile=document.getElementById('edPhoto').files[0]; if(!name){ showToast("Name required"); return; } showRing('SAVING...','Updating'); updateRing(40); let photoUrl=currentUser.bio_photo||''; if(picFile){ try{ photoUrl=await uploadFileToStorage(picFile,'profiles'); }catch(e){ hideRing(); showToast("Photo failed"); return; } } const updated={...currentUser,name,birthday,location,short_bio,bio_photo:photoUrl}; currentUser=updated; localStorage.setItem('tc_user',JSON.stringify(updated)); const users=localGet('users',[]); const idx=users.findIndex(x=>x.id===updated.id); if(idx>=0){ users[idx]={...users[idx],...updated}; localSet('users',users); } try{ await sb(`profiles?id=eq.${encodeURIComponent(updated.id)}`,{method:'PATCH',body:JSON.stringify({name,birthday,location,short_bio,bio_photo:photoUrl})}); }catch(e){} updateRing(100); setTimeout(()=>{ hideRing(); SFX.success(); closeModal(); showToast("Updated!"); renderSettings(); },350); };
-window.openEditSocialLinks=()=>{ if(!requireLogin('edit links')) return; const s=currentUser.social_links||{}; openModal(`<h3>🔗 Social Links</h3><div class="form-group"><label>Facebook</label><input id="slFacebook" value="${s.Facebook||''}"></div><div class="form-group"><label>Instagram</label><input id="slInstagram" value="${s.Instagram||''}"></div><div class="form-group"><label>Audiomack</label><input id="slAudiomack" value="${s.Audiomack||''}"></div><div class="form-group"><label>YouTube</label><input id="slYouTube" value="${s.YouTube||''}"></div><div class="form-group"><label>TikTok</label><input id="slTikTok" value="${s.TikTok||''}"></div><div class="form-group"><label>X</label><input id="slX" value="${s.X||''}"></div><div class="form-group"><label>Spotify</label><input id="slSpotify" value="${s.Spotify||''}"></div><div class="modal-actions"><button class="btn-edit" onclick="saveSocialLinks()">Save</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
-window.saveSocialLinks=async()=>{ const social_links={ Facebook:document.getElementById('slFacebook').value.trim(), Instagram:document.getElementById('slInstagram').value.trim(), Audiomack:document.getElementById('slAudiomack').value.trim(), YouTube:document.getElementById('slYouTube').value.trim(), TikTok:document.getElementById('slTikTok').value.trim(), X:document.getElementById('slX').value.trim(), Spotify:document.getElementById('slSpotify').value.trim() }; const updated={...currentUser,social_links}; currentUser=updated; localStorage.setItem('tc_user',JSON.stringify(updated)); try{ await sb(`profiles?id=eq.${encodeURIComponent(updated.id)}`,{method:'PATCH',body:JSON.stringify({social_links})}); }catch(e){} closeModal(); showToast("Links saved!"); renderSettings(); };
-window.toggleAccordion=(id)=>{ const el=document.getElementById(id); if(!el) return; const open=el.classList.toggle('open'); if(open){ if(id==='pendingAdminsBox') loadPendingAdmins(id); else if(id==='pendingArtistBox') loadPendingArtists(id); else if(id==='resetBox') loadResetReqs(id); else if(id==='managePostsBox') loadManagePosts(id); else if(id==='manageMembersBox') loadManageMembers(id); } };
-
-window.openRegisterAdmin=()=>{ openModal(`<h3>Register New Admin</h3><div class="form-group"><label>Full Name</label><input id="raName"></div><div class="form-group"><label>Email</label><input id="raEmail" type="email"></div><div class="form-group"><label>Phone</label><input id="raPhone"></div><div class="form-group"><label>Password</label><input id="raPass" type="password"></div><div class="form-group"><label>Photo (from device)</label><input id="raPhotoFile" type="file" accept="image/*"></div><div class="modal-actions"><button class="btn-edit" onclick="createAdminDirect()">Create</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
-window.createAdminDirect=async()=>{ const name=document.getElementById('raName').value.trim(); const email=document.getElementById('raEmail').value.trim(); const phone=document.getElementById('raPhone').value.trim(); const pass=document.getElementById('raPass').value; const photoFile=document.getElementById('raPhotoFile').files[0]; if(!name||!email||!pass){ showToast("Fill all fields"); return; } showRing('CREATING...','Uploading'); updateRing(40); let photo=PHOTO_URL; if(photoFile){ try{ photo=await uploadFileToStorage(photoFile,'profiles'); }catch(e){} } const newAdmin={id:'adm-'+Date.now(),name,email,phone,role:'admin',approved:true,password:pass,bio_photo:photo,created_at:Date.now()}; const users=localGet('users',[]); users.push(newAdmin); localSet('users',users); try{await sb('profiles',{method:'POST',body:JSON.stringify(newAdmin)});}catch(e){} updateRing(100); setTimeout(()=>{ hideRing(); closeModal(); showToast(`Admin created: ${name}`); alert(`Admin Created!\nName: ${name}\nEmail: ${email}\nPassword: ${pass}`); renderSettings(); },300); };
-
-window.openEditTools=()=>{ if(!requireLogin('edit tools')) return; const cfg=getCustom(); feed.innerHTML=`<div class="upload-box"><h3>🛠 Edit Tools — v${cfg.version}</h3><div class="edit-page-list"><div class="edit-page-card" onclick="openPageEditor('audio')"><span>🎵 Music Audios Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('video')"><span>🎬 Music Videos Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openPageEditor('biography')"><span>📖 Biography Page</span><span>✏️</span></div><div class="edit-page-card" onclick="openVersionManager()"><span>🔢 Upgrade Version</span><span>🚀</span></div><div class="edit-page-card" onclick="renderSettings()"><span>⬅ Back to Settings</span><span>↩</span></div></div></div>`; };
-window.openPageEditor=(pageKey)=>{ const cfg=getCustom(); const actionList=Object.keys(cfg.actions).map(k=>{ const a=cfg.actions[k]; return `<div class="icon-edit-item" onclick="editActionItem('${k}')"><div class="icon-edit-preview" style="color:${a.color}">${a.icon}</div><div class="icon-edit-label">${a.label}</div></div>`; }).join(''); feed.innerHTML=`<div class="upload-box"><h3>✏️ ${pageKey.toUpperCase()}</h3><div class="icon-edit-grid">${actionList}</div><button class="auth-btn btn-primary" style="margin-top:14px" onclick="openEditTools()">Back</button></div>`; };
-window.editActionItem=(key)=>{ const cfg=getCustom(); const a=cfg.actions[key]; openModal(`<h3>Edit: ${a.label}</h3><div class="modal-actions" style="flex-direction:column"><button class="btn-edit" onclick="promptEditLabel('${key}')">✏️ Edit Label</button><button class="btn-edit" onclick="toggleActionVisibility('${key}')">${a.visible?'🙈 Hide':'👁 Show'}</button><button class="btn-del" onclick="closeModal()">Close</button></div>`); };
-window.promptEditLabel=(key)=>{ const cfg=getCustom(); const val=prompt("New label:",cfg.actions[key].label); if(val===null) return; cfg.actions[key].label=val.trim()||cfg.actions[key].label; setCustom(cfg); closeModal(); openEditTools(); renderNav(); };
-window.toggleActionVisibility=(key)=>{ const cfg=getCustom(); cfg.actions[key].visible=!cfg.actions[key].visible; setCustom(cfg); closeModal(); renderSection(currentSection); };
-window.openVersionManager=()=>{ const cfg=getCustom(); openModal(`<h3>🔢 Version Manager</h3><p style="font-size:12px;color:var(--txt-2)">Current: <strong>v${cfg.version}</strong></p><div class="form-group"><label>New Version</label><input id="newVerInput" value="${cfg.version}"></div><div class="modal-actions"><button class="btn-edit" onclick="applyVersionUpgrade()">Upgrade</button><button class="btn-del" onclick="closeModal()">Cancel</button></div>`); };
-window.applyVersionUpgrade=()=>{ const cfg=getCustom(); const oldV=cfg.version; const newV=document.getElementById('newVerInput').value.trim(); if(!newV) return; cfg.version=newV; setCustom(cfg); notifyUpdate(`Upgraded from ${oldV} to ${newV}`,oldV,newV); closeModal(); openEditTools(); };
-function notifyUpdate(changeDesc,oldV,newV){ const cfg=getCustom(); const prevV=oldV||cfg.version; const nextV=newV||cfg.version; const dateStr=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); const text=`Updated On ${dateStr}: ${changeDesc} (v${prevV} → v${nextV})`; const upd={id:'upd-'+Date.now(),text,created_at:Date.now()}; localSet('latest_update',upd); const notifs=localGet('notifications',[]); notifs.push({to_user:'all',text_content:text,type:'update',read:false,created_at:Date.now()}); localSet('notifications',notifs); showToast("Update applied!"); showBigNotif('🚀 SITE UPDATED', text, 'info'); checkUpdateBanner(); loadNotifications(); }
-window.broadcastUpdate=()=>{ const msg=prompt("Enter site update message:"); if(!msg) return; const text=msg.trim(); const upd={id:'upd-'+Date.now(),text,created_at:Date.now()}; localSet('latest_update',upd); const notifs=localGet('notifications',[]); notifs.push({to_user:'all',text_content:text,type:'update',read:false,created_at:Date.now()}); localSet('notifications',notifs); showToast("Notice sent!"); showBigNotif('🚀 SITE UPDATE', text, 'info'); };
-window.openCreateArtist=()=>{ const name=prompt("Artist Name:"); if(!name) return; const email=prompt("Artist Email:"); if(!email) return; const phone=prompt("Phone:")||''; const pass=prompt("Password:")||genPass(); const secret=genCode(); const newArtist={id:'art-'+Date.now(),name,email,phone,role:'artist',approved:true,password:pass,secret_code:secret,bio_photo:PHOTO_URL,created_at:Date.now()}; const users=localGet('users',[]); users.push(newArtist); localSet('users',users); try{ sb('profiles',{method:'POST',body:JSON.stringify(newArtist)}); }catch(e){} alert(`Artist Created!\nName: ${name}\nEmail: ${email}\nPassword: ${pass}\nSecret Code: ${secret}`); };
-window.clearLocalCache=()=>{ localStorage.removeItem('tc_posts'); indexedDB.deleteDatabase('tc_media_db'); showToast("Cache cleared!"); };
+window.deletePostAdmin=async(postId)=>{ if(!confirm("Delete this post permanently?")) return; const posts=localGet('posts',[]).filter(x=>x.id!==postId); localSet('posts',posts); try{ await sb(`posts?id=eq.${postId}`,{method:'DELETE'}); }catch(e){} showToast("Post deleted."); loadManagePosts('managePostsBox'); };
+window.loadManageMembers=async(boxId)=>{ const box=document.getElementById(boxId||'manageMembersBox'); const users=localGet('users',[]); if(!users.length){ box.innerHTML='<div class="pending-item">No registered members yet (Owner is built-in).</div>'; return; } box.innerHTML=users.map(u=>`<div class="pending-item"><div><strong>${u.name}</strong> <span class="badge-role">${u.role}</span><br><span style="font-size:11px;color:var(--txt-2)">${u.email}</span></div><button class="btn-del" onclick="removeMember('${u.id}')">Remove</button></div>`).join(''); };
+window.removeMember=(id)=>{ const users=localGet('users',[]).filter(x=>x.id!==id); localSet('users',users); showToast("Member removed."); loadManageMembers('manageMembersBox'); };
+window.openCreateArtist=()=>{ const name=prompt("Artist Name:"); if(!name) return; const email=prompt("Artist Email:"); if(!email) return; const phone=prompt("Artist Phone (265...):")||''; const pass=prompt("Artist Password (min 6):")||'123456'; const secret=genCode(); const newArtist={id:'art-'+Date.now(),name,email,phone,role:'artist',approved:true,password:pass,secret_code:secret,bio_photo:PHOTO_URL,created_at:Date.now()}; const users=localGet('users',[]); users.push(newArtist); localSet('users',users); try{ sb('profiles',{method:'POST',body:JSON.stringify(newArtist)}); }catch(e){} showToast(`Artist created! Secret Code: ${secret}`); showStatus(`👤 Artist created — ${name}`,'ok'); alert(`Artist Account Created!\n\nName: ${name}\nEmail: ${email}\nPassword: ${pass}\nSecret Code: ${secret}\n\nGive this Secret Code to the artist for login.`); };
+window.clearLocalCache=()=>{ localStorage.removeItem('tc_posts'); indexedDB.deleteDatabase('tc_media_db'); showToast("Local cache cleared!"); };
 window.toggleTheme=()=>{ currentTheme=currentTheme==='dark'?'light':'dark'; localStorage.setItem('tc_theme',currentTheme); document.documentElement.setAttribute('data-theme',currentTheme); SFX.copy(); };
 
-/* ================= LOGOUT / MODALS / PROFILE / NOTIFICATIONS ================= */
+/* ================= LOGOUT with confirm ================= */
 window.askLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.add('show'); };
 window.cancelLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.remove('show'); };
-window.confirmLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.remove('show'); showRing('LOGGING OUT...','Please wait'); updateRing(40); setTimeout(()=>{ updateRing(100); setTimeout(async ()=>{ await saveTMC(); hideRing(); localStorage.removeItem('tc_user'); localStorage.removeItem('tc_resume'); localStorage.removeItem('tc_last_section'); currentUser=null; isGuestMode=false; document.getElementById('app').classList.remove('show'); document.getElementById('auth').classList.add('show'); showAuth('landing'); showToast("Logged out."); },600); },300); };
-window.logout=window.askLogout;
-function openModal(html){ document.getElementById('modalBox').innerHTML=html; document.getElementById('modalOverlay').classList.add('show'); showBackBtn(true); }
+window.confirmLogout=()=>{ document.getElementById('logoutConfirmOverlay').classList.remove('show'); showRing('LOGGING OUT...','Please wait'); updateRing(40); setTimeout(()=>{ updateRing(100); setTimeout(()=>{ hideRing(); localStorage.removeItem('tc_user'); localStorage.removeItem('tc_resume'); currentUser=null; document.getElementById('app').classList.remove('show'); document.getElementById('auth').classList.add('show'); showAuth('landing'); showToast("Logged out."); showStatus("🚪 Logged out",'warn'); },600); },300); };
+
+/* ================= MODALS ================= */
+function openModal(html){ document.getElementById('modalBox').innerHTML=html; document.getElementById('modalOverlay').classList.add('show'); }
 window.closeModal=()=>document.getElementById('modalOverlay').classList.remove('show');
 
+/* ================= PROFILE ================= */
 window.openProfile=()=>{
-  if(!requireLogin('view profile')) return;
   const activities=localGet('activity',[]).filter(a=>a.user_id===currentUser.id).slice(-20).reverse();
   const joined=new Date(currentUser.created_at||Date.now()).toLocaleDateString();
   const badge=badgeHTML(currentUser.role);
-  const favs=localGet('favourites',[]).filter(f=>f.user_id===currentUser.id); const posts=localGet('posts',[]);
-  const myPosts=posts.filter(p=>p.author_id===currentUser.id);
+  const favs=localGet('favourites',[]).filter(f=>f.user_id===currentUser.id);
+  const posts=localGet('posts',[]);
   const favPosts=favs.map(f=>posts.find(p=>p.id===f.post_id)).filter(Boolean);
   const actHTML=activities.length?activities.map(a=>`<div class="activity-item"><span>${a.text}</span><span class="atime">${relTime(a.time)}</span></div>`).join(''):'<div class="activity-item">No activity yet.</div>';
   const favHTML=favPosts.length?favPosts.map(p=>`<div class="pending-item" onclick="closeModal();jumpToPost('${p.id}','${p.type}')"><strong>${p.title}</strong><span class="badge-role">${p.type}</span></div>`).join(''):'<div class="activity-item">No favourites yet.</div>';
-  const socials=currentUser.social_links||{}; const socialHTML=Object.keys(socials).filter(k=>socials[k]).map(k=>`<a class="social-pill" href="${socials[k]}" target="_blank" rel="noopener">🔗 ${k}</a>`).join('');
-  openModal(`<h3>👤 Profile & Activities</h3><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div class="post-avatar">${currentUser.bio_photo?`<img src="${currentUser.bio_photo}">`:(currentUser.name?currentUser.name[0].toUpperCase():'?')}</div><div><strong>${currentUser.name}</strong> ${badge}<br><span style="font-size:11px;color:var(--txt-2)">${fmtNum(myPosts.length)} posts · Joined: ${joined}</span>${currentUser.location?`<br><span class="artist-meta-line">📍 ${currentUser.location}</span>`:''}</div></div>${currentUser.short_bio?`<div class="post-text" style="margin-bottom:8px">${currentUser.short_bio}</div>`:''}${socialHTML?`<div class="social-links-row">${socialHTML}</div>`:''}<div class="dash-section-title">⭐ My Favourites</div><div>${favHTML}</div><div class="dash-section-title">Recent Activity</div><div>${actHTML}</div><div class="undo-bar"><button onclick="undoAction()">↶ Undo</button><button onclick="redoAction()">↷ Redo</button></div><div class="modal-actions"><button class="btn-edit" onclick="closeModal();openEditDetails()">✏️ Edit Details</button><button class="btn-del" onclick="closeModal()">Close</button></div>`);
+  openModal(`<h3>👤 Profile</h3><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div class="post-avatar">${currentUser.bio_photo?`<img src="${currentUser.bio_photo}">`:(currentUser.name?currentUser.name[0].toUpperCase():'?')}</div><div><strong>${currentUser.name}</strong> ${badge}<br><span style="font-size:11px;color:var(--txt-2)">Joined: ${joined} · ${currentUser.role}</span></div></div><div class="dash-section-title">⭐ My Favourites</div><div>${favHTML}</div><div class="dash-section-title">Recent Activity</div><div>${actHTML}</div><div class="undo-bar"><button onclick="undoAction()">↶ Undo</button><button onclick="redoAction()">↷ Redo</button></div><div class="modal-actions"><button class="btn-edit" onclick="openEditDetails()">✏️ Edit Public Details</button><button class="btn-edit" onclick="openSchedulePost()">🗓 Schedule Post</button><button class="btn-del" onclick="closeModal()">Close</button></div>`);
 };
+window.openSchedulePost=()=>{ closeModal(); if(['owner','admin'].includes(currentUser.role) && currentSection==='D'){ const t=prompt("Post Title to schedule:"); if(!t) return; const when=prompt("Schedule date/time (YYYY-MM-DD HH:MM):",new Date(Date.now()+3600000).toISOString().slice(0,16).replace('T',' ')); if(!when) return; const ts=new Date(when).getTime(); if(isNaN(ts)) return showToast("Invalid date"); const scheduled=localGet('scheduled_posts',[]); scheduled.push({id:'sch-'+Date.now(),title:t,publish_at:ts,section:currentSection,created_by:currentUser.id}); localSet('scheduled_posts',scheduled); showToast("Post scheduled!"); showStatus("🗓 Post scheduled",'ok'); } else { showToast("Scheduling only available for Admin in Upload section"); } };
 window.undoAction=()=>{ if(!actionHistory.length) return showToast("Nothing to undo"); const last=actionHistory.pop(); redoHistory.push(last); showToast("Undone: "+last.label); };
 window.redoAction=()=>{ if(!redoHistory.length) return showToast("Nothing to redo"); const last=redoHistory.pop(); actionHistory.push(last); showToast("Redone: "+last.label); };
 
-let notifSeenOpen=false;
-async function loadNotifications(){
-  if(!currentUser||isGuestMode) return;
-  let rows=[]; try{ rows=await sb('notifications?select=*&order=created_at.desc'); }catch{ rows=localGet('notifications',[]); }
-  const localRows=localGet('notifications',[]); if(!rows||!rows.length) rows=localRows;
-  const unread=rows.filter(r=>!r.read).length;
-  const badge=document.getElementById('notifBadge');
-  if(!notifSeenOpen && unread>0){ badge.textContent=unread>9?'9+':unread; badge.classList.remove('hidden'); } else badge.classList.add('hidden');
-  const list=document.getElementById('notifList');
-  if(!rows.length){ list.innerHTML='<div class="notif-item">No notifications.</div>'; return; }
-  list.innerHTML=rows.slice(0,40).map((n,i)=>`<div class="notif-item ${n.read?'':'unread'}" onclick="handleNotifClick(${i})"><div class="ni-av-wrap"><div class="ni-av">${n.photo?`<img src="${n.photo}">`:'🔔'}</div><div class="ni-badge">💬</div></div><div class="ni-body"><div class="ni-text">${n.text_content||''}</div><div class="ni-time">${relTime(n.created_at)}</div></div><div class="ni-dots">⋯</div></div>`).join('');
-  window._loadedNotifs=rows;
-}
-window.toggleNotifs=()=>{ const p=document.getElementById('notifPanel'); const willShow=p.classList.toggle('show'); if(willShow){ notifSeenOpen=true; const badge=document.getElementById('notifBadge'); if(badge) badge.classList.add('hidden'); } };
-window.clearNotifs=async()=>{ try{ await sb('notifications?read=eq.false',{method:'PATCH',body:JSON.stringify({read:true})}); }catch(e){} localSet('notifications',localGet('notifications',[]).map(r=>({...r,read:true}))); document.getElementById('notifBadge').classList.add('hidden'); showToast("Cleared"); loadNotifications(); };
-window.handleNotifClick=(idx)=>{ const rows=window._loadedNotifs||[]; const n=rows[idx]; if(!n) return; const text=n.text_content||''; localSet('notifications',localGet('notifications',[]).map(r=>r.text_content===text?{...r,read:true}:r)); document.getElementById('notifPanel').classList.remove('show'); const posts=localGet('posts',[]); const mentioned=posts.find(p=>text.includes(p.title)); if(mentioned){ jumpToPost(mentioned.id,mentioned.type); return; } showBigNotif('🔔 NOTIFICATION', text, 'info'); loadNotifications(); };
+/* ================= NOTIFICATIONS PANEL ================= */
+window.toggleNotifs=()=>document.getElementById('notifPanel').classList.toggle('show');
+window.clearNotifs=async()=>{ try{ await sb('notifications?read=eq.false',{method:'PATCH',body:JSON.stringify({read:true})}); }catch(e){} const rows=localGet('notifications',[]).map(r=>({...r,read:true})); localSet('notifications',rows); document.getElementById('notifBadge').classList.add('hidden'); showToast("Notifications cleared"); };
 
-setInterval(()=>{ const scheduled=localGet('scheduled_posts',[]); if(!scheduled.length) return; const now=Date.now(); const due=scheduled.filter(s=>s.publish_at<=now); if(!due.length) return; const remaining=scheduled.filter(s=>s.publish_at>now); due.forEach(s=>{ const newPost={id:'post-'+Date.now()+'-'+Math.floor(Math.random()*999),type:s.section==='A'?'biography':s.section==='B'?'video':s.section==='S'?'short':'audio',title:s.title,text_content:'Scheduled post',media_url:'',artwork_url:'',tags:[],mentions:[],author_id:s.created_by,author_name:currentUser?.name||'Admin',author_role:currentUser?.role||'admin',author_photo:'',likes:[],views:0,viewed_by:[],shares:0,downloads:0,created_at:Date.now()}; const posts=localGet('posts',[]); posts.push(newPost); localSet('posts',posts); }); localSet('scheduled_posts',remaining); showToast("Scheduled post published!"); }, 30000);
+/* ================= SCHEDULED POSTS ================= */
+setInterval(()=>{ const scheduled=localGet('scheduled_posts',[]); if(!scheduled.length) return; const now=Date.now(); const due=scheduled.filter(s=>s.publish_at<=now); if(!due.length) return; const remaining=scheduled.filter(s=>s.publish_at>now); due.forEach(s=>{ const newPost={id:'post-'+Date.now()+'-'+Math.floor(Math.random()*999),type:s.section==='A'?'biography':s.section==='B'?'video':'audio',title:s.title,text_content:'Scheduled post published automatically',media_url:'',artwork_url:'',tags:[],mentions:[],author_id:s.created_by,author_name:currentUser?.name||'Admin',author_role:currentUser?.role||'admin',author_photo:'',likes:[],views:0,shares:0,downloads:0,created_at:Date.now()}; const posts=localGet('posts',[]); posts.push(newPost); localSet('posts',posts); try{sb('posts',{method:'POST',body:JSON.stringify(newPost)});}catch(e){} }); localSet('scheduled_posts',remaining); showToast("Scheduled post published!"); }, 30000);
 
-window.addEventListener('visibilitychange',()=>{ if(document.hidden) saveTMC(); });
-window.addEventListener('beforeunload',()=>{ saveTMC(); });
+/* ================= PWA INSTALL ================= */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferredPrompt=e; const banner=document.getElementById('pwaInstallBanner'); if(banner) banner.style.display='flex'; });
+window.installPWA=async()=>{ if(!deferredPrompt) return; deferredPrompt.prompt(); const {outcome}=await deferredPrompt.userChoice; deferredPrompt=null; const banner=document.getElementById('pwaInstallBanner'); if(banner) banner.style.display='none'; };
+window.dismissPwaBanner=()=>{ const banner=document.getElementById('pwaInstallBanner'); if(banner) banner.style.display='none'; };
 </script>
 <script>
 if ('serviceWorker' in navigator) {
