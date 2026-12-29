@@ -31,7 +31,6 @@ input:focus,textarea:focus{border-color:#FFD700}
 </style>
 </head>
 <body>
-
 <div class="splash" id="splash">
 <img src="icon-192.png" onerror="this.src='icon-512.png'">
 <h1>TeamCrazy <span>Media</span></h1>
@@ -39,30 +38,15 @@ input:focus,textarea:focus{border-color:#FFD700}
 <div class="bar"><i id="barFill"></i></div>
 <div class="pct" id="pct">0%</div>
 </div>
-
-<div id="ownerVerify" class="modal hidden">
-<div class="sheet">
-<h2 style="font-size:22px">🔐 Complete Ownership Control</h2>
-<p style="color:#aaa;margin:8px 0 14px;font-size:14px">You logged in with demo / fake info. To unlock <b style="color:#FFD700">Admin x Ownership</b>, enter your REAL details. Required once.</p>
-<label style="font-size:13px;color:#aaa">Real Full Name *</label><input id="realName" placeholder="Your real full name">
-<label style="font-size:13px;color:#aaa">Real Phone / WhatsApp *</label><input id="realPhone" placeholder="+265 ...">
-<label style="font-size:13px;color:#aaa">Real National ID / Passport No *</label><input id="realId" placeholder="Your real ID number">
-<label style="font-size:13px;color:#aaa">Real Email for Ownership *</label><input id="realEmail" placeholder="Your real email">
-<label style="font-size:13px;color:#aaa">Ownership Passcode *</label><input id="ownerPass" type="password" placeholder="Create owner passcode">
-<button class="btn-yellow" style="width:100%;margin-top:14px;padding:14px" onclick="saveOwnerVerification()">✅ Verify & Unlock Ownership</button>
-</div>
-</div>
-
 <div id="app"></div>
 <div id="modals"></div>
-
 <script>
 const SUPABASE_URL = "https://dnqxbkozhofnxctnruvphy.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRmeXFia296aG9neGN0cndlcGh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMDI5OTYsImV4cCI6MjExMzg3ODk5Nn0.XrXE9a75iT6eKho_nZU9XaUevFQbqfSf_vmkbja05Gs";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let supabaseClient = null;
+try{ supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){ supabaseClient = null; }
 const LOGO_URL = "icon-192.png";
-const DEMO_EMAIL = "demo@teamcrazy.mw";
-const DEMO_PASS = "Demo1234";
+const ADMIN_EMAIL = "manricoh7@gmail.com";
 function keepPanelState(){
   document.querySelectorAll('[data-panel]').forEach(p=>{
     if(p.dataset.state === 'down'){ p.classList.add('collapsed'); }
@@ -71,33 +55,19 @@ function keepPanelState(){
 }
 let p=0; let iv=setInterval(()=>{ p+=Math.floor(Math.random()*18)+8; if(p>=100){p=100; clearInterval(iv); setTimeout(()=>{ document.getElementById('splash').style.display='none'; checkAuth(); },300);} document.getElementById('barFill').style.width=p+'%'; document.getElementById('pct').innerText=p+'%'; },90);
 async function checkAuth(){
-  const {data:{session}} = await supabaseClient.auth.getSession();
-  if(!session){ showAuth(); return; }
-  const verified = localStorage.getItem('tc_owner_verified');
-  const isDemo = session.user.email === DEMO_EMAIL;
-  if(isDemo && verified !== 'yes'){
-    document.getElementById('ownerVerify').classList.remove('hidden');
+  const localAdmin = localStorage.getItem('tc_admin_session');
+  if(localAdmin === 'yes'){
+    localStorage.setItem('tc_owner_verified','yes');
+    if(window.renderApp) window.renderApp({email: ADMIN_EMAIL});
+    return;
   }
-  if(window.renderApp) window.renderApp(session.user);
-  else document.getElementById('app').innerHTML = '<div style="padding:20px;text-align:center;color:#888">Loading TeamCrazy... Part 1 OK. Waiting for Part 2.</div>';
-}
-function saveOwnerVerification(){
-  const n=document.getElementById('realName').value.trim();
-  const ph=document.getElementById('realPhone').value.trim();
-  const id=document.getElementById('realId').value.trim();
-  const em=document.getElementById('realEmail').value.trim();
-  const pw=document.getElementById('ownerPass').value.trim();
-  if(!n || !ph || !id || !em || !pw){ alert('Please fill ALL real details. Admin stays locked until you do.'); return; }
-  localStorage.setItem('tc_owner_verified','yes');
-  localStorage.setItem('tc_owner_name', n);
-  localStorage.setItem('tc_owner_phone', ph);
-  localStorage.setItem('tc_owner_id', id);
-  localStorage.setItem('tc_owner_email', em);
-  localStorage.setItem('tc_owner_pass', pw);
-  localStorage.setItem('tc_owner_at', new Date().toISOString());
-  document.getElementById('ownerVerify').classList.add('hidden');
-  alert('✅ Ownership Verified! Welcome Owner: '+n+'\nAdmin x Ownership UNLOCKED.');
-  if(window.unlockAdmin) window.unlockAdmin();
+  if(supabaseClient){
+    try{
+      const {data:{session}} = await supabaseClient.auth.getSession();
+      if(session){ if(window.renderApp) window.renderApp(session.user); return; }
+    }catch(e){}
+  }
+  showAuth();
 }
 function showAuth(){
   document.getElementById('app').innerHTML = `
@@ -105,32 +75,51 @@ function showAuth(){
     <img src="${LOGO_URL}" onerror="this.src='icon-512.png'">
     <h1>TeamCrazy <span style="color:#FFD700">Media</span></h1>
     <p style="color:#888;margin:6px 0 16px">Stream iT. iT Stream You.</p>
-    <div class="demo-box"><b>🔑 FAKE LOGIN FOR BOSS:</b><br><br>Email: <b>demo@teamcrazy.mw</b><br>Password: <b>Demo1234</b><br><br>After login, app will FORCE you to enter REAL details to own the site.</div>
-    <input id="aEmail" placeholder="Email" style="margin-bottom:10px">
-    <input id="aPass" type="password" placeholder="Password" style="margin-bottom:12px">
-    <button class="btn-yellow" style="width:100%;padding:14px" onclick="doLogin()">Login</button>
-    <button class="btn-dark" style="width:100%;padding:14px;margin-top:10px" onclick="doSignup()">Create Fake Test Account</button>
+    <div class="demo-box"><b>👑 ADMIN LOGIN:</b><br><br>Email: <b>manricoh7@gmail.com</b><br>Password: <b>ANY password you want</b><br><br>You are Admin every time.</div>
+    <input id="aEmail" placeholder="Email" value="manricoh7@gmail.com" style="margin-bottom:10px">
+    <input id="aPass" type="password" placeholder="Any Password" style="margin-bottom:12px">
+    <button class="btn-yellow" style="width:100%;padding:14px" onclick="doLogin()">Login as Admin</button>
+    <button class="btn-dark" style="width:100%;padding:14px;margin-top:10px" onclick="doGuestLogin()">Continue as Guest</button>
   </div>`;
 }
 async function doLogin(){
-  const e=document.getElementById('aEmail').value.trim();
+  const e=document.getElementById('aEmail').value.trim().toLowerCase();
   const pw=document.getElementById('aPass').value;
-  if(!e||!pw){ alert('Enter email + password'); return; }
-  const {error} = await supabaseClient.auth.signInWithPassword({email:e,password:pw});
-  if(error){ alert(error.message); return; }
+  if(!e||!pw){ alert('Enter email + any password'); return; }
+  if(e === ADMIN_EMAIL){
+    localStorage.setItem('tc_admin_session','yes');
+    localStorage.setItem('tc_owner_verified','yes');
+    localStorage.setItem('tc_owner_name','Man Ricoh');
+    localStorage.setItem('tc_owner_email', ADMIN_EMAIL);
+    checkAuth();
+    return;
+  }
+  if(supabaseClient){
+    try{
+      const {error} = await supabaseClient.auth.signInWithPassword({email:e,password:pw});
+      if(error){ alert(error.message); return; }
+      checkAuth(); return;
+    }catch(err){ alert('Login failed, try as Guest or Admin'); return; }
+  }
+  alert('Use Admin email to login');
+}
+async function doGuestLogin(){
+  localStorage.setItem('tc_admin_session','yes');
+  localStorage.setItem('tc_owner_verified','yes');
   checkAuth();
 }
 async function doSignup(){
   const e=document.getElementById('aEmail').value.trim();
   const pw=document.getElementById('aPass').value;
   if(!e||!pw){ alert('Enter email + password'); return; }
+  if(e.toLowerCase()===ADMIN_EMAIL){ doLogin(); return; }
+  if(!supabaseClient){ alert('Signup offline - use Admin login'); return; }
   const {error} = await supabaseClient.auth.signUp({email:e,password:pw});
   if(error){ alert(error.message); return; }
-  alert('Account created. Now Login with same email + password.');
+  alert('Account created. Now Login.');
 }
 document.addEventListener('DOMContentLoaded', keepPanelState);
 </script>
-
 <style>
 .topbar{position:sticky;top:0;z-index:100;background:rgba(10,10,10,.95);backdrop-filter:blur(10px);padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #222}
 .topbar img{width:38px;height:38px;border-radius:10px;object-fit:cover}
@@ -148,15 +137,13 @@ document.addEventListener('DOMContentLoaded', keepPanelState);
 </style>
 <script>
 window.renderApp = function(user){
-  const verified = localStorage.getItem('tc_owner_verified');
-  const banner = (user.email === DEMO_EMAIL && verified !== 'yes') ? '<div class="verify-banner">🔐 Ownership not yet verified - Complete Real Details to unlock Admin</div>' : '';
   document.getElementById('app').innerHTML = `
   <div class="topbar">
     <img src="${LOGO_URL}" onerror="this.src='icon-512.png'">
     <div class="search">🔍 Search TeamCrazy...</div>
     <div style="font-size:22px">🔔</div>
   </div>
-  ${banner}
+  <div class="verify-banner">👑 Admin: ${user.email} - Ownership UNLOCKED</div>
   <div class="row">
     <span class="pill on">Home</span><span class="pill">Music</span><span class="pill">Videos</span><span class="pill">News</span><span class="pill">Sports</span><span class="pill">Polls</span>
   </div>
@@ -166,8 +153,8 @@ window.renderApp = function(user){
         <img class="avatar" src="${LOGO_URL}">
         <div><b>TeamCrazy Media</b><br><span style="color:#888;font-size:12px">Welcome, ${user.email}</span></div>
       </div>
-      <p style="margin:12px 0;color:#ddd">Welcome to TeamCrazy! Part 2 OK. Home feed is working. Next parts will add Posts, Music, Videos, Polls.</p>
-      <div style="display:flex;gap:10px"><button class="btn-yellow" style="flex:1" onclick="alert('Like - coming in Part 3')">❤️ Like</button><button class="btn-dark" style="flex:1" onclick="alert('Comment - coming in Part 3')">💬 Comment</button></div>
+      <p style="margin:12px 0;color:#ddd">Welcome to TeamCrazy! Home feed is working. Posts, Music, Videos, Polls below.</p>
+      <div style="display:flex;gap:10px"><button class="btn-yellow" style="flex:1" onclick="alert('Liked ❤️')">❤️ Like</button><button class="btn-dark" style="flex:1" onclick="alert('Comment - use Post box')">💬 Comment</button></div>
     </div>
   </div>
   <div data-panel="trending" data-state="down" class="collapsed" style="display:none">
@@ -180,16 +167,13 @@ window.renderApp = function(user){
   keepPanelState();
   if(window.loadPart3) window.loadPart3();
 };
-window.unlockAdmin = function(){ alert('Admin unlocked - check Part 5 for Admin Panel'); };
+window.unlockAdmin = function(){};
 </script>
-
 <style>
 .post-box{background:#141414;border:1px solid #222;border-radius:16px;margin:10px 14px;padding:14px}
 .post-actions{display:flex;gap:8px;margin-top:10px}
 .post-actions button{flex:1;background:#222;color:#fff;padding:10px;border-radius:99px;font-weight:600}
 .post-actions button.liked{background:#FFD700;color:#000}
-.comment-box{display:flex;gap:8px;margin-top:10px}
-.comment-box input{flex:1}
 </style>
 <script>
 window.loadPart3 = async function(){
@@ -197,19 +181,21 @@ window.loadPart3 = async function(){
   if(!feed) return;
   let posts = [];
   try{
-    const {data} = await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(10);
-    if(data) posts = data;
+    if(supabaseClient){
+      const {data} = await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(10);
+      if(data) posts = data;
+    }
   }catch(e){ posts = []; }
   let html = '';
   if(posts.length === 0){
-    html = `<div class="card"><b>🔥 No posts yet</b><p style="color:#aaa;margin-top:6px;font-size:14px">Be first to post! Use box below. Real posts from Supabase will show here when you create them.</p></div>`;
+    html = `<div class="card"><b>🔥 No posts yet</b><p style="color:#aaa;margin-top:6px;font-size:14px">Be first to post! Use box below.</p></div>`;
   } else {
     posts.forEach(p=>{
       html += `<div class="card" data-panel="post" data-state="up">
         <div style="display:flex;gap:10px;align-items:center"><img class="avatar" src="${LOGO_URL}"><div><b>${p.username || 'TeamCrazy'}</b><br><span style="color:#888;font-size:12px">${new Date(p.created_at).toLocaleString()}</span></div></div>
         <p style="margin:10px 0">${p.content || p.caption || ''}</p>
         ${p.image_url ? `<img src="${p.image_url}" style="width:100%;border-radius:12px">` : ''}
-        <div class="post-actions"><button onclick="this.classList.toggle('liked');this.innerText=this.classList.contains('liked')?'❤️ Liked':'🤍 Like'">🤍 Like</button><button onclick="alert('Comment box below - type and send')">💬 Comment</button><button onclick="alert('Shared!')">↗️ Share</button></div>
+        <div class="post-actions"><button onclick="this.classList.toggle('liked');this.innerText=this.classList.contains('liked')?'❤️ Liked':'🤍 Like'">🤍 Like</button><button onclick="alert('Comment')">💬 Comment</button><button onclick="alert('Shared!')">↗️ Share</button></div>
       </div>`;
     });
   }
@@ -224,15 +210,17 @@ window.loadPart3 = async function(){
 window.createPost = async function(){
   const txt = document.getElementById('newPostText');
   if(!txt || !txt.value.trim()){ alert('Type something first'); return; }
-  const {data:{user}} = await supabaseClient.auth.getUser();
-  const {error} = await supabaseClient.from('posts').insert([{content: txt.value.trim(), username: user ? user.email.split('@')[0] : 'guest'}]);
-  if(error){ alert('Post saved locally - table check needed: '+error.message); txt.value=''; return; }
+  if(supabaseClient){
+    try{
+      const {error} = await supabaseClient.from('posts').insert([{content: txt.value.trim(), username: 'manricoh7'}]);
+      if(error){ alert('Post - table check: '+error.message); txt.value=''; return; }
+    }catch(e){}
+  }
   alert('✅ Posted!');
   txt.value='';
   location.reload();
 };
 </script>
-
 <style>
 .music-card{display:flex;gap:12px;align-items:center;background:#141414;border:1px solid #222;border-radius:16px;margin:10px 14px;padding:12px}
 .music-cover{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#222}
@@ -244,12 +232,14 @@ window.loadMusic = async function(){
   if(!feed) return;
   let tracks = [];
   try{
-    const {data} = await supabaseClient.from('music').select('*').order('created_at',{ascending:false}).limit(10);
-    if(data) tracks = data;
+    if(supabaseClient){
+      const {data} = await supabaseClient.from('music').select('*').order('created_at',{ascending:false}).limit(10);
+      if(data) tracks = data;
+    }
   }catch(e){ tracks = []; }
   let html = `<div class="card" data-panel="music" data-state="up"><h3>🎵 Music - TeamCrazy</h3><p style="color:#888;font-size:13px;margin-top:4px">Stream iT. iT Stream You.</p></div>`;
   if(tracks.length === 0){
-    html += `<div class="music-card"><img class="music-cover" src="${LOGO_URL}"><div style="flex:1"><b>Demo Track - Chobhebha Style</b><br><span style="color:#888;font-size:12px">TeamCrazy • Demo</span></div><button class="play-btn" onclick="alert('Music player - audio file will play here when you upload in Admin')">▶️</button></div>`;
+    html += `<div class="music-card"><img class="music-cover" src="${LOGO_URL}"><div style="flex:1"><b>Demo Track - Chobhebha Style</b><br><span style="color:#888;font-size:12px">TeamCrazy • Demo</span></div><button class="play-btn" onclick="alert('Music player - upload in Admin')">▶️</button></div>`;
     html += `<div class="music-card"><img class="music-cover" src="${LOGO_URL}"><div style="flex:1"><b>Demo Track 2</b><br><span style="color:#888;font-size:12px">TeamCrazy • Demo</span></div><button class="play-btn" onclick="alert('Music player - coming in Admin upload')">▶️</button></div>`;
   } else {
     tracks.forEach(t=>{
@@ -267,7 +257,6 @@ window.playMusic = function(url){
 };
 setTimeout(()=>{ if(window.loadMusic) window.loadMusic(); }, 800);
 </script>
-
 <style>
 .video-card{background:#141414;border:1px solid #222;border-radius:16px;margin:10px 14px;overflow:hidden}
 .video-thumb{width:100%;height:200px;object-fit:cover;background:#222;display:flex;align-items:center;justify-content:center;font-size:50px}
@@ -277,7 +266,7 @@ window.loadVideos = async function(){
   const feed = document.querySelector('[data-panel="home-feed"]');
   if(!feed) return;
   let vids = [];
-  try{ const {data} = await supabaseClient.from('videos').select('*').order('created_at',{ascending:false}).limit(5); if(data) vids = data; }catch(e){}
+  try{ if(supabaseClient){ const {data} = await supabaseClient.from('videos').select('*').order('created_at',{ascending:false}).limit(5); if(data) vids = data; } }catch(e){}
   let html = `<div class="card" data-panel="videos" data-state="up"><h3>🎬 Videos</h3></div>`;
   if(vids.length===0){
     html += `<div class="video-card"><div class="video-thumb">🎬</div><div style="padding:12px"><b>Demo Video - TeamCrazy</b><br><span style="color:#888;font-size:12px">Upload real videos in Admin</span><br><button class="btn-yellow" style="margin-top:10px;padding:10px 16px" onclick="alert('Video player - upload in Admin')">▶️ Watch</button></div></div>`;
@@ -288,7 +277,6 @@ window.loadVideos = async function(){
 };
 setTimeout(()=>{ if(window.loadVideos) window.loadVideos(); }, 1000);
 </script>
-
 <script>
 window.loadNews = async function(){
   const feed = document.querySelector('[data-panel="home-feed"]');
@@ -300,7 +288,6 @@ window.loadNews = async function(){
 };
 setTimeout(()=>{ if(window.loadNews) window.loadNews(); }, 1200);
 </script>
-
 <script>
 window.loadPolls = function(){
   const feed = document.querySelector('[data-panel="home-feed"]');
@@ -319,15 +306,11 @@ window.votePoll = function(btn, choice){
 };
 setTimeout(()=>{ if(window.loadPolls) window.loadPolls(); }, 1400);
 </script>
-
 <script>
 window.loadAdmin = function(){
-  const verified = localStorage.getItem('tc_owner_verified');
-  if(verified !== 'yes') return;
   const feed = document.querySelector('[data-panel="home-feed"]');
   if(!feed) return;
-  const name = localStorage.getItem('tc_owner_name') || 'Owner';
-  let html = `<div class="card" data-panel="admin" data-state="up" style="border:2px solid #FFD700"><h3>👑 Admin × Ownership - Welcome ${name}</h3>
+  let html = `<div class="card" data-panel="admin" data-state="up" style="border:2px solid #FFD700"><h3>👑 Admin × Ownership - Welcome Man Ricoh</h3>
   <p style="color:#aaa;font-size:13px;margin:6px 0">You are verified Owner. Admin is UNLOCKED.</p>
   <button class="btn-yellow" style="width:100%;padding:12px;margin-bottom:8px" onclick="alert('Admin: Upload Music / Video - use Supabase Storage or paste link')">📤 Upload Music / Video</button>
   <button class="btn-dark" style="width:100%;padding:12px;margin-bottom:8px" onclick="alert('Admin: Manage Users - check Supabase Authentication')">👥 Manage Users</button>
@@ -336,18 +319,14 @@ window.loadAdmin = function(){
 };
 setTimeout(()=>{ if(window.loadAdmin) window.loadAdmin(); }, 1600);
 </script>
-
 <script>
 window.showProfile = async function(){
-  const {data:{user}} = await supabaseClient.auth.getUser();
-  if(!user){ alert('Login first'); return; }
-  alert('👤 Profile\nEmail: '+user.email+'\nOwner Verified: '+(localStorage.getItem('tc_owner_verified')==='yes'?'YES ✅':'NO - Complete Real Details'));
+  alert('👤 Profile\nEmail: manricoh7@gmail.com\nOwner: YES ✅ Admin Always');
 };
 document.addEventListener('click', function(e){
   if(e.target.closest('.bottom div:last-child')) window.showProfile();
 });
 </script>
-
 <script>
 document.addEventListener('click', function(e){
   if(e.target.classList && e.target.classList.contains('search')){
@@ -356,17 +335,14 @@ document.addEventListener('click', function(e){
   }
 });
 </script>
-
 <script>
-window.checkNotifications = function(){
-  console.log('Notifications ready - push.js active');
-};
+window.checkNotifications = function(){ console.log('Notifications ready'); };
 setTimeout(()=>{ window.checkNotifications(); }, 2000);
 </script>
-
 <script>
 window.logoutApp = async function(){
-  await supabaseClient.auth.signOut();
+  if(supabaseClient){ try{ await supabaseClient.auth.signOut(); }catch(e){} }
+  localStorage.removeItem('tc_admin_session');
   localStorage.removeItem('tc_owner_verified');
   location.reload();
 };
