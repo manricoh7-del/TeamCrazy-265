@@ -546,7 +546,7 @@ DB.profiles=DB.profiles.filter(p=>p.id!==userId);
 toast('User deleted','ok');
 closeModal();
 renderAll();
-}function openInbox(){
+   }function openInbox(){
 if(!ME||ME.id==='guest')return toast('Login to see messages','bad');
 let list=DB.messages.filter(m=>!m.post_id&&((m.sender_id===ME.id)||(m.receiver_id===ME.id)||(m.to_id===ME.id)));
 let others=[...new Set(list.map(m=>m.sender_id===ME.id?(m.receiver_id||m.to_id):m.sender_id))].filter(Boolean);
@@ -623,7 +623,7 @@ dot.style.display=unread>0?'block':'none';
 if(markRead){
 DB.notifs.forEach(n=>{if(n.to_id===ME?.id)n.read=true});
 }
-   }async function loadAll(){
+}async function loadAll(){
 showRing(10,'Loading posts...');
 try{
 let results=await Promise.all([
@@ -863,135 +863,6 @@ if(searchFilter==='bio')results=results.filter(p=>p.category==='📖 Biography')
 if(searchFilter==='artist')results=DB.posts.filter(p=>(p.artist||'').toLowerCase().includes(q));
 if(!results.length){box.innerHTML='<div class="empty-state"><div class="big">😔</div>No results for "'+esc(q)+'"</div>';return}
 box.innerHTML=results.slice(0,30).map(p=>'<div class="music-row" onclick="openPost(\''+p.id+'\')"><img class="music-thumb" src="'+esc(p.cover||p.image||LOGO_URL)+'"><div class="music-meta"><div class="music-title">'+esc(p.title||'Untitled')+'</div><div class="music-artist">'+esc(p.artist||'TeamCrazy')+'</div><div class="music-stats">'+esc(p.category||'')+' • '+fmt(p.views||0)+' views</div></div><span>▶</span></div>').join('');
-                                     }function renderProfile(){
-if(!ME_PROFILE)return '<div class="empty-state">Not logged in</div>';
-let p=ME_PROFILE;
-let isOw=isOwner(p);
-let earned=calcEstimatedEarned(p);
-let daysLeft=getCycleDaysLeft(p);
-let progress=getPayoutProgress(p);
-let h='<div class="profile-page">';
-h+='<div class="profile-header"><img class="profile-avatar" src="'+esc(getAvatar(p))+'"><div style="flex:1"><b style="font-size:18px">'+esc(getDisplayName(p))+(p.is_verified?'<span class="vbadge">✓</span>':'')+'</b><div style="font-size:12px;color:var(--txt-2)">'+esc(p.email||'')+'</div><div style="font-size:12px;color:var(--gold);font-weight:700">'+esc((p.role||'fan').toUpperCase())+(isOw?' 👑 OWNER':'')+'</div><p style="font-size:12px;color:var(--txt-2);margin-top:4px">'+esc(p.bio||'Stream iT. iT Stream You.')+'</p></div></div>';
-h+='<div class="profile-stats"><div class="profile-stat"><b>'+fmt(p.followers||0)+'</b><span>Followers</span></div><div class="profile-stat"><b>'+fmt(p.following||0)+'</b><span>Following</span></div><div class="profile-stat"><b>'+myPosts().length+'</b><span>Posts</span></div><div class="profile-stat"><b>'+fmt(p.tmc_views||0)+'</b><span>TMC Views</span></div></div>';
-if(isOw){
-h+='<div class="owner-only-box"><b>👑 OWNER DASHBOARD</b><p style="font-size:12px;color:var(--txt-2);margin:6px 0">You control everything.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill-btn gold" onclick="openOwnerDashboard()">👑 Open Owner Panel</button><button class="pill-btn" onclick="openAdminPanel()">🛠 Admin Panel</button><button class="pill-btn" onclick="openWithdrawPanel()">💰 Payouts</button></div></div>';
-}
-if(isAdmin(p)&&!isOw){
-h+='<div class="premium-box"><b>🛠 ADMIN PANEL</b><p style="font-size:12px;color:var(--txt-2);margin:6px 0">You are Admin.</p><button class="pill-btn gold" onclick="openAdminPanel()">🛠 Open Admin Panel</button></div>';
-}
-if(!isArtist(p)&&!isAdmin(p)&&!isOw){
-h+='<div class="premium-box"><b>🎤 Become an Artist</b><p style="font-size:12px;color:var(--txt-2);margin:6px 0">Upload your music & earn MK 20 per view.</p><button class="pill-btn gold" onclick="becomeArtist()">🎤 Become Artist - FREE</button></div>';
-}
-h+='<div class="cashout-box"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#aaa">💰 YOUR EARNINGS (This Cycle - Preview)</span><span style="font-size:11px;color:#aaa">'+daysLeft+' days left</span></div><div class="cashout-amount">'+fmtMoney(earned)+'</div><div class="cashout-preview">'+fmt(p.tmc_views||0)+' views × MK '+VIEW_RATE+' = '+fmtMoney(earned)+' • Cap '+fmtMoney(PAYOUT_MAX)+' • Min '+fmtMoney(PAYOUT_MIN)+'</div><div class="progress"><div style="width:'+progress+'%"></div></div><div style="font-size:11px;color:#aaa">'+progress+'% to payout • Need '+fmtMoney(PAYOUT_MIN)+' minimum • TMC 2h/day x 7 days to be eligible</div>';
-h+='<button class="cashout-btn" onclick="openCashout()" '+(earned<PAYOUT_MIN?'disabled':'')+'>'+(earned>=PAYOUT_MIN?'💰 CASHOUT NOW - '+fmtMoney(earned):'🔒 Need '+fmtMoney(PAYOUT_MIN)+' to Cashout')+'</button>';
-h+='<div style="display:flex;gap:8px;margin-top:10px"><button class="pill-btn" style="flex:1" onclick="openWithdrawHistory()">📜 My Withdrawals</button><button class="pill-btn" style="flex:1" onclick="openEditProfile()">✏️ Edit Profile</button></div></div>';
-h+='<div class="kpi-grid"><div class="kpi gold"><b>'+fmt(p.tmc_views||0)+'</b><span>Total Views</span></div><div class="kpi green"><b>'+fmtMoney(earned)+'</b><span>Estimated Earned</span></div><div class="kpi"><b>'+fmt(p.followers||0)+'</b><span>Followers</span></div><div class="kpi"><b>'+myPosts().length+'</b><span>My Posts</span></div></div>';
-h+='<div class="premium-box"><b>⚙️ Settings</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="pill-btn" onclick="toggleTheme()">🌙 Toggle Theme</button><button class="pill-btn" onclick="openLibraryBtn()">📚 My Library</button><button class="pill-btn" onclick="doLogout()">🚪 Logout</button><button class="pill-btn" onclick="goSection(\'home\')">🏠 Home</button></div><p style="font-size:11px;color:var(--txt-2);margin-top:8px">Version '+APP_VERSION+' • TeamCrazy Media • TMC Preview Mode</p></div>';
-h+='<div style="margin-bottom:12px"><b style="font-size:14px">📤 My Posts ('+myPosts().length+')</b></div>';
-if(!myPosts().length)h+='<div class="empty-state">You have no posts yet.<br><button class="pill-btn gold" style="margin-top:10px" onclick="openCreatePost()">+ Create Post</button></div>';
-else h+=myPosts().map(pp=>renderPostCard(pp)).join('');
-h+='</div>';
-return h;
-}
-function openLibraryBtn(){ if(window.tcOpenLibrary) window.tcOpenLibrary(); else toast('Library coming in addons','gold'); }
-function openEditProfile(){
-let p=ME_PROFILE;
-let html='<div style="text-align:center"><img id="editPicPrev" src="'+esc(getAvatar(p))+'" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)"><div class="form-group" style="margin-top:10px"><label>Change Photo</label><input type="file" id="editPic" accept="image/*" onchange="previewEditPic(this)"></div></div>';
-html+='<div class="form-group"><label>Name</label><input id="editName" value="'+esc(p.name||'')+'"></div>';
-html+='<div class="form-group"><label>Bio</label><textarea id="editBio" rows="3">'+esc(p.bio||'')+'</textarea></div>';
-html+='<div class="form-group"><label>Phone</label><input id="editPhone" value="'+esc(p.phone||'')+'"></div>';
-html+='<button class="auth-btn btn-gold" onclick="saveEditProfile()">💾 Save Profile</button>';
-openModal('✏️ Edit Profile',html);
-}
-function previewEditPic(inp){
-if(!inp.files[0])return;
-selectedFile=inp.files[0];
-let r=new FileReader();
-r.onload=e=>{$('#editPicPrev').src=e.target.result};
-r.readAsDataURL(inp.files[0]);
-}
-async function saveEditProfile(){
-let name=$('#editName').value.trim();
-let bio=$('#editBio').value.trim();
-let phone=$('#editPhone').value.trim();
-if(!name)return toast('Enter name','bad');
-showRing(20,'Saving...');
-let avatarUrl=ME_PROFILE.avatar||'';
-if(selectedFile){
-try{
-let fn='avatar_'+Date.now()+'_'+selectedFile.name;
-let upRes=await sb.storage.from('media').upload(fn,selectedFile);
-if(!upRes.error){
-let pubRes=sb.storage.from('media').getPublicUrl(fn);
-avatarUrl=pubRes.data.publicUrl;
-}
-}catch(e){}
-}
-let updates={name:name,bio:bio,phone:phone,avatar:avatarUrl};
-let res=await sb.from('profiles').update(updates).eq('id',ME.id);
-hideRing();
-if(res.error)return toast(res.error.message,'bad');
-Object.assign(ME_PROFILE,updates);
-selectedFile=null;
-closeModal();
-toast('Profile updated!','ok');
-renderAll();
-}
-async function becomeArtist(){
-if(!ME||ME.id==='guest')return toast('Login first','bad');
-showRing(20,'Upgrading...');
-let res=await sb.from('profiles').update({role:'artist'}).eq('id',ME.id);
-hideRing();
-if(res.error)return toast(res.error.message,'bad');
-ME_PROFILE.role='artist';
-toast('You are now an ARTIST! 🎤 Upload your music!','ok');
-renderAll();
-}
-function openCashout(){
-let p=ME_PROFILE;
-let earned=calcEstimatedEarned(p);
-if(earned<PAYOUT_MIN)return toast('You need '+fmtMoney(PAYOUT_MIN)+' to cashout. You have '+fmtMoney(earned),'bad');
-let savedInfo=loadLocal('tc_saved_payout',null);
-let html='<div style="text-align:center;padding:10px"><div style="font-size:32px">💰</div><b style="font-size:20px">'+fmtMoney(earned)+'</b><p style="font-size:12px;color:var(--txt-2)">Your earnings this cycle - Preview</p></div>';
-html+='<div class="form-group"><label>Choose Info Type - NTI / OTI / Saved</label><select id="cashInfoType" onchange="toggleCashInfo()"><option value="saved" '+(savedInfo?'':'disabled')+'>💾 Use Saved Info '+(savedInfo?'('+esc(savedInfo.phone)+')':'(No saved yet)')+'</option><option value="nti">🆕 NTI - New Info, Save for Next Time</option><option value="oti">⏱️ OTI - One-Time Info, Use Once Only</option></select></div>';
-html+='<div class="form-group"><label>Payout Method</label><select id="cashNet">'+NETWORKS.map(n=>'<option>'+n+'</option>').join('')+'</select></div>';
-html+='<div class="form-group"><label>Phone Number *</label><input id="cashPhone" placeholder="e.g. 0881234567" value="'+esc(savedInfo?savedInfo.phone:(p.phone||''))+'"></div>';
-html+='<div class="form-group"><label>Amount (MK)</label><input id="cashAmt" type="number" value="'+earned+'" min="'+PAYOUT_MIN+'" max="'+PAYOUT_MAX+'"></div>';
-html+='<button class="auth-btn btn-gold" onclick="submitCashout()">💰 REQUEST CASHOUT</button>';
-html+='<p style="font-size:11px;color:var(--txt-2);text-align:center">Requested. Please wait. Payouts will start once approved. Min '+fmtMoney(PAYOUT_MIN)+' • Max '+fmtMoney(PAYOUT_MAX)+' • Owner sends manually from Airtel / Mpamba.</p>';
-openModal('💰 Cashout - NTI / OTI / Saved',html);
-}
-function toggleCashInfo(){
-let t=$('#cashInfoType').value;
-let savedInfo=loadLocal('tc_saved_payout',null);
-if(t==='saved'&&savedInfo){ $('#cashPhone').value=savedInfo.phone; $('#cashNet').value=savedInfo.network; }
-if(t==='oti'){ $('#cashPhone').value=''; }
-}
-async function submitCashout(){
-let infoType=$('#cashInfoType').value;
-let net=$('#cashNet').value;
-let phone=$('#cashPhone').value.trim();
-let amt=Number($('#cashAmt').value);
-if(!phone)return toast('Enter phone number','bad');
-if(!amt||amt<PAYOUT_MIN)return toast('Minimum is '+fmtMoney(PAYOUT_MIN),'bad');
-if(amt>PAYOUT_MAX)return toast('Maximum is '+fmtMoney(PAYOUT_MAX),'bad');
-if(infoType==='nti'){ saveLocal('tc_saved_payout',{phone:phone,network:net}); }
-if(infoType==='saved'){ /* keep saved, do not change */ }
-showRing(20,'Sending request...');
-let req={id:uid(),user_id:ME.id,user_name:getDisplayName(ME_PROFILE),user_email:ME_PROFILE.email||'',amount:amt,network:net,phone:phone,info_type:infoType,status:'pending',created_at:Date.now()};
-let res=await sb.from('withdraw_requests').insert(req);
-hideRing();
-if(res.error)return toast(res.error.message,'bad');
-DB.withdraws.unshift(req);
-closeModal();
-showBigNotif('Requested. Please wait. Payouts will start once approved. You are in queue.','ok','CASHOUT REQUESTED','💰');
-}
-function openWithdrawHistory(){
-let list=DB.withdraws.filter(w=>w.user_id===ME.id);
-let h='';
-if(!list.length)h='<div class="empty-state"><div class="big">💰</div>No withdrawals yet.</div>';
-else h=list.map(w=>'<div class="payout-row"><div><b>'+fmtMoney(w.amount)+'</b><div style="font-size:11px;color:var(--txt-2)">'+esc(w.network||'')+' • '+esc(w.phone||'')+' • '+(w.info_type||'')+' • '+timeAgo(w.created_at)+'</div></div><span style="padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:'+(w.status==='approved'?'var(--green)':w.status==='rejected'?'#ff4444':'var(--gold)')+';color:'+(w.status==='pending'?'#000':'#fff')+'">'+esc(w.status||'pending')+'</span></div>').join('');
-openModal('📜 My Withdrawals',h);
    }function openOwnerDashboard(){
 if(!isOwner(ME_PROFILE))return toast('Owner only','bad');
 let totalViews=DB.profiles.reduce((s,p)=>s+Number(p.tmc_views||0),0);
@@ -1249,6 +1120,6 @@ a.onended=()=>{closeMiniPlayer()};
 }
 }
 document.addEventListener('DOMContentLoaded',init);
-   </script>
+</script>
 </body>
 </html>
