@@ -370,8 +370,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
 .payout-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
 .owner-only-box{background:rgba(109,40,217,.12);border:1px dashed var(--purple-2);border-radius:14px;padding:14px;margin-bottom:14px}
 </style>
-</head>
-<body>
+</head><body>
 <div id="splash">
   <img class="splash-pic" src="https://dfyqbkozhogxctrwephy.supabase.co/storage/v1/object/public/media/FB_IMG_1798311116048.jpg" alt="TeamCrazy">
   <div class="splash-title">WELCOME TO THE WORLD OF MUSIC</div>
@@ -467,7 +466,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
 <div id="modal" class="modal" onclick="if(event.target===this) closeModal()"><div class="modal-sheet"><div class="modal-head"><span id="modalTitle">TeamCrazy</span><button class="close-x" onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div>
 <div id="toast" class="toast"></div>
 <div class="install-prompt" id="installPrompt"><div style="flex:1"><b style="font-size:13px">📲 Install TeamCrazy App</b><div style="font-size:11px;color:var(--txt-2)">Add to home screen for faster access</div></div><button class="pill-btn gold" onclick="doInstall()">Install</button><button onclick="dismissInstall()">✕</button></div>
-<audio id="globalAudio" preload="metadata"></audio>
+<audio id="globalAudio" preload="metadata"></audio><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://dfyqbkozhogxctrwephy.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRmeXFib2t6aG9neGN0cndlcGh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMwMTAwOTcsImV4cCI6MjA3ODY4NjA5N30.Tc6jZcb3tYehbhD_6RCL0RPK_8mX7QyGqGpTQ9x1M';
