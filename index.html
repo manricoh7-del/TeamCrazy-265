@@ -213,7 +213,7 @@ body.light .bottom-nav{background:rgba(255,255,255,.95)}
 .comment-row p{font-size:13px;margin:2px 0}
 .comment-row span{font-size:11px;color:var(--txt-2)}
 .vbadge{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;background:#1DA1F2;color:#fff;border-radius:50%;font-size:10px;margin-left:5px;vertical-align:middle}
-             </style><style>
+</style><style>
 .profile-page{padding:12px}
 .profile-header{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
 .profile-avatar{width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)}
@@ -413,7 +413,7 @@ let h='<div class="section"><div class="section-head"><b>🏆 Top Fans / Artists
 if(!sorted.length)h+='<div class="empty-state">No members yet</div>';
 else h+=sorted.map((u,i)=>'<div class="leader-row" style="margin:0 12px 8px" onclick="openProfile(\''+u.id+'\')"><div class="leader-rank">'+(i+1)+'</div><img src="'+esc(getAvatar(u))+'"><div style="flex:1"><b style="font-size:13px">'+esc(getDisplayName(u))+'</b><div style="font-size:11px;color:var(--txt-2)">'+esc(u.role||'fan')+'</div></div><b style="color:var(--gold)">'+fmt(u.tmc_views||0)+' views</b></div>').join('');
 $('#mainContent').innerHTML=h;
-}async function countView(postId){
+  }async function countView(postId){
 let post=findPost(postId);
 if(!post)return;
 post.views=Number(post.views||0)+1;
@@ -545,7 +545,7 @@ let up=await sb.storage.from('media').upload(fn,file);
 if(up.error)throw up.error;
 let pub=sb.storage.from('media').getPublicUrl(fn);
 return pub.data.publicUrl;
-   }async function submitPost(){
+}async function submitPost(){
 let cat=$('#postCat').value;
 let title=$('#postTitle').value.trim();
 let artist=$('#postArtist').value.trim()||getDisplayName(ME_PROFILE);
@@ -773,7 +773,7 @@ dot.style.display=unread>0?'block':'none';
 if(markRead){
 DB.notifs.forEach(n=>{if(n.to_id===ME?.id)n.read=true});
 }
-                                                                                                                                                                                                                                                                                               }async function loadAll(){
+         }async function loadAll(){
 showRing(10,'Loading posts...');
 try{
 let results=await Promise.all([
@@ -920,7 +920,7 @@ if(!name||!email||!pass)return toast('Fill name, email, password','bad');
 if(pass.length<6)return toast('Password must be 6+ characters','bad');
 if(email===OWNER_EMAIL)return toast('This email is reserved for Owner','bad');
 showRing(20,'Creating account...');
-let signupRes=await sb.auth.signUp({email:email,password:pass,options:{data:{name:name,[STRIPPED]
+let signupRes=await sb.auth.signUp({email:email,password:pass,options:{data:{name:name}}});
 if(signupRes.error){hideRing();return toast(signupRes.error.message,'bad')}
 let avatarUrl='';
 if(selectedFile){
@@ -1013,7 +1013,7 @@ if(searchFilter==='bio')results=results.filter(p=>p.category==='📖 Biography')
 if(searchFilter==='artist')results=DB.posts.filter(p=>(p.artist||'').toLowerCase().includes(q));
 if(!results.length){box.innerHTML='<div class="empty-state"><div class="big">😔</div>No results for "'+esc(q)+'"</div>';return}
 box.innerHTML=results.slice(0,30).map(p=>'<div class="music-row" onclick="openPost(\''+p.id+'\')"><img class="music-thumb" src="'+esc(p.cover||p.image||LOGO_URL)+'"><div class="music-meta"><div class="music-title">'+esc(p.title||'Untitled')+'</div><div class="music-artist">'+esc(p.artist||'TeamCrazy')+'</div><div class="music-stats">'+esc(p.category||'')+' • '+fmt(p.views||0)+' views</div></div><span>▶</span></div>').join('');
-            }function renderProfile(){
+                                                     }function renderProfile(){
 if(!ME_PROFILE)return '<div class="empty-state">Not logged in</div>';
 let p=ME_PROFILE;
 let isOw=isOwner(p);
@@ -1130,7 +1130,7 @@ let h='';
 if(!list.length)h='<div class="empty-state"><div class="big">💰</div>No withdrawals yet.</div>';
 else h=list.map(w=>'<div class="payout-row"><div><b>'+fmtMoney(w.amount)+'</b><div style="font-size:11px;color:var(--txt-2)">'+esc(w.network||'')+' • '+esc(w.phone||'')+' • '+timeAgo(w.created_at)+'</div></div><span style="padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;background:'+(w.status==='approved'?'var(--green)':w.status==='rejected'?'#ff4444':'var(--gold)')+';color:'+(w.status==='pending'?'#000':'#fff')+'">'+esc(w.status||'pending')+'</span></div>').join('');
 openModal('📜 My Withdrawals',h);
-         }function openOwnerDashboard(){
+  }function openOwnerDashboard(){
 if(!isOwner(ME_PROFILE))return toast('Only Owner','bad');
 let totalViews=DB.profiles.reduce((a,p)=>a+Number(p.tmc_views||0),0);
 let totalEarn=DB.profiles.reduce((a,p)=>a+calcEstimatedEarned(p),0);
@@ -1270,7 +1270,7 @@ openModal('🔖 Saved Posts',h);
 function openSettings(){
 let html='<div class="premium-box"><b>⚙️ Settings</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="pill-btn" onclick="toggleTheme()">🌙 Toggle Theme</button><button class="pill-btn" onclick="openSaved()">🔖 Saved</button><button class="pill-btn" onclick="openEditProfile()">✏️ Edit Profile</button></div></div><div class="premium-box"><b>ℹ️ About</b><p style="font-size:12px;color:var(--txt-2);margin-top:6px">TeamCrazy Media v'+APP_VERSION+'<br>Stream iT. iT Stream You.<br>Owner: J Ricoh</p></div><button class="auth-btn btn-primary" onclick="doLogout()">🚪 Logout</button>';
 openModal('⚙️ Settings',html);
-  }function initApp(){
+                                                                                                                                                  }function initApp(){
 setTheme(loadLocal('tc_theme','dark'));
 // Force splash to hide - even if Supabase is slow, splash will NOT stick
 setTimeout(()=>{let s=$('#splash');if(s)s.classList.add('hide')},1200);
