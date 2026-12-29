@@ -836,7 +836,7 @@ function renderLeaderboard(){
   if(!fans.length) h += '<div class="empty-state">No fans yet</div>';
   else h += fans.map((f,i) => '<div class="leader-row"><div class="leader-rank">' + (i+1) + '</div><img src="' + esc(getAvatar(f)) + '" style="width:40px;height:40px;border-radius:50%;object-fit:cover"><div style="flex:1"><b style="font-size:13px">' + esc(getDisplayName(f)) + '</b><div style="font-size:11px;color:var(--txt-2)">' + fmt(f.points || 0) + ' points • ' + fmt(f.followers || 0) + ' followers</div></div>' + (i === 0 ? '<span class="topfan">👑 TOP FAN</span>' : '') + '</div>').join('');
   return h;
-                   }function openCreatePost(){
+    }function openCreatePost(){
   if(!ME || ME.id === 'guest') return toast('Login to post','bad');
   const canMusic = canUploadMusic(ME_PROFILE);
   const allowedCats = canMusic ? ADMIN_CATS : FAN_CATS;
@@ -1105,7 +1105,7 @@ async function submitReport(postId){
   closeModal();
   toast('Report sent. Admin will review.','ok');
   await sb.from('notifications').insert({id:uid(),to_id:OWNER_ID,title:'New Report',body:'Report: ' + reason + ' on post ' + postId,created_at:Date.now(),read:false});
-     }function playPost(id){
+    }function playPost(id){
   const p = findPost(id);
   if(!p) return;
   currentTrack = p;
@@ -1367,7 +1367,7 @@ async function markNotifRead(id){
   if(n) n.read = true;
   updateBadges();
   closeModal();
-                                }async function loadAll(){
+    }async function loadAll(){
   showRing(10,'Loading posts…');
   try{
     const results = await Promise.all([
@@ -1633,7 +1633,7 @@ function doSearch(q){
     return;
   }
   box.innerHTML = results.slice(0,30).map(p => '<div class="music-row" onclick="openPost(\'' + p.id + '\')"><img class="music-thumb" src="' + esc(p.cover || p.image || LOGO_URL) + '"><div class="music-meta"><div class="music-title">' + esc(p.title || 'Untitled') + '</div><div class="music-artist">' + esc(p.artist || 'TeamCrazy') + '</div><div class="music-stats">' + esc(p.category || '') + ' • ' + fmt(p.views || 0) + ' views</div></div><span>▶</span></div>').join('');
-}function renderProfile(){
+                  }function renderProfile(){
   if(!ME_PROFILE) return '<div class="empty-state">Please login</div>';
   const p = ME_PROFILE;
   const earned = calcEstimatedEarned(p);
