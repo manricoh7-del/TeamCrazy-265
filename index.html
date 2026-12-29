@@ -631,7 +631,7 @@ function doSearch(q){
   if(searchFilter==='artist') results=DB.posts.filter(p=>(p.artist||'').toLowerCase().includes(q));
   if(!results.length){ box.innerHTML=`<div class="empty-state"><div class="big">😔</div>No results for "${esc(q)}"</div>`; return; }
   box.innerHTML=results.slice(0,30).map(p=>`<div class="music-row" onclick="openPost('${p.id}')"><img class="music-thumb" src="${esc(p.cover||p.image||LOGO_URL)}"><div class="music-meta"><div class="music-title">${esc(p.title||'Untitled')}</div><div class="music-artist">${esc(p.artist||'TeamCrazy')}</div><div class="music-stats">${esc(p.category||'')} • ${fmt(p.views||0)} views</div></div><span>▶</span></div>`).join('');
-}function renderAll(){ renderSecNav(); renderBottomNav(); renderFeed(); updateBadges(); checkUpdateBanner(); }
+    }function renderAll(){ renderSecNav(); renderBottomNav(); renderFeed(); updateBadges(); checkUpdateBanner(); }
 function renderSecNav(){
   const secs=[{id:'home',label:'🏠 Home'},{id:'music',label:'🎵 Music'},{id:'videos',label:'🎬 Videos'},{id:'shorts',label:'📱 Shorts'},{id:'bios',label:'📖 Bios'},{id:'podcasts',label:'🎙️ Podcasts'},{id:'live',label:'📺 Live'},{id:'leaderboard',label:'🏆 Top Fans'},{id:'profile',label:'👤 Profile'}];
   $('#secNav').innerHTML=secs.map(s=>`<button class="sec-tab ${currentSection===s.id?'active':''}" onclick="goSection('${s.id}')">${s.label}</button>`).join('');
@@ -764,7 +764,7 @@ function renderLeaderboard(){
   if(!fans.length) h+=`<div class="empty-state">No fans yet</div>`;
   else h+=fans.map((f,i)=>`<div class="leader-row"><div class="leader-rank">${i+1}</div><img src="${esc(getAvatar(f))}" style="width:40px;height:40px;border-radius:50%;object-fit:cover"><div style="flex:1"><b style="font-size:13px">${esc(getDisplayName(f))}</b><div style="font-size:11px;color:var(--txt-2)">${fmt(f.points||0)} points • ${fmt(f.followers||0)} followers</div></div>${i===0?'<span class="topfan">👑 TOP FAN</span>':''}</div>`).join('');
   return h;
-}function renderProfile(){
+  }function renderProfile(){
   if(!ME_PROFILE) return `<div class="empty-state">Please login</div>`;
   const p=ME_PROFILE;
   const earned=calcEstimatedEarned(p);
@@ -1005,7 +1005,7 @@ async function submitReport(postId){
   if(error){ closeModal(); toast('Report sent to Admin (local)','ok'); return; }
   closeModal(); toast('Report sent. Admin will review.','ok');
   await sb.from('notifications').insert({id:uid(),to_id:OWNER_ID,title:'New Report',body:`Report: ${reason} on post ${postId}`,created_at:Date.now(),read:false});
-}function playPost(id){
+                                                        }function playPost(id){
   const p=findPost(id); if(!p) return;
   currentTrack=p; currentTrackList=DB.posts.filter(x=>x.category==='🎵 Audio'||x.category==='🎬 Video'); currentTrackIndex=currentTrackList.findIndex(x=>x.id===id);
   p.views=(p.views||0)+1; sb.from('posts').update({views:p.views}).eq('id',id);
