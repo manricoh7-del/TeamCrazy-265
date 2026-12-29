@@ -167,8 +167,8 @@ input,select,textarea{font-family:inherit;outline:none}
 <div id="ring"><div class="ring-circle"></div><div id="ringText">Loading...</div></div>
 
 <script>
-const SUPABASE_URL = "PASTE_YOUR_SUPABASE_URL_HERE";
-const SUPABASE_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY_HERE";
+const SUPABASE_URL = "https://dfyqbkozhogxctrwephy.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRmeXFia296aG9neGN0cndlcGh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMDI5OTYsImV4cCI6MjExMzg3ODk5Nn0.XrXE9a75iT6eKho_nZU9XaUevFQbqfSf_vmkbja05Gs";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const LOGO_URL = "https://i.ibb.co/1fY8KqZ/teamcrazy.png";
 const APP_VERSION = "2.0-FIXED";
@@ -422,7 +422,7 @@ function shareTo(platform){
   if(platform==='whatsapp') window.open('https://wa.me/?text='+encodeURIComponent(txt+' '+url),'_blank');
   else if(navigator.share) navigator.share({title:txt,text:txt,url}).catch(()=>{});
   else { navigator.clipboard.writeText(txt+' '+url); toast('Link copied!','ok'); }
-}function renderPoll(p){
+        }function renderPoll(p){
   let votes = p.poll_votes || {};
   let total = Object.values(votes).reduce((a,b)=>a+Number(b||0),0);
   let opts = [];
@@ -882,7 +882,7 @@ async function submitReport(postId){
   if(error){ closeModal(); toast('Report sent to Admin (local)','ok'); return; }
   closeModal(); toast('Report sent. Admin will review.','ok');
   await sb.from('notifications').insert({id:uid(),to_id:OWNER_ID,title:'New Report',body:`Report: ${reason} on post ${postId}`,created_at:Date.now(),read:false});
-}function playPost(id){
+                                                                                                                                                                                                                                                                                                                     }function playPost(id){
   const p=findPost(id); if(!p) return;
   currentTrack=p; currentTrackList=DB.posts.filter(x=>x.category==='🎵 Audio'||x.category==='🎬 Video'||x.audio||x.video); currentTrackIndex=currentTrackList.findIndex(x=>x.id===id);
   p.views=(p.views||0)+1; sb.from('posts').update({views:p.views}).eq('id',id).catch(()=>{});
