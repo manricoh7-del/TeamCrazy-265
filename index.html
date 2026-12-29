@@ -469,11 +469,11 @@ html[data-theme="light"] .bottom-nav{background:rgba(245,243,249,.96)}
 <audio id="globalAudio" preload="metadata"></audio><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://dfyqbkozhogxctrwephy.supabase.co';
-const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRmeXFia296aG9neGN0cndlcGh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMDI5OTYsImV4cCI6MjExMzg3ODk5Nn0.XrXE9a75iT6eKho_nZU9XaUevFQbqfSf_vmkbja05Gs';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRmeXFib2t6aG9neGN0cndlcGh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMwMTAwOTcsImV4cCI6MjA3ODY4NjA5N30.Tc6jZcb3tYehbhD_6RCL0RPK_8mX7QyGqGpTQ9x1M';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const ADMIN_EMAILS=['mosahjames7@gmail.com','ricohofficial@gmail.com','manricoh7@gmail.com'];
-const OWNER_EMAIL='mosahjames7@gmail.com';
-const OWNER_ID='mosahjames7@gmail.com';
+const ADMIN_EMAILS=['ricohofficial@gmail.com','manricoh7@gmail.com'];
+const OWNER_EMAIL='manricoh7@gmail.com';
+const OWNER_ID='ricohofficial@gmail.com';
 const OWNER_WA='+265995151000';
 const OWNER_FB='https://www.facebook.com/100089848804859';
 const OWNER_IG='https://www.instagram.com/j_ricoh1';
@@ -810,7 +810,7 @@ function previewEditPic(inp){ if(!inp.files[0]) return; selectedFile=inp.files[0
 async function saveEditProfile(){
   const name=$('#editName').value.trim(); const bio=$('#editBio').value.trim(); const phone=$('#editPhone').value.trim();
   let upd={name,bio,phone};
-  if(selectedFile){ const fn='avatar_'+Date.now()+'_'+selectedFile.name; const {error:upErr}=await sb.storage.from('media').upload(fn,selectedFile); if(!upErr){ const {data:pub}=sb.storage.from('media').getPublicUrl(fn); upd.avatar=pub.publicUrl; } }
+  if(selectedFile){ const fn='avatar_'+Date.now()+'_'+selectedFile.name; const {error:upErr}=await sb.storage.from('media').upload(fn,selectedFile); if(!upErr){ const {data:[STRIPPED] upd.avatar=pub.publicUrl; } }
   const {error}=await sb.from('profiles').update(upd).eq('id',ME_PROFILE.id);
   if(error) return toast(error.message,'bad');
   Object.assign(ME_PROFILE,upd); closeModal(); toast('Profile saved!','ok'); renderAll();
@@ -892,8 +892,12 @@ async function unpushArtist(id){ await sb.from('pushed_artists').update({active:
 function openMySaved(){ const saved=loadLocal('tc_saved',[]); const list=DB.posts.filter(p=>saved.includes(p.id)); if(!list.length) return openModal('Saved','<div class="empty-state">No saved posts yet.</div>'); openModal('Saved Posts',list.map(p=>`<div class="music-row" onclick="closeModal();openPost('${p.id}')"><img class="music-thumb" src="${esc(p.cover||p.image||LOGO_URL)}"><div class="music-meta"><div class="music-title">${esc(p.title||'')}</div><div class="music-artist">${esc(p.artist||'')}</div></div></div>`).join('')); }
 function toggleSave(id){ let s=loadLocal('tc_saved',[]); if(s.includes(id)) s=s.filter(x=>x!==id); else s.push(id); saveLocal('tc_saved',s); toast(s.includes(id)?'Saved 🔖':'Unsaved','ok'); }function openCreatePost(){
   if(!ME || ME.id==='guest') return toast('Login to post','bad');
+  const isFanOnly = !isArtist(ME_PROFILE) && !isAdmin(ME_PROFILE) && !isOwner(ME_PROFILE);
+  const allowedCats = isFanOnly ? ['📝 Post','📊 Poll','📱 Short Clip'] : CATS;
+  window._allowedCats = allowedCats;
+  window._isFanOnly = isFanOnly;
   openModal('Create Post',`
-  <div class="form-group"><label>Category</label><select id="newCat" onchange="onCatChange()">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+  <div class="form-group"><label>Category</label><select id="newCat" onchange="onCatChange()">${allowedCats.map(c=>`<option>${c}</option>`).join('')}</select></div>
   <div class="form-group"><label>Title *</label><input id="newTitle" placeholder="Title of your post / song"></div>
   <div class="form-group"><label>Artist Name</label><input id="newArtist" value="${esc(ME_PROFILE?.name||'')}" placeholder="Artist name"></div>
   <div class="form-group"><label>Genre</label><select id="newGenre">${MUSIC_CATS.map(g=>`<option>${g}</option>`).join('')}</select></div>
@@ -902,22 +906,31 @@ function toggleSave(id){ let s=loadLocal('tc_saved',[]); if(s.includes(id)) s=s.
   <div class="form-group"><label>Tags (comma separated)</label><input id="newTags" placeholder="amapiano, malawi, new"></div>
   <div id="mediaFields">
     <div class="form-group"><label>Cover Photo</label><input type="file" accept="image/*" onchange="handleCoverFile(this)"><img id="coverPrev" class="upload-preview"></div>
-    <div class="form-group" id="audioField"><label>Audio File (MP3)</label><input type="file" accept="audio/*" onchange="handleAudioFile(this)"><span id="audioName" class="file-chip" style="display:none"></span></div>
-    <div class="form-group" id="videoField" style="display:none"><label>Video File</label><input type="file" accept="video/*" onchange="handleVideoFile(this)"><span id="videoName" class="file-chip" style="display:none"></span></div>
+    <div class="form-group" id="audioField" style="display:none"><label>Audio File (MP3)</label><input type="file" accept="audio/*" onchange="handleAudioFile(this)"><span id="audioName" class="file-chip" style="display:none"></span></div>
+    <div class="form-group" id="videoField" style="display:none"><label>Video File ${isFanOnly ? '(Short Clip - under 60s)' : ''}</label><input type="file" accept="video/*" onchange="handleVideoFile(this)"><span id="videoName" class="file-chip" style="display:none"></span></div>
     <label style="display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;margin-top:8px"><input type="checkbox" id="newIsShort"> This is a SHORT (vertical, under 60s)</label>
   </div>
+  ${isFanOnly ? `<div style="background:rgba(255,215,0,.1);border:1px solid var(--gold);padding:10px;border-radius:10px;font-size:12px;margin-bottom:10px">🎧 <b>Fan Account:</b> You can post Posts, Polls & Short Clips only. To upload Songs / Full Videos, tap <b>Become Artist</b> in Profile.</div>` : ''}
   <button class="auth-btn btn-gold" onclick="submitPost()">🚀 POST NOW</button>
   <p style="font-size:11px;color:var(--txt-2)">All posts are reviewed. No hate, no spam, no stolen music.</p>`);
   selectedCoverFile=null; selectedAudioFile=null; selectedVideoFile=null;
+  onCatChange();
 }
-function onCatChange(){ const c=$('#newCat').value; const vf=$('#videoField'); const af=$('#audioField'); if(c==='🎬 Video'){ vf.style.display='block'; af.style.display='none'; } else if(c==='🎵 Audio'){ vf.style.display='none'; af.style.display='block'; } else { vf.style.display='none'; af.style.display='none'; } }
+function onCatChange(){ const c=$('#newCat') ? $('#newCat').value : ''; const vf=$('#videoField'); const af=$('#audioField'); if(!vf || !af) return; if(c==='🎬 Video' || c==='📱 Short Clip'){ vf.style.display='block'; af.style.display='none'; } else if(c==='🎵 Audio'){ vf.style.display='none'; af.style.display='block'; } else { vf.style.display='none'; af.style.display='none'; } }
 function handleCoverFile(inp){ if(!inp.files[0]) return; selectedCoverFile=inp.files[0]; const r=new FileReader(); r.onload=e=>{ const img=$('#coverPrev'); img.src=e.target.result; img.classList.add('show'); }; r.readAsDataURL(inp.files[0]); }
 function handleAudioFile(inp){ if(!inp.files[0]) return; selectedAudioFile=inp.files[0]; const s=$('#audioName'); s.textContent='🎵 '+inp.files[0].name; s.style.display='inline-block'; }
 function handleVideoFile(inp){ if(!inp.files[0]) return; selectedVideoFile=inp.files[0]; const s=$('#videoName'); s.textContent='🎬 '+inp.files[0].name; s.style.display='inline-block'; }
 async function uploadToStorage(file,prefix){ const fn=prefix+'_'+Date.now()+'_'+file.name.replace(/\s/g,'_'); const {error}=await sb.storage.from('media').upload(fn,file); if(error) throw error; const {data}=sb.storage.from('media').getPublicUrl(fn); return data.publicUrl; }
 async function submitPost(){
-  const cat=$('#newCat').value; const title=$('#newTitle').value.trim(); const artist=$('#newArtist').value.trim()||ME_PROFILE?.name||'TeamCrazy'; const genre=$('#newGenre').value; const text=$('#newText').value.trim(); const loc=$('#newLoc').value.trim(); const tags=$('#newTags').value.trim(); const isShort=$('#newIsShort').checked;
+  let cat=$('#newCat').value;
+  let forceShort = false;
+  if(cat==='📱 Short Clip'){ cat='🎬 Video'; forceShort = true; }
+  const isFanOnly2 = !isArtist(ME_PROFILE) && !isAdmin(ME_PROFILE) && !isOwner(ME_PROFILE);
+  if(isFanOnly2 && (cat==='🎵 Audio' || cat==='📖 Biography' || cat==='🎙️ Podcast' || cat==='📺 Live' || cat==='🎁 Giveaway')){ return toast('Fans can only post Posts, Polls & Short Clips. Become Artist to upload songs!','bad'); }
+  const title=$('#newTitle').value.trim(); const artist=$('#newArtist').value.trim()||ME_PROFILE?.name||'TeamCrazy'; const genre=$('#newGenre').value; const text=$('#newText').value.trim(); const loc=$('#newLoc').value.trim(); const tags=$('#newTags').value.trim(); const isShort = forceShort ? true : $('#newIsShort').checked;
   if(!title) return toast('Enter title','bad');
+  if(forceShort && !selectedVideoFile) return toast('Short Clip needs a video file! Choose a video (under 60s)','bad');
+  if(cat==='🎵 Audio' && !selectedAudioFile && !selectedCoverFile) return toast('Audio needs an MP3 file','bad');
   showRing(10,'Uploading…');
   try{
     let cover='',audio='',video='';
@@ -1121,14 +1134,51 @@ function closeFBMenu(){ $('#fbMenu').classList.remove('show'); }
 function openAdmin(){
   if(!isAdmin(ME_PROFILE)) return toast('Admins only','bad');
   const pendingPayouts=DB.withdraws.filter(w=>w.status==='pending').length;
+  const adminsCount=DB.profiles.filter(p=>p.role==='admin'||p.role==='owner').length;
+  const artistsCount=DB.profiles.filter(p=>p.role==='artist').length;
+  const fansCount=DB.profiles.filter(p=>p.role==='fan'||!p.role).length;
   openModal('🛡️ Admin Panel',`
-  <div class="kpi-grid"><div class="kpi gold"><b>${fmt(DB.posts.length)}</b><span>Total Posts</span></div><div class="kpi"><b>${fmt(DB.profiles.length)}</b><span>Users</span></div><div class="kpi green"><b>${fmtMoney(DB.withdraws.filter(w=>w.status==='approved').reduce((a,b)=>a+Number(b.amount||0),0))}</b><span>Total Paid Out</span></div><div class="kpi"><b>${pendingPayouts}</b><span>Pending Payouts</span></div></div>
-  <div class="admin-tab"><button class="active" onclick="openAdmin()">Overview</button><button onclick="openOwnerPayouts()">💰 Payouts (${pendingPayouts})</button><button onclick="openPushArtist()">📌 Push</button><button onclick="openAdminUsers()">👥 Users</button><button onclick="openAdminPosts()">📝 Posts</button></div>
+  <div class="kpi-grid"><div class="kpi gold"><b>${fmt(DB.posts.length)}</b><span>Total Posts</span></div><div class="kpi"><b>${fmt(DB.profiles.length)}</b><span>Total Members</span></div><div class="kpi"><b>${fmt(adminsCount)}</b><span>🛡️ Admins</span></div><div class="kpi"><b>${fmt(artistsCount)}</b><span>🎤 Artists</span></div><div class="kpi"><b>${fmt(fansCount)}</b><span>🎧 Fans</span></div><div class="kpi green"><b>${fmtMoney(DB.withdraws.filter(w=>w.status==='approved').reduce((a,b)=>a+Number(b.amount||0),0))}</b><span>Total Paid Out</span></div><div class="kpi"><b>${pendingPayouts}</b><span>Pending Payouts</span></div></div>
+  <div class="admin-tab"><button class="active" onclick="openAdmin()">Overview</button><button onclick="openOwnerPayouts()">💰 Payouts (${pendingPayouts})</button><button onclick="openPushArtist()">📌 Push</button><button onclick="openAdminUsers()">👥 Members</button><button onclick="openAdminPosts()">📝 Posts</button></div>
   <div style="margin-top:12px"><b style="font-size:13px">Recent Posts</b>${DB.posts.slice(0,8).map(p=>`<div class="payout-row"><span><b>${esc((p.title||'').slice(0,35))}</b><br><small>${esc(p.artist||'')} • ${fmt(p.views||0)} views</small></span><button class="pill-btn red" onclick="deletePost('${p.id}')">Delete</button></div>`).join('')}</div>
   <div style="margin-top:14px"><b style="font-size:13px">Recent Users</b>${DB.profiles.slice(0,8).map(u=>`<div class="payout-row"><span><b>${esc(getDisplayName(u))}</b><br><small>${esc(u.email||'')} • ${esc(u.role||'fan')} • ${fmt(u.tmc_views||0)} views</small></span><span>${fmtMoney(calcEstimatedEarned(u))}</span></div>`).join('')}</div>`);
 }
-function openAdminUsers(){
-  openModal('👥 All Users',DB.profiles.map(u=>`<div class="payout-row"><span><b>${esc(getDisplayName(u))}</b><br><small>${esc(u.email||'')} • ${esc(u.role||'fan')} • ${fmt(u.tmc_views||0)} TMC views • ${fmtMoney(calcEstimatedEarned(u))}</small></span><button class="pill-btn" onclick="openProfile('${u.id}')">View</button></div>`).join(''));
+function openAdminUsers(filter){
+  filter = filter || window._membersFilter || 'all';
+  window._membersFilter = filter;
+  const admins = DB.profiles.filter(p=>p.role==='admin' || p.role==='owner');
+  const artists = DB.profiles.filter(p=>p.role==='artist');
+  const fans = DB.profiles.filter(p=>p.role==='fan' || !p.role);
+  const owners = DB.profiles.filter(p=>p.role==='owner');
+  let list = DB.profiles;
+  if(filter==='admin') list = admins;
+  if(filter==='artist') list = artists;
+  if(filter==='fan') list = fans;
+  if(filter==='owner') list = owners;
+  openModal('👥 All Members - Total: '+DB.profiles.length,`
+  <div class="kpi-grid">
+    <div class="kpi gold"><b>${fmt(DB.profiles.length)}</b><span>Total Members</span></div>
+    <div class="kpi"><b>${fmt(owners.length)}</b><span>👑 Owners</span></div>
+    <div class="kpi"><b>${fmt(admins.length)}</b><span>🛡️ Admins</span></div>
+    <div class="kpi"><b>${fmt(artists.length)}</b><span>🎤 Artists</span></div>
+    <div class="kpi"><b>${fmt(fans.length)}</b><span>🎧 Fans / Audience</span></div>
+    <div class="kpi green"><b>${fmt(DB.profiles.filter(p=>p.is_verified).length)}</b><span>✅ Verified</span></div>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+    <button class="pill-btn ${filter==='all'?'gold':''}" onclick="openAdminUsers('all')">All (${DB.profiles.length})</button>
+    <button class="pill-btn ${filter==='owner'?'gold':''}" onclick="openAdminUsers('owner')">👑 Owner (${owners.length})</button>
+    <button class="pill-btn ${filter==='admin'?'gold':''}" onclick="openAdminUsers('admin')">🛡️ Admin (${admins.length})</button>
+    <button class="pill-btn ${filter==='artist'?'gold':''}" onclick="openAdminUsers('artist')">🎤 Artist (${artists.length})</button>
+    <button class="pill-btn ${filter==='fan'?'gold':''}" onclick="openAdminUsers('fan')">🎧 Fan (${fans.length})</button>
+  </div>
+  <div style="margin-bottom:8px"><input placeholder="🔍 Search member by name or email..." oninput="filterMembersList(this.value)" style="width:100%;padding:11px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--txt)"></div>
+  <div id="membersList">${list.map(u=>`<div class="payout-row"><span><b>${esc(getDisplayName(u))}</b><br><small>${esc(u.email||'')} • ${esc(u.role||'fan')} • ${fmt(u.tmc_views||0)} TMC views • ${fmtMoney(calcEstimatedEarned(u))}</small></span><button class="pill-btn" onclick="openProfile('${u.id}')">View</button></div>`).join('') || '<div class="empty-state">No members in this group yet</div>'}</div>`);
+}
+function filterMembersList(q){
+  q=(q||'').toLowerCase();
+  const list = DB.profiles.filter(p=> (window._membersFilter==='all' || p.role===window._membersFilter || (window._membersFilter==='fan' && !p.role) || (window._membersFilter==='admin' && (p.role==='admin'||p.role==='owner'))) && ((p.name||'').toLowerCase().includes(q) || (p.email||'').toLowerCase().includes(q)));
+  const el=document.getElementById('membersList');
+  if(el) el.innerHTML = list.map(u=>`<div class="payout-row"><span><b>${esc(getDisplayName(u))}</b><br><small>${esc(u.email||'')} • ${esc(u.role||'fan')} • ${fmt(u.tmc_views||0)} TMC views</small></span><button class="pill-btn" onclick="openProfile('${u.id}')">View</button></div>`).join('') || '<div class="empty-state">No match</div>';
 }
 function openAdminPosts(){
   openModal('📝 All Posts',DB.posts.slice(0,50).map(p=>`<div class="payout-row"><span><b>${esc((p.title||'').slice(0,40))}</b><br><small>${esc(p.artist||'')} • ${fmt(p.views||0)} views • ${timeAgo(p.created_at)}</small></span><button class="pill-btn red" onclick="deletePost('${p.id}')">Delete</button></div>`).join(''));
@@ -1146,6 +1196,6 @@ window.addEventListener('load',async ()=>{
 sb.auth.onAuthStateChange(async (event,session)=>{ if(event==='SIGNED_IN' && session?.user && !ME){ ME=session.user; await loadAll(); $('#auth').classList.remove('show'); $('#app').classList.add('show'); renderAll(); } });
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 </script>
-<script type="module" src="push.js"></script>
+<script src="push.js"></script>
 </body>
 </html>
