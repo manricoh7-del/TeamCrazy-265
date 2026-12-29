@@ -1146,5 +1146,6 @@ window.addEventListener('load',async ()=>{
 sb.auth.onAuthStateChange(async (event,session)=>{ if(event==='SIGNED_IN' && session?.user && !ME){ ME=session.user; await loadAll(); $('#auth').classList.remove('show'); $('#app').classList.add('show'); renderAll(); } });
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 </script>
+<script type="module" src="push.js"></script>
 </body>
 </html>
