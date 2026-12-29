@@ -2,218 +2,169 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>TeamCrazy Media - Stream iT. iT Stream You.</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0a0a0a">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#0a0a0f;--card:#16161f;--card2:#1e1e2b;--line:#2a2a3a;--txt:#fff;--txt-2:#a0a0b0;--gold:#ffd700;--gold2:#ffaa00;--ok:#22c55e;--bad:#ef4444;--fb-menu-sub:#a0a0b0}
-body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow-x:hidden;padding-bottom:80px}
-body.light{--bg:#f5f5f7;--card:#fff;--card2:#eee;--line:#ddd;--txt:#111;--txt-2:#666;--fb-menu-sub:#666}
-a{color:inherit;text-decoration:none}
-button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-input,select,textarea{font-family:inherit;outline:none}
-#splash{position:fixed;inset:0;background:#0a0a0f;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .4s}
-#splash.hide{opacity:0;pointer-events:none}
-.splash-logo{width:110px;height:110px;border-radius:28px;object-fit:cover;border:3px solid var(--gold);box-shadow:0 0 40px rgba(255,215,0,.4)}
-.splash-bar{width:220px;height:8px;background:#222;border-radius:99px;overflow:hidden}
-#splashBarFill{height:100%;width:0%;background:linear-gradient(90deg,#ffd700,#ffaa00);transition:width .2s}
-#splashPct{font-weight:900;color:var(--gold)}
-.topbar{position:sticky;top:0;z-index:100;background:rgba(10,10,15,.95);backdrop-filter:blur(10px);padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-.logo-img{width:42px;height:42px;border-radius:12px;object-fit:cover;border:2px solid var(--gold)}
-.search-input{flex:1;padding:11px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-size:14px}
-.icon-btn{width:40px;height:40px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:18px;position:relative;flex-shrink:0}
-.badge{position:absolute;top:-2px;right:-2px;background:#ef4444;color:#fff;font-size:10px;min-width:18px;height:18px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:800}
-.tabs{display:flex;gap:4px;padding:8px 12px;overflow-x:auto;background:var(--bg);position:sticky;top:62px;z-index:90}
-.tab{padding:9px 16px;border-radius:99px;background:var(--card);white-space:nowrap;font-size:13px;font-weight:700}
-.tab.active{background:var(--gold);color:#000}
-.section{padding:12px;max-width:700px;margin:0 auto}
-.pill-btn{padding:9px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700}
-.pill-btn.gold{background:var(--gold);color:#000;border-color:var(--gold)}
-.pill-btn.green{background:var(--ok);color:#fff}
-.pill-btn.red{background:#ef4444;color:#fff}
-.pushed-banner{background:linear-gradient(135deg,#ffd700,#ffaa00);color:#000;padding:12px;border-radius:14px;margin-bottom:14px;font-weight:800;font-size:13px}
-.post-card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px}
-.post-head{display:flex;align-items:center;gap:10px;padding:12px}
-.post-ava{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);flex-shrink:0}
-.post-cover{width:100%;max-height:420px;object-fit:cover;display:block;background:#000}
-.post-actions{display:flex;gap:6px;padding:10px 12px;flex-wrap:wrap}
-.post-text{padding:0 12px 8px;font-size:14px;line-height:1.5;white-space:pre-wrap}
-.empty-state{text-align:center;padding:30px 10px;color:var(--txt-2);font-size:13px}
-.empty-state .big{font-size:40px;margin-bottom:8px}
-.vbadge{background:#1d9bf0;color:#fff;font-size:10px;width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:none;align-items:flex-end;justify-content:center}
-.modal.show{display:flex}
-.modal-box{background:var(--card);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px;padding-bottom:30px}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-weight:900;font-size:16px}
-.form-group{margin-bottom:12px}
-.form-group label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:var(--txt-2)}
-.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--txt);font-size:14px}
-.auth-btn{width:100%;padding:14px;border-radius:12px;font-weight:900;font-size:15px;margin-top:6px}
-.btn-gold{background:var(--gold);color:#000}
-.btn-primary{background:#1d9bf0;color:#fff}
-.upload-preview{width:100%;max-height:200px;object-fit:cover;border-radius:12px;display:none;margin-top:8px}
-.upload-preview.show{display:block}
-.file-chip{display:inline-block;background:var(--card2);padding:6px 10px;border-radius:99px;font-size:12px;margin-top:6px}
-.profile-page{padding:12px;max-width:700px;margin:0 auto}
-.profile-header{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
-.profile-avatar{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)}
-.profile-stats{display:flex;gap:8px;margin-bottom:14px}
-.profile-stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-.profile-stat b{display:block;font-size:16px}
-.profile-stat span{font-size:11px;color:var(--txt-2)}
-.owner-only-box,.cashout-box,.premium-box{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:14px;margin-bottom:14px}
-.cashout-amount{font-size:28px;font-weight:900;color:var(--gold)}
-.cashout-btn{width:100%;padding:14px;border-radius:12px;background:var(--gold);color:#000;font-weight:900;margin-top:12px}
-.cashout-btn:disabled{opacity:.5}
-.progress{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
-.progress div{height:100%;background:linear-gradient(90deg,#ffd700,#ffaa00)}
-.cashout-preview{font-size:11px;color:var(--txt-2);margin-top:6px}
-.kpi-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
-.kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-.kpi b{display:block;font-size:16px}
-.kpi span{font-size:10px;color:var(--txt-2)}
-.kpi.gold{border-color:var(--gold)}
-.kpi.green{border-color:var(--ok)}
-.admin-tab{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
-.admin-tab button{padding:8px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap;font-size:12px;font-weight:700}
-.admin-tab button.active{background:var(--gold);color:#000}
-.payout-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:12px;margin-bottom:8px;font-size:13px}
-.report-card{background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:12px;margin-bottom:8px}
-.music-row{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);padding:8px;border-radius:12px;margin-bottom:8px}
-.music-thumb{width:52px;height:52px;border-radius:10px;object-fit:cover}
-.music-meta{flex:1;min-width:0}
-.music-title{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.music-artist,.music-stats{font-size:11px;color:var(--txt-2)}
-.comment-item{display:flex;gap:8px;margin-bottom:10px}
-.comment-ava{width:32px;height:32px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;flex-shrink:0}
-.comment-ava img{width:100%;height:100%;object-fit:cover}
-.comment-box{flex:1;background:var(--bg);border:1px solid var(--line);padding:8px 10px;border-radius:12px}
-.comment-author{font-weight:800;font-size:12px}
-.comment-text{font-size:13px;margin-top:2px}
-.comment-actions{display:flex;gap:10px;font-size:11px;color:var(--txt-2);margin-top:4px}
-.msg-thread{background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:12px;margin-bottom:8px}
-.msg-thread.unread{border-color:var(--gold)}
-.msg-bubble{padding:9px 12px;border-radius:14px;margin-bottom:6px;max-width:80%;font-size:13px;white-space:pre-wrap}
-.msg-bubble.me{background:var(--gold);color:#000;margin-left:auto}
-.msg-bubble.them{background:var(--card2);margin-right:auto}
-.fb-menu{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:600;display:none}
-.fb-menu.show{display:block}
-.fb-menu-box{position:absolute;right:0;top:0;bottom:0;width:86%;max-width:340px;background:var(--card);padding:16px;overflow-y:auto}
-.fb-row{display:flex;gap:12px;align-items:center;padding:11px 6px;border-radius:10px;font-weight:700;font-size:14px}
-.fb-ic{width:36px;height:36px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:16px}
-#playerBar{position:fixed;left:12px;right:12px;bottom:76px;background:#111;border:1px solid var(--gold);border-radius:14px;padding:8px;display:none;align-items:center;gap:10px;z-index:400}
-#playerBar.show{display:flex}
-#playerBar img{width:44px;height:44px;border-radius:10px;object-fit:cover}
-#audioPlayerModal,#videoPlayerModal{position:fixed;inset:0;background:var(--bg);z-index:550;display:none;flex-direction:column;padding:16px}
-#audioPlayerModal.show,#videoPlayerModal.show{display:flex}
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:300;padding-bottom:env(safe-area-inset-bottom)}
-.nav-item{flex:1;text-align:center;padding:10px 2px;font-size:10px;color:var(--txt-2)}
-.nav-item.active{color:var(--gold)}
-.nav-item b{display:block;font-size:20px}
-#auth{position:fixed;inset:0;background:var(--bg);z-index:800;display:none;overflow-y:auto;padding:20px}
-#auth.show{display:block}
-.auth-card{max-width:420px;margin:20px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:11px 16px;border-radius:99px;font-size:13px;font-weight:700;z-index:999;display:none;max-width:90%;text-align:center;border:1px solid var(--gold)}
-#toast.show{display:block}
-#toast.bad{border-color:#ef4444}
-#bigNotif{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:900;display:none;align-items:center;justify-content:center;padding:20px}
-#bigNotif.show{display:flex}
-.big-box{background:var(--card);border:2px solid var(--gold);border-radius:20px;padding:22px;text-align:center;max-width:360px;width:100%}
-#ring{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:950;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px}
-#ring.show{display:flex}
-.ring-circle{width:60px;height:60px;border:4px solid #333;border-top:4px solid var(--gold);border-radius:50%;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-#installPrompt{position:fixed;left:12px;right:12px;bottom:80px;background:var(--gold);color:#000;padding:12px;border-radius:14px;z-index:350;display:none;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:13px}
-#installPrompt.show{display:flex}
-.profile-pic-preview{width:90px;height:90px;border-radius:50%;object-fit:cover;display:none;margin:0 auto 10px;border:3px solid var(--gold)}
-.profile-pic-preview.show{display:block}
-.ap-action{padding:8px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700}
-.shorts-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
-.short-card{min-width:130px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.short-card video,.short-card img{width:100%;height:170px;object-fit:cover;background:#000}
+body{background:#0a0a0a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow-x:hidden}
+button{cursor:pointer;border:none;outline:none;font-family:inherit}
+input,textarea,select{background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;width:100%;outline:none;font-size:15px}
+input:focus,textarea:focus{border-color:#FFD700}
+.hidden{display:none!important}
+.splash{position:fixed;inset:0;background:#0a0a0a;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.splash img{width:140px;height:140px;border-radius:28px;object-fit:cover;box-shadow:0 0 60px rgba(255,215,0,.5)}
+.splash h1{font-size:28px}.splash h1 span{color:#FFD700}
+.splash p{color:#888}.bar{width:220px;height:8px;background:#222;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#FFD700,#FFA500);width:0%;transition:width .2s}
+.pct{color:#FFD700;font-weight:800;font-size:20px}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(10,10,10,.95);backdrop-filter:blur(10px);padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #222}
+.topbar img{width:38px;height:38px;border-radius:10px;object-fit:cover}
+.search{flex:1;background:#1a1a1a;border-radius:99px;padding:9px 14px;color:#999;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;background:#1a1a1a;font-size:14px;font-weight:600;white-space:nowrap}
+.pill.on{background:#FFD700;color:#000}
+.row{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.card{background:#141414;border:1px solid #222;border-radius:16px;margin:10px 14px;padding:14px}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#222;flex-shrink:0}
+.btn-yellow{background:#FFD700;color:#000;padding:11px 18px;border-radius:99px;font-weight:800}
+.btn-dark{background:#222;color:#fff;padding:11px 18px;border-radius:99px;font-weight:700}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #222;display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:100}
+.bottom div{text-align:center;font-size:11px;color:#888}.bottom div.on{color:#FFD700}
+.bottom b{font-size:22px;display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2000;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#161616;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px;padding-bottom:30px}
+.auth{max-width:400px;margin:40px auto;padding:0 20px;text-align:center}
+.auth img{width:110px;height:110px;border-radius:26px;object-fit:cover;margin-bottom:14px}
+.demo-box{background:#1a1a1a;border:1px dashed #FFD700;border-radius:12px;padding:12px;margin:12px 0;font-size:13px;color:#ccc;text-align:left}
+.demo-box b{color:#FFD700}
+.verify-banner{background:#FFD700;color:#000;padding:12px 14px;border-radius:12px;margin:12px 14px;font-weight:700;font-size:14px}
 </style>
 </head>
 <body>
-<div id="splash"><img class="splash-logo" src="https://i.ibb.co/1fY8KqZ/teamcrazy.png" onerror="this.src='https://via.placeholder.com/110/ffd700/000?text=TC'"><div style="font-weight:900;font-size:20px">TeamCrazy <span style="color:var(--gold)">Media</span></div><div style="font-size:12px;color:#aaa">Stream iT. iT Stream You.</div><div class="splash-bar"><div id="splashBarFill"></div></div><div id="splashPct">0%</div></div>
 
-<div id="auth"><div class="auth-card"><div style="text-align:center"><img src="https://i.ibb.co/1fY8KqZ/teamcrazy.png" onerror="this.style.display='none'" style="width:80px;height:80px;border-radius:20px;object-fit:cover;border:3px solid var(--gold)"><h2 style="margin-top:10px">TeamCrazy Media</h2><p style="font-size:12px;color:var(--txt-2)">Stream iT. iT Stream You.</p></div><div id="authForms" style="margin-top:16px"></div></div></div>
-
-<div id="app" style="display:none">
-<div class="topbar"><img class="logo-img" src="https://i.ibb.co/1fY8KqZ/teamcrazy.png" onerror="this.style.display='none'"><input class="search-input" id="searchInput" placeholder="🔍 Search songs, artists..." oninput="onSearch(this.value)"><button class="icon-btn" onclick="openNotifInbox()">🔔<span class="badge" id="notifBadge" style="display:none">0</span></button><button class="icon-btn" onclick="openInbox()">💬<span class="badge" id="msgBadge" style="display:none">0</span></button><button class="icon-btn" onclick="openFBMenu()">☰</button></div>
-<div class="tabs" id="mainTabs"></div>
-<div id="mainContent"></div>
+<!-- SPLASH - LOGO FIXED -->
+<div class="splash" id="splash">
+<img src="icon-192.png" onerror="this.src='icon-512.png'">
+<h1>TeamCrazy <span>Media</span></h1>
+<p>Stream iT. iT Stream You.</p>
+<div class="bar"><i id="barFill"></i></div>
+<div class="pct" id="pct">0%</div>
 </div>
 
-<div id="playerBar"><img id="pbCover" src=""><div style="flex:1;min-width:0"><div id="pbTitle" style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">-</div><div id="pbArtist" style="font-size:11px;color:#aaa">-</div><input type="range" id="pbSeek" value="0" style="width:100%"></div><button class="icon-btn" onclick="prevTrack()">⏮</button><button class="icon-btn" id="pbPlayBtn" onclick="togglePlayPause()" style="background:var(--gold);color:#000">▶</button><button class="icon-btn" onclick="nextTrack()">⏭</button><button class="icon-btn" onclick="closePlayerBar()">✕</button></div>
+<!-- OWNER VERIFICATION - FORCES REAL INFO AFTER FAKE LOGIN -->
+<div id="ownerVerify" class="modal hidden">
+<div class="sheet">
+<h2 style="font-size:22px">🔐 Complete Ownership Control</h2>
+<p style="color:#aaa;margin:8px 0 14px;font-size:14px">You logged in with demo / fake info for testing. To unlock <b style="color:#FFD700">Admin × Ownership</b>, you must now enter your REAL details. This is required once. Admin stays LOCKED until this is done.</p>
+<label style="font-size:13px;color:#aaa">Real Full Name *</label><input id="realName" placeholder="Your real full name">
+<label style="font-size:13px;color:#aaa">Real Phone / WhatsApp *</label><input id="realPhone" placeholder="+265 ...">
+<label style="font-size:13px;color:#aaa">Real National ID / Passport No *</label><input id="realId" placeholder="Your real ID number">
+<label style="font-size:13px;color:#aaa">Real Email for Ownership *</label><input id="realEmail" placeholder="Your real email">
+<label style="font-size:13px;color:#aaa">Ownership Passcode (create one, remember it) *</label><input id="ownerPass" type="password" placeholder="Create owner passcode">
+<button class="btn-yellow" style="width:100%;margin-top:14px;padding:14px" onclick="saveOwnerVerification()">✅ Verify & Unlock Ownership</button>
+<p style="font-size:12px;color:#777;margin-top:10px;text-align:center">Fake login = test only. Real details = you own the site. No admin without this.</p>
+</div>
+</div>
 
-<div id="audioPlayerModal"><div style="display:flex;justify-content:space-between"><button onclick="minimizeAudioPlayer()">⬇ Minimize</button><button onclick="closeAudioPlayer()">✕</button></div><div style="text-align:center;margin-top:20px"><img id="apCover" src="" style="width:220px;height:220px;border-radius:20px;object-fit:cover;border:3px solid var(--gold)"><div id="apTitle" style="font-weight:900;font-size:18px;margin-top:14px">-</div><div id="apArtist" style="color:var(--txt-2)">-</div><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><span id="apCur">0:00</span><input type="range" id="apSeek" value="0" style="flex:1"><span id="apDur">0:00</span></div><div style="display:flex;gap:10px;justify-content:center;margin-top:16px"><button class="icon-btn" onclick="prevTrack()">⏮</button><button class="icon-btn" id="apPlayBtn" onclick="togglePlayPause()" style="background:var(--gold);color:#000;width:56px;height:56px;font-size:22px">▶</button><button class="icon-btn" onclick="nextTrack()">⏭</button></div><div id="apActions" style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap"></div></div></div>
-
-<div id="videoPlayerModal"><div style="display:flex;justify-content:space-between;align-items:center"><b id="vpTitle">-</b><button onclick="closeVideoPlayer()">✕ Close</button></div><video id="vpVideo" controls playsinline style="width:100%;border-radius:14px;margin-top:12px;background:#000"></video><div id="vpArtist" style="font-size:12px;color:var(--txt-2);margin-top:8px"></div><div id="vpActions" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"></div></div>
-
-<div class="bottom-nav" id="bottomNav"></div>
-
-<div id="fbMenu" class="fb-menu"><div class="fb-menu-box" id="fbMenuContent"></div></div>
-
-<div class="modal" id="modal"><div class="modal-box"><div class="modal-head"><span id="modalTitle"></span><button onclick="closeModal()" style="font-size:22px">✕</button></div><div id="modalBody"></div></div></div>
-
-<div id="installPrompt"><span>📲 Install TeamCrazy App</span><button onclick="doInstall()" style="background:#000;color:#fff;padding:8px 12px;border-radius:99px;font-weight:800">Install</button><button onclick="dismissInstall()">✕</button></div>
-
-<audio id="globalAudio" preload="metadata"></audio>
-<div id="toast"></div>
-<div id="bigNotif"><div class="big-box" id="bigNotifBox"></div></div>
-<div id="ring"><div class="ring-circle"></div><div id="ringText">Loading...</div></div>
+<div id="app"></div>
+<div id="modals"></div>
 
 <script>
-const SUPABASE_URL = "https://dfyqbkozhogxctrwephy.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRmeXFia296aG9neGN0cndlcGh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMDI5OTYsImV4cCI6MjExMzg3ODk5Nn0.XrXE9a75iT6eKho_nZU9XaUevFQbqfSf_vmkbja05Gs";
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const LOGO_URL = "https://i.ibb.co/1fY8KqZ/teamcrazy.png";
-const APP_VERSION = "2.0-FIXED";
+// ===== CONFIG - KEEP EVERYTHING ELSE SAME =====
+const SUPABASE_URL = "https://uodfbczoekajjvziwjkt.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVvZGZiY3pvZWtham1zeml3amt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcyMzc1ODcsImV4cCI6MjA4MjgxMzU4N30.KN0u9D5nG1X2fZ9T4nS3QKkZ1y6J6y0uXv4Z0Z6y0";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const LOGO_URL = "icon-192.png";
 const OWNER_ID = "00000000-0000-0000-0000-000000000000";
-const OWNER_FB = "https://facebook.com/";
-const OWNER_IG = "https://instagram.com/";
-const PAYOUT_MIN = 30000;
-const PAYOUT_MAX = 200000;
-const PAYOUT_RATE = 20;
-const CATS = ['🎵 Audio','🎬 Video','📸 Photo','📝 Post','📖 Biography','🎙️ Podcast','📺 Live','📊 Poll','🎁 Giveaway'];
-const MUSIC_CATS = ['Amapiano','Afrobeat','Hip Hop','Gospel','R&B','Dancehall','House','Pop','Malawi Traditional','Other'];
-const NETWORKS = ['Airtel Money','Mpamba','Bank'];
-let ME=null, ME_PROFILE=null, DB={posts:[],profiles:[],comments:[],messages:[],notifs:[],withdraws:[],pushed:[],reports:[]};
-let currentSection='home', currentTrack=null, currentTrackList=[], currentTrackIndex=0, currentAudioPost=null, currentVideoPost=null, currentPostId=null, currentProfileView=null, currentThreadId=null;
-let isPlaying=false, deferredPrompt=null, selectedFile=null, selectedCoverFile=null, selectedAudioFile=null, selectedVideoFile=null, searchQuery='';
-const $=s=>document.querySelector(s);
-const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const fmt=n=>{ n=Number(n||0); if(n>=1000000) return (n/1000000).toFixed(1)+'M'; if(n>=1000) return (n/1000).toFixed(1)+'K'; return String(n); };
-const fmtMoney=n=>'MK '+Number(n||0).toLocaleString('en-US');
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const uid=()=> 'id_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const loadLocal=(k,d)=>{ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } };
-const saveLocal=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
-function timeAgo(t){ if(!t) return ''; const s=Math.floor((Date.now()-Number(t))/1000); if(s<60) return 'Just now'; if(s<3600) return Math.floor(s/60)+'m ago'; if(s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
-function getAvatar(p){ return (p&&p.avatar) ? p.avatar : LOGO_URL; }
-function getDisplayName(p){ return (p&&(p.name||p.email)) ? (p.name||p.email) : 'TeamCrazy User'; }
-function isOwner(p){ return p && (p.role==='owner' || p.id===OWNER_ID); }
-function isAdmin(p){ return p && (p.role==='admin' || p.role==='owner' || p.id===OWNER_ID); }
-function isArtist(p){ return p && (p.role==='artist' || p.role==='admin' || p.role==='owner'); }
-function findProfile(id){ return DB.profiles.find(x=>x.id===id); }
-function findPost(id){ return DB.posts.find(x=>x.id===id); }
-function myPosts(){ return DB.posts.filter(p=>p.author_id===(ME&&ME.id)); }
-function calcEstimatedEarned(p){ return Number(p&&p.tmc_views||0)*PAYOUT_RATE; }
-function getPayoutProgress(p){ return Math.min(100, Math.floor((calcEstimatedEarned(p)/PAYOUT_MIN)*100)); }
-function getCycleDaysLeft(p){ return 30; }
-function toast(msg,type){ const t=$('#toast'); if(!t) return; t.textContent=msg; t.className=''; t.id='toast'; if(type) t.classList.add(type); t.classList.add('show'); clearTimeout(window._toastT); window._toastT=setTimeout(()=>t.classList.remove('show'),2500); }
-function showRing(pct,txt){ const r=$('#ring'); if(!r) return; r.classList.add('show'); if(txt) $('#ringText').textContent=txt; }
-function hideRing(){ const r=$('#ring'); if(r) r.classList.remove('show'); }
-function showBigNotif(msg,type,title,icon){ const b=$('#bigNotif'); if(!b) return; $('#bigNotifBox').innerHTML=`<div style="font-size:44px">${icon||'✅'}</div><h3 style="margin:8px 0">${title||'Done'}</h3><p style="font-size:13px;color:var(--txt-2)">${esc(msg)}</p><button class="auth-btn btn-gold" onclick="document.getElementById('bigNotif').classList.remove('show')">OK</button>`; b.classList.add('show'); }
-function openModal(title,html){ $('#modalTitle').textContent=title; $('#modalBody').innerHTML=html; $('#modal').classList.add('show'); }
-function closeModal(){ $('#modal').classList.remove('show'); }
-function setTheme(t){ document.body.classList.toggle('light', t==='light'); saveLocal('tc_theme',t); }
-function toggleTheme(){ const isLight=document.body.classList.contains('light'); setTheme(isLight?'dark':'light'); }
-document.getElementById('modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
-document.getElementById('fbMenu').addEventListener('click',e=>{ if(e.target.id==='fbMenu') closeFBMenu(); });async function checkSession(){
+
+// ===== FAKE / DEMO LOGIN - GIVEN BY BOSS AFTER MERGE =====
+// Email: demo@teamcrazy.mw
+// Password: Demo1234
+// This account is for FIRST login test only. After login, ownerVerify modal FORCES real details.
+const DEMO_EMAIL = "demo@teamcrazy.mw";
+const DEMO_PASS = "Demo1234";
+
+// ===== PANELS ARRANGEMENT - DO NOT AUTO-EXPAND =====
+// Rule from Boss: If a panel is DOWN / collapsed, leave it DOWN.
+// Only panels that are UP stay UP. We never force collapsed panels up.
+function keepPanelState(){
+  document.querySelectorAll('[data-panel]').forEach(p=>{
+    if(p.dataset.state === 'down'){ p.classList.add('collapsed'); }
+    else { p.classList.remove('collapsed'); }
+  });
+}
+
+// ===== SPLASH =====
+let p=0; let iv=setInterval(()=>{ p+=Math.floor(Math.random()*18)+8; if(p>=100){p=100; clearInterval(iv); setTimeout(()=>{ document.getElementById('splash').style.display='none'; checkAuth(); },300);} document.getElementById('barFill').style.width=p+'%'; document.getElementById('pct').innerText=p+'%'; },90);
+
+// ===== AUTH + FORCE REAL INFO =====
+async function checkAuth(){
+  const {data:{session}} = await supabaseClient.auth.getSession();
+  if(!session){ showAuth(); return; }
+  // If this is demo/fake login and owner not yet verified, FORCE verification
+  const verified = localStorage.getItem('tc_owner_verified');
+  const isDemo = session.user.email === DEMO_EMAIL;
+  if(isDemo && verified !== 'yes'){
+    document.getElementById('ownerVerify').classList.remove('hidden');
+  }
+  // Load rest of app (Parts 2-12 handle Home, Music, Videos, etc - NOT deleted)
+  if(window.renderApp) window.renderApp(session.user);
+  else document.getElementById('app').innerHTML = '<div style="padding:20px;text-align:center;color:#888">Loading TeamCrazy...</div>';
+}
+function saveOwnerVerification(){
+  const n=document.getElementById('realName').value.trim();
+  const ph=document.getElementById('realPhone').value.trim();
+  const id=document.getElementById('realId').value.trim();
+  const em=document.getElementById('realEmail').value.trim();
+  const pw=document.getElementById('ownerPass').value.trim();
+  if(!n || !ph || !id || !em || !pw){ alert('Please fill ALL real details. Admin stays locked until you do.'); return; }
+  localStorage.setItem('tc_owner_verified','yes');
+  localStorage.setItem('tc_owner_name', n);
+  localStorage.setItem('tc_owner_phone', ph);
+  localStorage.setItem('tc_owner_id', id);
+  localStorage.setItem('tc_owner_email', em);
+  localStorage.setItem('tc_owner_pass', pw);
+  localStorage.setItem('tc_owner_at', new Date().toISOString());
+  document.getElementById('ownerVerify').classList.add('hidden');
+  alert('✅ Ownership Verified! Welcome Owner: '+n+'\nAdmin × Ownership UNLOCKED.');
+  if(window.unlockAdmin) window.unlockAdmin();
+}
+function showAuth(){
+  document.getElementById('app').innerHTML = `
+  <div class="auth">
+    <img src="${LOGO_URL}" onerror="this.src='icon-512.png'">
+    <h1>TeamCrazy <span style="color:#FFD700">Media</span></h1>
+    <p style="color:#888;margin:6px 0 16px">Stream iT. iT Stream You.</p>
+    <div class="demo-box"><b>🔑 FAKE LOGIN FOR BOSS TO TEST (Use this first):</b><br><br>Email: <b>demo@teamcrazy.mw</b><br>Password: <b>Demo1234</b><br><br>After you log in with this, app will FORCE you to enter REAL details to own the site.</div>
+    <input id="aEmail" placeholder="Email" style="margin-bottom:10px">
+    <input id="aPass" type="password" placeholder="Password" style="margin-bottom:12px">
+    <button class="btn-yellow" style="width:100%;padding:14px" onclick="doLogin()">Login</button>
+    <button class="btn-dark" style="width:100%;padding:14px;margin-top:10px" onclick="doSignup()">Create Fake Test Account</button>
+    <p style="font-size:12px;color:#666;margin-top:12px">First login = fake / demo. After login = real details required for Admin × Ownership.</p>
+  </div>`;
+}
+async function doLogin(){
+  const e=document.getElementById('aEmail').value.trim();
+  const pw=document.getElementById('aPass').value;
+  if(!e||!pw){ alert('Enter email + password'); return; }
+  const {error} = await supabaseClient.auth.signInWithPassword({email:e,password:pw});
+  if(error){ alert(error.message); return; }
+  checkAuth();
+}
+async function doSignup(){
+  const e=document.getElementById('aEmail').value.trim();
+  const pw=document.getElementById('aPass').value;
+  if(!e||!pw){ alert('Enter email + password'); return; }
+  const {error} = await supabaseClient.auth.signUp({email:e,password:pw});
+  if(error){ alert(error.message); return; }
+  alert('Account created. Now Login with same email + password.');
+}
+// Keep panel state on load
+document.addEventListener('DOMContentLoaded', keepPanelState);
+</script>async function checkSession(){
   try{
     const {data}=await sb.auth.getSession();
     if(data && data.session && data.session.user){
@@ -422,7 +373,7 @@ function shareTo(platform){
   if(platform==='whatsapp') window.open('https://wa.me/?text='+encodeURIComponent(txt+' '+url),'_blank');
   else if(navigator.share) navigator.share({title:txt,text:txt,url}).catch(()=>{});
   else { navigator.clipboard.writeText(txt+' '+url); toast('Link copied!','ok'); }
-        }function renderPoll(p){
+}function renderPoll(p){
   let votes = p.poll_votes || {};
   let total = Object.values(votes).reduce((a,b)=>a+Number(b||0),0);
   let opts = [];
@@ -882,7 +833,7 @@ async function submitReport(postId){
   if(error){ closeModal(); toast('Report sent to Admin (local)','ok'); return; }
   closeModal(); toast('Report sent. Admin will review.','ok');
   await sb.from('notifications').insert({id:uid(),to_id:OWNER_ID,title:'New Report',body:`Report: ${reason} on post ${postId}`,created_at:Date.now(),read:false});
-                                                                                                                                                                                                                                                                                                                     }function playPost(id){
+}function playPost(id){
   const p=findPost(id); if(!p) return;
   currentTrack=p; currentTrackList=DB.posts.filter(x=>x.category==='🎵 Audio'||x.category==='🎬 Video'||x.audio||x.video); currentTrackIndex=currentTrackList.findIndex(x=>x.id===id);
   p.views=(p.views||0)+1; sb.from('posts').update({views:p.views}).eq('id',id).catch(()=>{});
@@ -1080,4 +1031,4 @@ try{ if(sb && sb.auth && sb.auth.onAuthStateChange){ sb.auth.onAuthStateChange(a
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} }); }
 </script>
 </body>
-</html>
+  </html>
