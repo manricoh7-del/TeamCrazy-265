@@ -1,94 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>TeamCrazy Media - Stream iT. iT Stream You.</title>
-<meta name="theme-color" content="#000000">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--gold:#FFD700;--gold2:#FFA500;--green:#00C853;--bg:#000;--card:#111;--card2:#1a1a1a;--line:#222;--txt:#fff;--txt-2:#aaa;--red:#ff4444}
-body.light{--bg:#f5f5f5;--card:#fff;--card2:#eee;--line:#ddd;--txt:#000;--txt-2:#666}
-body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden;padding-bottom:80px}
-a{color:var(--gold);text-decoration:none}
-button{cursor:pointer;border:none;background:none;color:inherit;font-family:inherit}
-input,select,textarea{font-family:inherit;outline:none}
-input,select,textarea{width:100%;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:14px}
-textarea{resize:vertical}
-.form-group{margin-bottom:12px}
-.form-group label{font-size:12px;color:var(--txt-2);display:block;margin-bottom:5px;font-weight:600}
-/* SPLASH - FIXED - NO 0%, NO V2 TEXT, AUTO HIDE */
-#splash{position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .4s,visibility .4s}
-#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
-#splash img{width:130px;height:130px;border-radius:50%;object-fit:cover;border:4px solid var(--gold);box-shadow:0 0 40px rgba(255,215,0,.6)}
-#splash h1{font-size:32px;letter-spacing:1px}
-#splash h1 span{color:var(--gold)}
-#splash p{color:#aaa;font-size:14px}
-.splash-loader{width:140px;height:5px;background:#222;border-radius:99px;overflow:hidden;margin-top:8px}
-.splash-loader div{height:100%;width:40%;background:var(--gold);border-radius:99px;animation:load 1s infinite}
-@keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
-/* AUTH */
-#auth{display:none;min-height:100vh;padding:20px 14px 40px}
-#auth.show{display:block}
-.auth-logo{width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);display:block;margin:10px auto}
-.auth-title{text-align:center;font-size:26px;font-weight:900}
-.auth-title span{color:var(--gold)}
-.auth-sub{text-align:center;color:var(--txt-2);font-size:13px;margin:6px 0 18px}
-.auth-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;max-width:440px;margin:0 auto}
-.auth-section-title{font-size:14px;font-weight:800;text-align:center;margin-bottom:14px;letter-spacing:.5px}
-.auth-btn{width:100%;padding:13px;border-radius:12px;font-weight:800;font-size:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn-gold{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#000}
-.btn-primary{background:#1877F2;color:#fff}
-.btn-fb{background:#1877F2;color:#fff}
-.btn-x{background:#000;color:#fff;border:1px solid #333}
-.auth-link{display:block;text-align:center;font-size:13px;color:var(--gold);margin:8px 0;cursor:pointer}
-.login-cat-row{display:flex;gap:10px;margin-bottom:14px}
-.login-cat-btn{flex:1;padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);text-align:center;font-size:13px;font-weight:700;cursor:pointer}
-.login-cat-btn.active{background:var(--gold);color:#000;border-color:var(--gold)}
-.login-cat-btn .cat-ic{display:block;font-size:22px}
-.profile-pic-preview{width:80px;height:80px;border-radius:50%;object-fit:cover;display:none;margin:0 auto 10px;border:3px solid var(--gold)}
-.profile-pic-preview.show{display:block}
-/* APP */
-#app{display:none}
-#app.show{display:block}
-.topbar{position:sticky;top:0;z-index:100;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
-body.light .topbar{background:rgba(255,255,255,.92)}
-.topbar img.logo{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
-.topbar b{font-size:17px}
-.topbar b span{color:var(--gold)}
-.topbar small{display:block;font-size:10px;color:var(--txt-2);font-weight:400}
-.topbar .spacer{flex:1}
-.icon-btn{width:38px;height:38px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:18px;position:relative}
-.notif-dot{position:absolute;top:6px;right:7px;width:9px;height:9px;background:var(--red);border-radius:50%;display:none}
-.cat-row{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
-.cat-row::-webkit-scrollbar{display:none}
-.cat-pill{white-space:nowrap;padding:8px 14px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:12px;font-weight:700}
-.cat-pill.active{background:var(--gold);color:#000;border-color:var(--gold)}
-.section{padding:12px 12px 0}
-.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.section-head b{font-size:15px}
-.section-head span{font-size:12px;color:var(--gold);cursor:pointer}
-.h-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
-.h-scroll::-webkit-scrollbar{display:none}
-.h-card{min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer}
-.h-card img{width:100%;height:110px;object-fit:cover;display:block}
-.h-card div{padding:8px}
-.h-card b{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.h-card span{font-size:11px;color:var(--txt-2)}
-</style>
-</head>
-<body>
-<!-- SPLASH - FIXED -->
-<div id="splash">
-<img id="splashLogo" src="https://dfyqbkozhogxctrwephy.supabase.co/storage/v1/object/public/media/MEDIA/Untitled%20folder/1798553397909.jpg" alt="TeamCrazy">
-<h1>TEAM<span>CRAZY</span></h1>
-<p>Stream iT. iT Stream You. 🔥</p>
-<div class="splash-loader"><div></div></div>
-</div>
-<div id="loginSplash" style="display:none"></div>
-<div id="ring" style="display:none"><span id="ringTxt"></span></div>
-<div id="toast" class="toast"></div><!-- AUTH -->
+<!-- AUTH -->
 <div id="auth">
 <img class="auth-logo" src="https://dfyqbkozhogxctrwephy.supabase.co/storage/v1/object/public/media/MEDIA/Untitled%20folder/1798553397909.jpg" alt="TeamCrazy">
 <div class="auth-title">TEAM<span style="color:var(--gold)">CRAZY</span></div>
@@ -296,6 +206,89 @@ function toast(msg,type){let t=$('#toast');t.textContent=msg;t.className='toast 
 function openModal(title,html){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;$('#modalBg').classList.add('show');document.body.style.overflow='hidden'}
 function closeModal(){$('#modalBg').classList.remove('show');document.body.style.overflow=''}
 function showBigNotif(msg,type,title,icon){let old=document.querySelector('.big-notif');if(old)old.remove();let d=document.createElement('div');d.className='big-notif show';d.innerHTML='<img src="'+LOGO_URL+'"><div style="flex:1"><b style="font-size:13px">'+esc(title||'TeamCrazy')+'</b><div style="font-size:12px;color:var(--txt-2);margin-top:2px">'+esc(msg)+'</div></div><button onclick="this.parentElement.remove()" style="font-size:16px">✕</button>';document.body.appendChild(d);setTimeout(()=>{if(d.parentElement)d.remove()},5000)}
+async function maybeResetCycle(){if(!ME_PROFILE)return;let left=getCycleDaysLeft(ME_PROFILE);if(left>0)return;if(ME.id===OWNER_ID){ME_PROFILE.tmc_views=0;ME_PROFILE.tmc_cycle_start=Date.now();return}await sb.from('profiles').update({tmc_views:0,tmc_cycle_start:Date.now(),estimated_earned:0}).eq('id',ME_PROFILE.id);ME_PROFILE.tmc_views=0;ME_PROFILE.tmc_cycle_start=Date.now();ME_PROFILE.estimated_earned=0}<style>
+.profile-page{padding:12px}
+.profile-header{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.profile-avatar{width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)}
+.profile-stats{display:flex;justify-content:space-around;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.profile-stat{text-align:center}
+.profile-stat b{display:block;font-size:16px}
+.profile-stat span{font-size:11px;color:var(--txt-2)}
+.cashout-box{background:linear-gradient(135deg,#1a2e1a,#0a1a0a);border:1px solid var(--green);border-radius:16px;padding:16px;margin-bottom:14px}
+.cashout-amount{font-size:30px;font-weight:900;color:var(--gold)}
+.cashout-preview{font-size:11px;color:#aaa;margin-top:4px}
+.progress{height:8px;background:#222;border-radius:99px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;background:linear-gradient(90deg,var(--gold),var(--green));transition:width .4s}
+.cashout-btn{width:100%;padding:13px;border-radius:12px;background:linear-gradient(90deg,var(--gold),var(--gold2));color:#000;font-weight:900;font-size:15px;margin-top:12px}
+.cashout-btn:disabled{opacity:.5}
+.premium-box,.owner-only-box{background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:14px;margin-bottom:14px}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.kpi b{font-size:20px;display:block}
+.kpi span{font-size:11px;color:var(--txt-2)}
+.kpi.gold{border-color:var(--gold)}
+.kpi.green{border-color:var(--green)}
+.admin-tab{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.admin-tab button{white-space:nowrap;padding:8px 14px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:12px;font-weight:700}
+.admin-tab button.active{background:var(--gold);color:#000}
+.report-card,.payout-row{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.report-card h4{font-size:13px}
+.report-card p{font-size:12px;color:var(--txt-2);margin-top:3px}
+.big-notif{position:fixed;top:60px;left:12px;right:12px;max-width:496px;margin:0 auto;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:14px;z-index:400;display:none;gap:10px;align-items:flex-start;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.big-notif.show{display:flex}
+.big-notif img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.short-card{position:relative;min-width:150px;background:#000;border-radius:14px;overflow:hidden;cursor:pointer}
+.short-card video,.short-card img{width:100%;height:220px;object-fit:cover;display:block}
+.short-card div{position:absolute;left:8px;bottom:8px;right:8px;color:#fff;text-shadow:0 1px 6px #000}
+.short-card b{font-size:12px;display:block}
+.short-card span{font-size:11px}
+.leader-row{display:flex;align-items:center;gap:10px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.leader-rank{width:32px;height:32px;border-radius:50%;background:var(--gold);color:#000;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.leader-row img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+</style>
+<script>
+const SUPABASE_URL='https://dfyqbkozhogxctrwephy.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRmeXFia296aG9neGN0cndlcGh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMDI5OTYsImV4cCI6MjExMzg3ODk5Nn0.XrXE9a75iT6eKho_nZU9XaUevFQbqfSf_vmkbja05Gs';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const LOGO_URL='https://dfyqbkozhogxctrwephy.supabase.co/storage/v1/object/public/media/MEDIA/Untitled%20folder/1798553397909.jpg';
+const OWNER_EMAIL='manricoh7@gmail.com';
+const OWNER_ID='owner-manricoh7';
+const APP_VERSION='2.1';
+const VIEW_RATE=20;
+const PAYOUT_MIN=30000;
+const PAYOUT_MAX=200000;
+const NETWORKS=['Airtel Money','Mpamba','TNM Mpamba','Mo626'];
+let ME=null,ME_PROFILE=null;
+let DB={posts:[],profiles:[],notifs:[],withdraws:[],pushed:[],messages:[]};
+let currentSection='home',currentCat='all',searchFilter='all';
+let selectedFile=null,deferredPrompt=null;
+let currentPostId=null,currentAudioId=null,currentAudioEl=null;
+function $(s){return document.querySelector(s)}
+function $$(s){return document.querySelectorAll(s)}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+function uid(){return 'id_'+Date.now()+'_'+Math.random().toString(36).slice(2,8)}
+function esc(s){if(s==null)return '';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmt(n){n=Number(n||0);if(n>=1000000)return (n/1000000).toFixed(1)+'M';if(n>=1000)return (n/1000).toFixed(1)+'K';return String(n)}
+function fmtMoney(n){return 'MK '+Number(n||0).toLocaleString('en-US')}
+function timeAgo(t){if(!t)return '';let ts=typeof t==='number'?t:Date.parse(t);let d=Date.now()-ts;let m=Math.floor(d/60000);if(m<1)return 'Just now';if(m<60)return m+'m ago';let h=Math.floor(m/60);if(h<24)return h+'h ago';let dy=Math.floor(h/24);if(dy<30)return dy+'d ago';return new Date(ts).toLocaleDateString()}
+function saveLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function loadLocal(k,d){try{let v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function getAvatar(p){if(p&&p.avatar)return p.avatar;return LOGO_URL}
+function getDisplayName(p){if(!p)return 'TeamCrazy';return p.name||p.email||'TeamCrazy'}
+function isOwner(p){if(!p)return false;return p.id===OWNER_ID||(p.email||'').toLowerCase()===OWNER_EMAIL||p.role==='owner'}
+function isAdmin(p){if(!p)return false;return isOwner(p)||p.role==='admin'}
+function isArtist(p){if(!p)return false;return p.role==='artist'||isOwner(p)||isAdmin(p)}
+function calcEstimatedEarned(p){if(!p)return 0;let v=Number(p.tmc_views||0);let e=v*VIEW_RATE;return Math.min(e,PAYOUT_MAX)}
+function getCycleDaysLeft(p){if(!p||!p.tmc_cycle_start)return 30;let start=Number(p.tmc_cycle_start);let end=start+(30*24*60*60*1000);let left=Math.ceil((end-Date.now())/(24*60*60*1000));return Math.max(0,left)}
+function getPayoutProgress(p){let e=calcEstimatedEarned(p);return Math.min(100,Math.round((e/PAYOUT_MIN)*100))}
+function setTheme(t){document.body.classList.toggle('light',t==='light');saveLocal('tc_theme',t)}
+function toggleTheme(){let cur=loadLocal('tc_theme','dark');setTheme(cur==='dark'?'light':'dark');toast('Theme changed','gold')}
+function showRing(pct,txt){$('#ring').classList.add('show');if(txt)$('#ringTxt').textContent=txt}
+function hideRing(){$('#ring').classList.remove('show')}
+function toast(msg,type){let t=$('#toast');t.textContent=msg;t.className='toast show '+(type||'');setTimeout(()=>{t.className='toast'},2600)}
+function openModal(title,html){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;$('#modalBg').classList.add('show');document.body.style.overflow='hidden'}
+function closeModal(){$('#modalBg').classList.remove('show');document.body.style.overflow=''}
+function showBigNotif(msg,type,title,icon){let old=document.querySelector('.big-notif');if(old)old.remove();let d=document.createElement('div');d.className='big-notif show';d.innerHTML='<img src="'+LOGO_URL+'"><div style="flex:1"><b style="font-size:13px">'+esc(title||'TeamCrazy')+'</b><div style="font-size:12px;color:var(--txt-2);margin-top:2px">'+esc(msg)+'</div></div><button onclick="this.parentElement.remove()" style="font-size:16px">✕</button>';document.body.appendChild(d);setTimeout(()=>{if(d.parentElement)d.remove()},5000)}
 async function maybeResetCycle(){if(!ME_PROFILE)return;let left=getCycleDaysLeft(ME_PROFILE);if(left>0)return;if(ME.id===OWNER_ID){ME_PROFILE.tmc_views=0;ME_PROFILE.tmc_cycle_start=Date.now();return}await sb.from('profiles').update({tmc_views:0,tmc_cycle_start:Date.now(),estimated_earned:0}).eq('id',ME_PROFILE.id);ME_PROFILE.tmc_views=0;ME_PROFILE.tmc_cycle_start=Date.now();ME_PROFILE.estimated_earned=0}function goSection(sec){
 currentSection=sec;
 $$('.nav-item').forEach(n=>n.classList.remove('active'));
@@ -413,7 +406,7 @@ let h='<div class="section"><div class="section-head"><b>🏆 Top Fans / Artists
 if(!sorted.length)h+='<div class="empty-state">No members yet</div>';
 else h+=sorted.map((u,i)=>'<div class="leader-row" style="margin:0 12px 8px" onclick="openProfile(\''+u.id+'\')"><div class="leader-rank">'+(i+1)+'</div><img src="'+esc(getAvatar(u))+'"><div style="flex:1"><b style="font-size:13px">'+esc(getDisplayName(u))+'</b><div style="font-size:11px;color:var(--txt-2)">'+esc(u.role||'fan')+'</div></div><b style="color:var(--gold)">'+fmt(u.tmc_views||0)+' views</b></div>').join('');
 $('#mainContent').innerHTML=h;
-  }async function countView(postId){
+   }async function countView(postId){
 let post=findPost(postId);
 if(!post)return;
 post.views=Number(post.views||0)+1;
@@ -545,7 +538,7 @@ let up=await sb.storage.from('media').upload(fn,file);
 if(up.error)throw up.error;
 let pub=sb.storage.from('media').getPublicUrl(fn);
 return pub.data.publicUrl;
-}async function submitPost(){
+  }async function submitPost(){
 let cat=$('#postCat').value;
 let title=$('#postTitle').value.trim();
 let artist=$('#postArtist').value.trim()||getDisplayName(ME_PROFILE);
@@ -773,7 +766,7 @@ dot.style.display=unread>0?'block':'none';
 if(markRead){
 DB.notifs.forEach(n=>{if(n.to_id===ME?.id)n.read=true});
 }
-         }async function loadAll(){
+}async function loadAll(){
 showRing(10,'Loading posts...');
 try{
 let results=await Promise.all([
@@ -1013,7 +1006,7 @@ if(searchFilter==='bio')results=results.filter(p=>p.category==='📖 Biography')
 if(searchFilter==='artist')results=DB.posts.filter(p=>(p.artist||'').toLowerCase().includes(q));
 if(!results.length){box.innerHTML='<div class="empty-state"><div class="big">😔</div>No results for "'+esc(q)+'"</div>';return}
 box.innerHTML=results.slice(0,30).map(p=>'<div class="music-row" onclick="openPost(\''+p.id+'\')"><img class="music-thumb" src="'+esc(p.cover||p.image||LOGO_URL)+'"><div class="music-meta"><div class="music-title">'+esc(p.title||'Untitled')+'</div><div class="music-artist">'+esc(p.artist||'TeamCrazy')+'</div><div class="music-stats">'+esc(p.category||'')+' • '+fmt(p.views||0)+' views</div></div><span>▶</span></div>').join('');
-                                                     }function renderProfile(){
+  }function renderProfile(){
 if(!ME_PROFILE)return '<div class="empty-state">Not logged in</div>';
 let p=ME_PROFILE;
 let isOw=isOwner(p);
@@ -1270,7 +1263,7 @@ openModal('🔖 Saved Posts',h);
 function openSettings(){
 let html='<div class="premium-box"><b>⚙️ Settings</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="pill-btn" onclick="toggleTheme()">🌙 Toggle Theme</button><button class="pill-btn" onclick="openSaved()">🔖 Saved</button><button class="pill-btn" onclick="openEditProfile()">✏️ Edit Profile</button></div></div><div class="premium-box"><b>ℹ️ About</b><p style="font-size:12px;color:var(--txt-2);margin-top:6px">TeamCrazy Media v'+APP_VERSION+'<br>Stream iT. iT Stream You.<br>Owner: J Ricoh</p></div><button class="auth-btn btn-primary" onclick="doLogout()">🚪 Logout</button>';
 openModal('⚙️ Settings',html);
-                                                                                                                                                  }function initApp(){
+                                                                                                     }function initApp(){
 setTheme(loadLocal('tc_theme','dark'));
 // Force splash to hide - even if Supabase is slow, splash will NOT stick
 setTimeout(()=>{let s=$('#splash');if(s)s.classList.add('hide')},1200);
