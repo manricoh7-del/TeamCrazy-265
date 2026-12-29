@@ -40,12 +40,10 @@ input:focus,textarea:focus{border-color:#FFD700}
 .auth img{width:110px;height:110px;border-radius:26px;object-fit:cover;margin-bottom:14px}
 .demo-box{background:#1a1a1a;border:1px dashed #FFD700;border-radius:12px;padding:12px;margin:12px 0;font-size:13px;color:#ccc;text-align:left}
 .demo-box b{color:#FFD700}
-.verify-banner{background:#FFD700;color:#000;padding:12px 14px;border-radius:12px;margin:12px 14px;font-weight:700;font-size:14px}
 </style>
 </head>
 <body>
 
-<!-- SPLASH - LOGO FIXED -->
 <div class="splash" id="splash">
 <img src="icon-192.png" onerror="this.src='icon-512.png'">
 <h1>TeamCrazy <span>Media</span></h1>
@@ -54,18 +52,16 @@ input:focus,textarea:focus{border-color:#FFD700}
 <div class="pct" id="pct">0%</div>
 </div>
 
-<!-- OWNER VERIFICATION - FORCES REAL INFO AFTER FAKE LOGIN -->
 <div id="ownerVerify" class="modal hidden">
 <div class="sheet">
 <h2 style="font-size:22px">🔐 Complete Ownership Control</h2>
-<p style="color:#aaa;margin:8px 0 14px;font-size:14px">You logged in with demo / fake info for testing. To unlock <b style="color:#FFD700">Admin × Ownership</b>, you must now enter your REAL details. This is required once. Admin stays LOCKED until this is done.</p>
+<p style="color:#aaa;margin:8px 0 14px;font-size:14px">You logged in with demo / fake info. To unlock <b style="color:#FFD700">Admin × Ownership</b>, enter your REAL details. Required once.</p>
 <label style="font-size:13px;color:#aaa">Real Full Name *</label><input id="realName" placeholder="Your real full name">
 <label style="font-size:13px;color:#aaa">Real Phone / WhatsApp *</label><input id="realPhone" placeholder="+265 ...">
 <label style="font-size:13px;color:#aaa">Real National ID / Passport No *</label><input id="realId" placeholder="Your real ID number">
 <label style="font-size:13px;color:#aaa">Real Email for Ownership *</label><input id="realEmail" placeholder="Your real email">
-<label style="font-size:13px;color:#aaa">Ownership Passcode (create one, remember it) *</label><input id="ownerPass" type="password" placeholder="Create owner passcode">
+<label style="font-size:13px;color:#aaa">Ownership Passcode *</label><input id="ownerPass" type="password" placeholder="Create owner passcode">
 <button class="btn-yellow" style="width:100%;margin-top:14px;padding:14px" onclick="saveOwnerVerification()">✅ Verify & Unlock Ownership</button>
-<p style="font-size:12px;color:#777;margin-top:10px;text-align:center">Fake login = test only. Real details = you own the site. No admin without this.</p>
 </div>
 </div>
 
@@ -73,44 +69,29 @@ input:focus,textarea:focus{border-color:#FFD700}
 <div id="modals"></div>
 
 <script>
-// ===== CONFIG - KEEP EVERYTHING ELSE SAME =====
-const SUPABASE_URL = "https://uodfbczoekajjvziwjkt.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVvZGZiY3pvZWtham1zeml3amt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcyMzc1ODcsImV4cCI6MjA4MjgxMzU4N30.KN0u9D5nG1X2fZ9T4nS3QKkZ1y6J6y0uXv4Z0Z6y0";
+// ===== CONFIG - FIXED =====
+const SUPABASE_URL = "https://dnqxbkozhofnxctnruvphy.supabase.co";
+const SUPABASE_KEY = "PASTE-YOUR-KEY-HERE";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const LOGO_URL = "icon-192.png";
 const OWNER_ID = "00000000-0000-0000-0000-000000000000";
-
-// ===== FAKE / DEMO LOGIN - GIVEN BY BOSS AFTER MERGE =====
-// Email: demo@teamcrazy.mw
-// Password: Demo1234
-// This account is for FIRST login test only. After login, ownerVerify modal FORCES real details.
 const DEMO_EMAIL = "demo@teamcrazy.mw";
 const DEMO_PASS = "Demo1234";
-
-// ===== PANELS ARRANGEMENT - DO NOT AUTO-EXPAND =====
-// Rule from Boss: If a panel is DOWN / collapsed, leave it DOWN.
-// Only panels that are UP stay UP. We never force collapsed panels up.
 function keepPanelState(){
   document.querySelectorAll('[data-panel]').forEach(p=>{
     if(p.dataset.state === 'down'){ p.classList.add('collapsed'); }
     else { p.classList.remove('collapsed'); }
   });
 }
-
-// ===== SPLASH =====
 let p=0; let iv=setInterval(()=>{ p+=Math.floor(Math.random()*18)+8; if(p>=100){p=100; clearInterval(iv); setTimeout(()=>{ document.getElementById('splash').style.display='none'; checkAuth(); },300);} document.getElementById('barFill').style.width=p+'%'; document.getElementById('pct').innerText=p+'%'; },90);
-
-// ===== AUTH + FORCE REAL INFO =====
 async function checkAuth(){
   const {data:{session}} = await supabaseClient.auth.getSession();
   if(!session){ showAuth(); return; }
-  // If this is demo/fake login and owner not yet verified, FORCE verification
   const verified = localStorage.getItem('tc_owner_verified');
   const isDemo = session.user.email === DEMO_EMAIL;
   if(isDemo && verified !== 'yes'){
     document.getElementById('ownerVerify').classList.remove('hidden');
   }
-  // Load rest of app (Parts 2-12 handle Home, Music, Videos, etc - NOT deleted)
   if(window.renderApp) window.renderApp(session.user);
   else document.getElementById('app').innerHTML = '<div style="padding:20px;text-align:center;color:#888">Loading TeamCrazy...</div>';
 }
@@ -138,12 +119,11 @@ function showAuth(){
     <img src="${LOGO_URL}" onerror="this.src='icon-512.png'">
     <h1>TeamCrazy <span style="color:#FFD700">Media</span></h1>
     <p style="color:#888;margin:6px 0 16px">Stream iT. iT Stream You.</p>
-    <div class="demo-box"><b>🔑 FAKE LOGIN FOR BOSS TO TEST (Use this first):</b><br><br>Email: <b>demo@teamcrazy.mw</b><br>Password: <b>Demo1234</b><br><br>After you log in with this, app will FORCE you to enter REAL details to own the site.</div>
+    <div class="demo-box"><b>🔑 FAKE LOGIN FOR BOSS:</b><br><br>Email: <b>demo@teamcrazy.mw</b><br>Password: <b>Demo1234</b><br><br>After login, app will FORCE you to enter REAL details to own the site.</div>
     <input id="aEmail" placeholder="Email" style="margin-bottom:10px">
     <input id="aPass" type="password" placeholder="Password" style="margin-bottom:12px">
     <button class="btn-yellow" style="width:100%;padding:14px" onclick="doLogin()">Login</button>
     <button class="btn-dark" style="width:100%;padding:14px;margin-top:10px" onclick="doSignup()">Create Fake Test Account</button>
-    <p style="font-size:12px;color:#666;margin-top:12px">First login = fake / demo. After login = real details required for Admin × Ownership.</p>
   </div>`;
 }
 async function doLogin(){
@@ -162,7 +142,6 @@ async function doSignup(){
   if(error){ alert(error.message); return; }
   alert('Account created. Now Login with same email + password.');
 }
-// Keep panel state on load
 document.addEventListener('DOMContentLoaded', keepPanelState);
 </script>async function checkSession(){
   try{
@@ -1031,4 +1010,4 @@ try{ if(sb && sb.auth && sb.auth.onAuthStateChange){ sb.auth.onAuthStateChange(a
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} }); }
 </script>
 </body>
-  </html>
+</html>
