@@ -20,24 +20,12 @@ input:focus,textarea:focus{border-color:#FFD700}
 .splash h1{font-size:28px}.splash h1 span{color:#FFD700}
 .splash p{color:#888}.bar{width:220px;height:8px;background:#222;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#FFD700,#FFA500);width:0%;transition:width .2s}
 .pct{color:#FFD700;font-weight:800;font-size:20px}
-.topbar{position:sticky;top:0;z-index:100;background:rgba(10,10,10,.95);backdrop-filter:blur(10px);padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #222}
-.topbar img{width:38px;height:38px;border-radius:10px;object-fit:cover}
-.search{flex:1;background:#1a1a1a;border-radius:99px;padding:9px 14px;color:#999;font-size:14px}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;background:#1a1a1a;font-size:14px;font-weight:600;white-space:nowrap}
-.pill.on{background:#FFD700;color:#000}
-.row{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
-.row::-webkit-scrollbar{display:none}
-.card{background:#141414;border:1px solid #222;border-radius:16px;margin:10px 14px;padding:14px}
-.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#222;flex-shrink:0}
-.btn-yellow{background:#FFD700;color:#000;padding:11px 18px;border-radius:99px;font-weight:800}
-.btn-dark{background:#222;color:#fff;padding:11px 18px;border-radius:99px;font-weight:700}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #222;display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:100}
-.bottom div{text-align:center;font-size:11px;color:#888}.bottom div.on{color:#FFD700}
-.bottom b{font-size:22px;display:block}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2000;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:#161616;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px;padding-bottom:30px}
 .auth{max-width:400px;margin:40px auto;padding:0 20px;text-align:center}
 .auth img{width:110px;height:110px;border-radius:26px;object-fit:cover;margin-bottom:14px}
+.btn-yellow{background:#FFD700;color:#000;padding:11px 18px;border-radius:99px;font-weight:800}
+.btn-dark{background:#222;color:#fff;padding:11px 18px;border-radius:99px;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2000;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#161616;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px;padding-bottom:30px}
 .demo-box{background:#1a1a1a;border:1px dashed #FFD700;border-radius:12px;padding:12px;margin:12px 0;font-size:13px;color:#ccc;text-align:left}
 .demo-box b{color:#FFD700}
 </style>
@@ -55,7 +43,7 @@ input:focus,textarea:focus{border-color:#FFD700}
 <div id="ownerVerify" class="modal hidden">
 <div class="sheet">
 <h2 style="font-size:22px">🔐 Complete Ownership Control</h2>
-<p style="color:#aaa;margin:8px 0 14px;font-size:14px">You logged in with demo / fake info. To unlock <b style="color:#FFD700">Admin × Ownership</b>, enter your REAL details. Required once.</p>
+<p style="color:#aaa;margin:8px 0 14px;font-size:14px">You logged in with demo / fake info. To unlock <b style="color:#FFD700">Admin x Ownership</b>, enter your REAL details. Required once.</p>
 <label style="font-size:13px;color:#aaa">Real Full Name *</label><input id="realName" placeholder="Your real full name">
 <label style="font-size:13px;color:#aaa">Real Phone / WhatsApp *</label><input id="realPhone" placeholder="+265 ...">
 <label style="font-size:13px;color:#aaa">Real National ID / Passport No *</label><input id="realId" placeholder="Your real ID number">
@@ -69,12 +57,10 @@ input:focus,textarea:focus{border-color:#FFD700}
 <div id="modals"></div>
 
 <script>
-// ===== CONFIG - FIXED =====
 const SUPABASE_URL = "https://dnqxbkozhofnxctnruvphy.supabase.co";
 const SUPABASE_KEY = "PASTE-YOUR-KEY-HERE";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const LOGO_URL = "icon-192.png";
-const OWNER_ID = "00000000-0000-0000-0000-000000000000";
 const DEMO_EMAIL = "demo@teamcrazy.mw";
 const DEMO_PASS = "Demo1234";
 function keepPanelState(){
@@ -93,7 +79,7 @@ async function checkAuth(){
     document.getElementById('ownerVerify').classList.remove('hidden');
   }
   if(window.renderApp) window.renderApp(session.user);
-  else document.getElementById('app').innerHTML = '<div style="padding:20px;text-align:center;color:#888">Loading TeamCrazy...</div>';
+  else document.getElementById('app').innerHTML = '<div style="padding:20px;text-align:center;color:#888">Loading TeamCrazy... Part 1 OK. Waiting for Part 2.</div>';
 }
 function saveOwnerVerification(){
   const n=document.getElementById('realName').value.trim();
@@ -110,7 +96,7 @@ function saveOwnerVerification(){
   localStorage.setItem('tc_owner_pass', pw);
   localStorage.setItem('tc_owner_at', new Date().toISOString());
   document.getElementById('ownerVerify').classList.add('hidden');
-  alert('✅ Ownership Verified! Welcome Owner: '+n+'\nAdmin × Ownership UNLOCKED.');
+  alert('✅ Ownership Verified! Welcome Owner: '+n+'\nAdmin x Ownership UNLOCKED.');
   if(window.unlockAdmin) window.unlockAdmin();
 }
 function showAuth(){
@@ -143,871 +129,236 @@ async function doSignup(){
   alert('Account created. Now Login with same email + password.');
 }
 document.addEventListener('DOMContentLoaded', keepPanelState);
-</script>async function checkSession(){
-  try{
-    const {data}=await sb.auth.getSession();
-    if(data && data.session && data.session.user){
-      ME=data.session.user;
-      await loadAll();
-      $('#auth').classList.remove('show');
-      $('#app').style.display='block';
-      renderAll();
-    } else {
-      showAuth();
-    }
-  }catch(e){ showAuth(); }
-}
-function showAuth(){
-  $('#auth').classList.add('show');
-  $('#app').style.display='none';
-  renderAuthForms('login');
-}
-function renderAuthForms(mode){
-  const isLogin = mode==='login';
-  $('#authForms').innerHTML = `
-  <div style="display:flex;gap:8px;margin-bottom:14px"><button class="pill-btn ${isLogin?'gold':''}" style="flex:1" onclick="renderAuthForms('login')">Login</button><button class="pill-btn ${!isLogin?'gold':''}" style="flex:1" onclick="renderAuthForms('signup')">Sign Up</button></div>
-  ${!isLogin?`<div class="form-group"><label>Full Name</label><input id="authName" placeholder="Your name"></div>`:''}
-  <div class="form-group"><label>Email</label><input id="authEmail" type="email" placeholder="you@email.com"></div>
-  <div class="form-group"><label>Password</label><input id="authPass" type="password" placeholder="Password (6+ chars)"></div>
-  <button class="auth-btn btn-gold" onclick="${isLogin?'doLogin()':'doSignup()'}">${isLogin?'🔓 LOGIN':'✨ CREATE ACCOUNT'}</button>
-  <button class="auth-btn" style="background:var(--card);border:1px solid var(--line);margin-top:8px" onclick="doGuest()">👀 Continue as Guest</button>
-  <p style="font-size:11px;color:var(--txt-2);text-align:center;margin-top:10px">By joining you agree to respect artists. No hate, no stolen music.</p>`;
-}
-async function doSignup(){
-  const name=document.getElementById('authName').value.trim();
-  const email=document.getElementById('authEmail').value.trim();
-  const pass=document.getElementById('authPass').value;
-  if(!name) return toast('Enter your name','bad');
-  if(!email || !email.includes('@')) return toast('Enter valid email','bad');
-  if(!pass || pass.length<6) return toast('Password must be 6+ chars','bad');
-  showRing(10,'Creating account...');
-  try{
-    const {data,error}=await sb.auth.signUp({email,password:pass});
-    if(error) throw error;
-    let user = data.user;
-    if(!user){
-      const r=await sb.auth.signInWithPassword({email,password:pass});
-      if(r.error) throw r.error;
-      user=r.data.user;
-    }
-    ME=user;
-    const prof={id:user.id,email:email,name:name,role:'fan',bio:'Stream iT. iT Stream You.',followers:0,following:0,tmc_views:0,estimated_earned:0,is_verified:false,created_at:Date.now()};
-    const {error:e2}=await sb.from('profiles').insert(prof);
-    if(e2) console.log('profile insert',e2.message);
-    ME_PROFILE=prof;
-    hideRing(); toast('Welcome to TeamCrazy! 🎉','ok');
-    $('#auth').classList.remove('show'); $('#app').style.display='block';
-    await loadAll(); renderAll();
-  }catch(e){ hideRing(); toast(e.message||'Signup failed','bad'); }
-}
-async function doLogin(){
-  const email=document.getElementById('authEmail').value.trim();
-  const pass=document.getElementById('authPass').value;
-  if(!email || !pass) return toast('Enter email + password','bad');
-  showRing(10,'Logging in...');
-  try{
-    const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
-    if(error) throw error;
-    ME=data.user;
-    hideRing();
-    $('#auth').classList.remove('show'); $('#app').style.display='block';
-    await loadAll(); renderAll(); toast('Welcome back! 🔥','ok');
-  }catch(e){ hideRing(); toast(e.message||'Login failed','bad'); }
-}
-function doGuest(){
-  ME={id:'guest',email:'guest@teamcrazy.app'};
-  ME_PROFILE={id:'guest',email:'guest@teamcrazy.app',name:'Guest',role:'fan',followers:0,following:0,tmc_views:0};
-  $('#auth').classList.remove('show'); $('#app').style.display='block';
-  loadAll().then(()=>renderAll());
-  toast('Browsing as Guest 👀','ok');
-}
-async function doLogout(){
-  try{ await sb.auth.signOut(); }catch(e){}
-  ME=null; ME_PROFILE=null;
-  $('#app').style.display='none'; showAuth();
-}
-async function loadAll(){
-  try{
-    const [pr,po,me,no,wd,pu]=await Promise.all([
-      sb.from('profiles').select('*'),
-      sb.from('posts').select('*').order('created_at',{ascending:false}).limit(200),
-      sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200),
-      sb.from('notifications').select('*').order('created_at',{ascending:false}).limit(100),
-      sb.from('withdraw_requests').select('*').order('created_at',{ascending:false}).limit(100),
-      sb.from('pushed_artists').select('*').eq('active',true)
-    ]);
-    DB.profiles=pr.data||[];
-    DB.posts=po.data||[];
-    DB.messages=me.data||[];
-    DB.notifs=no.data||[];
-    DB.withdraws=wd.data||[];
-    DB.pushed=pu.data||[];
-    if(ME && ME.id!=='guest'){
-      ME_PROFILE=DB.profiles.find(p=>p.id===ME.id)||ME_PROFILE;
-      if(!ME_PROFILE){
-        const np={id:ME.id,email:ME.email||'',name:(ME.email||'User').split('@')[0],role:'fan',followers:0,following:0,tmc_views:0,created_at:Date.now()};
-        await sb.from('profiles').insert(np);
-        ME_PROFILE=np; DB.profiles.push(np);
-      }
-    }
-    updateBadges();
-  }catch(e){ console.log('loadAll',e.message); }
-}
-function updateBadges(){
-  if(!ME) return;
-  const unreadN=DB.notifs.filter(n=>n.to_id===ME.id && !n.read).length;
-  const unreadM=DB.messages.filter(m=>m.to_id===ME.id && !m.read).length;
-  const nb=$('#notifBadge'), mb=$('#msgBadge');
-  if(nb){ nb.style.display=unreadN?'flex':'none'; nb.textContent=unreadN; }
-  if(mb){ mb.style.display=unreadM?'flex':'none'; mb.textContent=unreadM; }
-}
-function renderAll(){
-  if(!ME){ showAuth(); return; }
-  renderTabs(); renderBottomNav(); renderSection();
-  updateBadges();
-}
-function renderTabs(){
-  const tabs=[['home','🏠 Home'],['music','🎵 Music'],['video','🎬 Videos'],['shorts','📱 Shorts'],['leaderboard','🏆 Top Fans'],['profile','👤 Profile']];
-  $('#mainTabs').innerHTML=tabs.map(t=>`<div class="tab ${currentSection===t[0]?'active':''}" onclick="goSection('${t[0]}')">${t[1]}</div>`).join('');
-}
-function renderBottomNav(){
-  const nav=[['home','🏠','Home'],['music','🎵','Music'],['shorts','📱','Shorts'],['profile','👤','Profile']];
-  $('#bottomNav').innerHTML=nav.map(n=>`<div class="nav-item ${currentSection===n[0]?'active':''}" onclick="goSection('${n[0]}')"><b>${n[1]}</b>${n[2]}</div>`).join('')+`<div class="nav-item" onclick="openCreatePost()" style="color:var(--gold)"><b style="font-size:26px">＋</b>Post</div>`;
-}
-function goSection(s){ currentSection=s; renderTabs(); renderBottomNav(); renderSection(); window.scrollTo(0,0); }
-function onSearch(v){ searchQuery=(v||'').toLowerCase(); renderSection(); }
-function renderSection(){
-  const el=$('#mainContent');
-  if(currentSection==='home') el.innerHTML=renderHome();
-  else if(currentSection==='music') el.innerHTML=renderMusic();
-  else if(currentSection==='video') el.innerHTML=renderVideos();
-  else if(currentSection==='shorts') el.innerHTML=renderShorts();
-  else if(currentSection==='leaderboard') el.innerHTML=renderLeaderboard();
-  else if(currentSection==='profile') el.innerHTML=renderProfile();
-}
-function filterPosts(list){
-  if(!searchQuery) return list;
-  return list.filter(p=>((p.title||'')+' '+(p.artist||'')+' '+(p.text||'')+' '+(p.genre||'')).toLowerCase().includes(searchQuery));
-}
-function renderHome(){
-  let posts=filterPosts(DB.posts);
-  const pushed=DB.pushed.filter(x=>x.active);
-  let h=`<div class="section">`;
-  if(pushed.length){
-    const art=findProfile(pushed[0].artist_id);
-    h+=`<div class="pushed-banner" onclick="openProfile('${pushed[0].artist_id}')">📌 PUSHED ARTIST: ${esc(pushed[0].artist_name)} - Tap to follow 🔥</div>`;
-  }
-  h+=`<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="pill-btn gold" onclick="openCreatePost()">📝 Create Post</button><button class="pill-btn" onclick="goSection('music')">🎵 Music</button><button class="pill-btn" onclick="goSection('shorts')">📱 Shorts</button><button class="pill-btn" onclick="goSection('leaderboard')">🏆 Top Fans</button></div>`;
-  if(!posts.length) h+=`<div class="empty-state"><div class="big">🎵</div>No posts yet. Be the first to post!</div>`;
-  else h+=posts.slice(0,50).map(p=>renderPostCard(p)).join('');
-  h+=`</div>`;
-  return h;
-}
-function renderMusic(){
-  const list=filterPosts(DB.posts.filter(p=>p.category==='🎵 Audio' || p.audio));
-  let h=`<div class="section"><h3 style="margin-bottom:12px">🎵 Music</h3>`;
-  if(!list.length) h+=`<div class="empty-state">No songs yet.</div>`;
-  else h+=list.map(p=>`<div class="music-row" onclick="playPost('${p.id}')"><img class="music-thumb" src="${esc(p.cover||p.image||LOGO_URL)}"><div class="music-meta"><div class="music-title">${esc(p.title||'')}</div><div class="music-artist">${esc(p.artist||'')} • ${fmt(p.views||0)} plays</div></div><span style="font-size:20px">▶</span></div>`).join('');
-  h+=`</div>`; return h;
-}
-function renderVideos(){
-  const list=filterPosts(DB.posts.filter(p=>(p.category==='🎬 Video'||p.video) && !p.is_short));
-  let h=`<div class="section"><h3 style="margin-bottom:12px">🎬 Videos</h3>`;
-  if(!list.length) h+=`<div class="empty-state">No videos yet.</div>`;
-  else h+=list.map(p=>renderPostCard(p)).join('');
-  h+=`</div>`; return h;
-}
-function renderShorts(){
-  const list=filterPosts(DB.posts.filter(p=>p.is_short));
-  let h=`<div class="section"><h3 style="margin-bottom:12px">📱 Shorts</h3><div class="shorts-row">`;
-  if(!list.length) h+=`<div class="empty-state">No shorts yet. Post a Short Clip!</div>`;
-  else h+=list.map(p=>`<div class="short-card" onclick="openVideoPlayer(findPost('${p.id}'))">${p.video?`<video src="${esc(p.video)}" muted playsinline></video>`:`<img src="${esc(p.cover||p.image||LOGO_URL)}">`}<div style="padding:8px"><div style="font-weight:800;font-size:12px">${esc((p.title||'').slice(0,30))}</div><div style="font-size:11px;color:var(--txt-2)">${esc(p.artist||'')} • ${fmt(p.views||0)} views</div></div></div>`).join('');
-  h+=`</div></div>`; return h;
-}
-function renderLeaderboard(){
-  const sorted=[...DB.profiles].sort((a,b)=>(b.tmc_views||0)-(a.tmc_views||0)).slice(0,20);
-  let h=`<div class="section"><h3 style="margin-bottom:12px">🏆 Top Fans & Artists</h3>`;
-  if(!sorted.length) h+=`<div class="empty-state">No members yet.</div>`;
-  else h+=sorted.map((u,i)=>`<div class="payout-row" onclick="openProfile('${u.id}')"><span><b>${i+1}. ${esc(getDisplayName(u))}</b><br><small>${esc(u.role||'fan')} • ${fmt(u.followers||0)} followers</small></span><b style="color:var(--gold)">${fmt(u.tmc_views||0)} views</b></div>`).join('');
-  h+=`</div>`; return h;
-}
-function renderPostCard(p){
-  const author=findProfile(p.author_id)||{name:p.artist||'TeamCrazy'};
-  const liked=false;
-  let media='';
-  if(p.video) media=`<video src="${esc(p.video)}" controls playsinline style="width:100%;max-height:420px;background:#000"></video>`;
-  else if(p.cover||p.image) media=`<img class="post-cover" src="${esc(p.cover||p.image)}" onclick="openPost('${p.id}')">`;
-  else if(p.audio) media=`<div style="padding:14px;background:linear-gradient(135deg,#1a1a2e,#16213e);text-align:center"><div style="font-size:40px">🎵</div><div style="font-weight:800">${esc(p.title||'')}</div><button class="pill-btn gold" style="margin-top:8px" onclick="playPost('${p.id}')">▶ Play Song</button></div>`;
-  return `<div class="post-card">
-  <div class="post-head"><img class="post-ava" src="${esc(getAvatar(author))}" onclick="openProfile('${p.author_id}')"><div style="flex:1;min-width:0"><b style="cursor:pointer" onclick="openProfile('${p.author_id}')">${esc(getDisplayName(author))} ${author.is_verified?'<span class="vbadge">✓</span>':''}</b><div style="font-size:11px;color:var(--txt-2)">${esc(p.category||'Post')} • ${timeAgo(p.created_at)} • 👁 ${fmt(p.views||0)}</div></div><button onclick="openPostMenu('${p.id}')" style="font-size:20px">⋯</button></div>
-  <div style="padding:0 12px 8px"><b>${esc(p.title||'')}</b></div>
-  ${media}
-  ${p.text?`<div class="post-text">${esc(p.text)}</div>`:''}
-  <div class="post-actions"><button class="pill-btn" onclick="quickLike('${p.id}')">❤️ ${fmt(p.likes||0)}</button><button class="pill-btn" onclick="openPost('${p.id}')">💬 Comments</button><button class="pill-btn" onclick="sharePost('${p.id}')">↗ Share</button>${p.audio?`<button class="pill-btn gold" onclick="playPost('${p.id}')">▶ Play</button>`:''}${p.video?`<button class="pill-btn gold" onclick="openVideoPlayer(findPost('${p.id}'))">▶ Watch</button>`:''}<button class="pill-btn" onclick="toggleSave('${p.id}')">🔖 Save</button></div>
+</script><style>
+.topbar{position:sticky;top:0;z-index:100;background:rgba(10,10,10,.95);backdrop-filter:blur(10px);padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #222}
+.topbar img{width:38px;height:38px;border-radius:10px;object-fit:cover}
+.search{flex:1;background:#1a1a1a;border-radius:99px;padding:9px 14px;color:#999;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;background:#1a1a1a;font-size:14px;font-weight:600;white-space:nowrap}
+.pill.on{background:#FFD700;color:#000}
+.row{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.card{background:#141414;border:1px solid #222;border-radius:16px;margin:10px 14px;padding:14px}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#222;flex-shrink:0}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #222;display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:100}
+.bottom div{text-align:center;font-size:11px;color:#888}.bottom div.on{color:#FFD700}
+.bottom b{font-size:22px;display:block}
+.verify-banner{background:#FFD700;color:#000;padding:12px 14px;border-radius:12px;margin:12px 14px;font-weight:700;font-size:14px}
+</style>
+<script>
+window.renderApp = function(user){
+  const verified = localStorage.getItem('tc_owner_verified');
+  const banner = (user.email === DEMO_EMAIL && verified !== 'yes') ? '<div class="verify-banner">🔐 Ownership not yet verified - Complete Real Details to unlock Admin</div>' : '';
+  document.getElementById('app').innerHTML = `
+  <div class="topbar">
+    <img src="${LOGO_URL}" onerror="this.src='icon-512.png'">
+    <div class="search">🔍 Search TeamCrazy...</div>
+    <div style="font-size:22px">🔔</div>
+  </div>
+  ${banner}
+  <div class="row">
+    <span class="pill on">Home</span><span class="pill">Music</span><span class="pill">Videos</span><span class="pill">News</span><span class="pill">Sports</span><span class="pill">Polls</span>
+  </div>
+  <div data-panel="home-feed" data-state="up">
+    <div class="card">
+      <div style="display:flex;gap:10px;align-items:center">
+        <img class="avatar" src="${LOGO_URL}">
+        <div><b>TeamCrazy Media</b><br><span style="color:#888;font-size:12px">Welcome, ${user.email}</span></div>
+      </div>
+      <p style="margin:12px 0;color:#ddd">Welcome to TeamCrazy! Part 2 OK. Home feed is working. Next parts will add Posts, Music, Videos, Polls.</p>
+      <div style="display:flex;gap:10px"><button class="btn-yellow" style="flex:1" onclick="alert('Like - coming in Part 3')">❤️ Like</button><button class="btn-dark" style="flex:1" onclick="alert('Comment - coming in Part 3')">💬 Comment</button></div>
+    </div>
+  </div>
+  <div data-panel="trending" data-state="down" class="collapsed" style="display:none">
+    <div class="card"><b>Trending Panel - Down / Collapsed - Left Down As Boss Said</b></div>
+  </div>
+  <div style="height:90px"></div>
+  <div class="bottom">
+    <div class="on"><b>🏠</b>Home</div><div><b>🎵</b>Music</div><div><b>🎬</b>Videos</div><div><b>📰</b>News</div><div><b>👤</b>Profile</div>
   </div>`;
-}
-function shareTo(platform){
-  const url='https://manricoh7-del.github.io/TeamCrazy-265/';
-  const txt='🔥 TeamCrazy Media - Stream iT. iT Stream You. Join now!';
-  if(platform==='whatsapp') window.open('https://wa.me/?text='+encodeURIComponent(txt+' '+url),'_blank');
-  else if(navigator.share) navigator.share({title:txt,text:txt,url}).catch(()=>{});
-  else { navigator.clipboard.writeText(txt+' '+url); toast('Link copied!','ok'); }
-}function renderPoll(p){
-  let votes = p.poll_votes || {};
-  let total = Object.values(votes).reduce((a,b)=>a+Number(b||0),0);
-  let opts = [];
-  try{ opts = (p.text||'').split('\n').filter(x=>x.trim().startsWith('•')||x.trim().startsWith('-')); }catch(e){}
-  if(!opts.length) opts = ['🔥 Yes','👎 No'];
-  return `<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 12px 8px">${opts.map((o,i)=>{
-    let label=o.replace(/^[•\-]\s*/,'');
-    let count=Number(votes[i]||0);
-    let pct= total? Math.round((count/total)*100):0;
-    return `<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${esc(label)}</b><span>${pct}% • ${count} votes</span></div><div class="progress" style="margin-top:4px;cursor:pointer" onclick="votePoll('${p.id}',${i})"><div style="width:${pct}%"></div></div></div>`;
-  }).join('')}<div style="font-size:11px;color:var(--txt-2)">Tap a bar to vote • ${total} total votes</div></div>`;
-}
-async function votePoll(postId,idx){
-  if(!ME || ME.id==='guest') return toast('Login to vote','bad');
-  const p=findPost(postId); if(!p) return;
-  let votes=p.poll_votes||{};
-  votes[idx]=(Number(votes[idx]||0)+1);
-  p.poll_votes=votes;
-  const {error}=await sb.from('posts').update({poll_votes:votes}).eq('id',postId);
-  if(error){ toast('Vote counted locally ❤️','ok'); }
-  else toast('Voted! ✅','ok');
-  renderAll();
-}
-async function joinGiveaway(postId){
-  if(!ME || ME.id==='guest') return toast('Login to join','bad');
-  toast('You joined the Giveaway! 🎁 Good luck!','ok');
-  await sb.from('notifications').insert({id:uid(),to_id:findPost(postId)?.author_id||OWNER_ID,title:'New Giveaway Entry',body:getDisplayName(ME_PROFILE)+' joined your giveaway',created_at:Date.now(),read:false}).catch(()=>{});
-}
-function openLive(){
-  openModal('📺 Live',`<div class="empty-state"><div class="big">📺</div><b>Live Coming Soon</b><p style="margin-top:6px">Artists will go Live here. Follow your favourite artist to get notified.</p><button class="auth-btn btn-gold" onclick="closeModal();goSection('home')">Back to Home</button></div>`);
-}
-function openTrending(){
-  const sorted=[...DB.posts].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,20);
-  openModal('🔥 Trending Now', sorted.length ? sorted.map(p=>`<div class="music-row" onclick="closeModal();openPost('${p.id}')"><img class="music-thumb" src="${esc(p.cover||p.image||LOGO_URL)}"><div class="music-meta"><div class="music-title">${esc(p.title||'')}</div><div class="music-artist">${esc(p.artist||'')} • ${fmt(p.views||0)} views</div></div></div>`).join('') : '<div class="empty-state">No trending yet</div>');
-}
-function openTopArtists(){
-  const arts=DB.profiles.filter(p=>p.role==='artist').sort((a,b)=>(b.followers||0)-(a.followers||0)).slice(0,20);
-  openModal('🎤 Top Artists', arts.length ? arts.map(u=>`<div class="payout-row"><span><b>${esc(getDisplayName(u))}</b><br><small>${fmt(u.followers||0)} followers • ${fmt(u.tmc_views||0)} views</small></span><button class="pill-btn gold" onclick="followUser('${u.id}')">Follow</button></div>`).join('') : '<div class="empty-state">No artists yet. Become the first!</div>');
-}
-async function followUser(id){
-  if(!ME||ME.id==='guest') return toast('Login to follow','bad');
-  const prof=findProfile(id); if(!prof) return;
-  prof.followers=(prof.followers||0)+1;
-  await sb.from('profiles').update({followers:prof.followers}).eq('id',id).catch(()=>{});
-  toast('Following '+getDisplayName(prof)+' ✅','ok'); renderAll();
-}
-async function unfollowUser(id){
-  const prof=findProfile(id); if(!prof) return;
-  prof.followers=Math.max(0,(prof.followers||0)-1);
-  await sb.from('profiles').update({followers:prof.followers}).eq('id',id).catch(()=>{});
-  toast('Unfollowed','ok'); renderAll();
-}
-function openMySaved(){
-  const saved=loadLocal('tc_saved',[]);
-  const list=DB.posts.filter(p=>saved.includes(p.id));
-  if(!list.length) return openModal('Saved','<div class="empty-state">No saved posts yet.</div>');
-  openModal('Saved Posts',list.map(p=>`<div class="music-row" onclick="closeModal();openPost('${p.id}')"><img class="music-thumb" src="${esc(p.cover||p.image||LOGO_URL)}"><div class="music-meta"><div class="music-title">${esc(p.title||'')}</div><div class="music-artist">${esc(p.artist||'')}</div></div></div>`).join(''));
-}
-function toggleSave(id){
-  let s=loadLocal('tc_saved',[]);
-  if(s.includes(id)) s=s.filter(x=>x!==id); else s.push(id);
-  saveLocal('tc_saved',s);
-  toast(s.includes(id)?'Saved 🔖':'Unsaved','ok');
-}
-function openNotificationsPage(){ openNotifInbox(); }
-function markAllNotifRead(){
-  DB.notifs.filter(n=>n.to_id===ME?.id).forEach(async n=>{ await sb.from('notifications').update({read:true}).eq('id',n.id).catch(()=>{}); n.read=true; });
-  updateBadges(); toast('All notifications read','ok'); closeModal();
-}function openGenre(genre){
-  const list=DB.posts.filter(p=>(p.genre||p.music_cat||'')===genre);
-  openModal('🎵 '+genre, list.length ? list.map(p=>`<div class="music-row" onclick="closeModal();openPost('${p.id}')"><img class="music-thumb" src="${esc(p.cover||p.image||LOGO_URL)}"><div class="music-meta"><div class="music-title">${esc(p.title||'')}</div><div class="music-artist">${esc(p.artist||'')} • ${fmt(p.views||0)} views</div></div></div>`).join('') : '<div class="empty-state">No songs in this genre yet</div>');
-}
-function openCategory(cat){
-  const list=DB.posts.filter(p=>p.category===cat);
-  openModal(cat+' Posts', list.length ? list.map(p=>`<div class="music-row" onclick="closeModal();openPost('${p.id}')"><img class="music-thumb" src="${esc(p.cover||p.image||LOGO_URL)}"><div class="music-meta"><div class="music-title">${esc(p.title||'')}</div><div class="music-artist">${esc(p.artist||'')}</div></div></div>`).join('') : '<div class="empty-state">No posts in this category</div>');
-}
-function renderGenreChips(){
-  return `<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px">${MUSIC_CATS.map(g=>`<button class="pill-btn" onclick="openGenre('${g}')">${g}</button>`).join('')}</div>`;
-}
-function copyAppLink(){
-  const url='https://manricoh7-del.github.io/TeamCrazy-265/';
-  if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>toast('App link copied! Share it!','ok'));
-  else toast(url,'ok');
-}
-function openAbout(){
-  openModal('ℹ️ About TeamCrazy',`<div style="text-align:center"><img src="${LOGO_URL}" style="width:80px;height:80px;border-radius:20px;border:3px solid var(--gold)"><h3 style="margin-top:10px">TeamCrazy Media v${APP_VERSION}</h3><p style="font-size:13px;color:var(--txt-2);line-height:1.6;margin-top:8px">Stream iT. iT Stream You.<br>Malawi's home for Music, Videos, Shorts & Polls.<br>Artists earn MK 20 per TMC view.<br>Min Cash Out MK 30,000 • Max MK 200,000 per cycle.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="pill-btn gold" onclick="shareTo('whatsapp')">Share on WhatsApp</button><button class="pill-btn" onclick="copyAppLink()">Copy Link</button></div></div>`);
-}
-function openHelp(){
-  openModal('❓ Help',`<div style="font-size:13px;line-height:1.7"><b>How to earn:</b><br>1. Become Artist in Profile<br>2. Upload songs / videos<br>3. Get TMC views - each view = MK 20<br>4. Reach MK 30,000 -> Cash Out<br>5. Owner approves & sends via Airtel / Mpamba<br><br><b>Fans:</b> Post, Poll & Short Clip only.<br><b>Problems?</b> Tap Contact Owner in Menu.</div><button class="auth-btn btn-gold" style="margin-top:12px" onclick="closeModal();openContactOwner()">📞 Contact Owner</button>`);
-}
-function openTerms(){
-  openModal('📜 Terms',`<p style="font-size:13px;line-height:1.7">No hate, no spam, no stolen music. If you upload someone else's song without permission, your post will be removed and account may be banned. TeamCrazy respects all artists.</p>`);
-}
-function safePlayAudio(src){
-  const a=$('#globalAudio');
-  if(!a) return;
-  a.src=src||'';
-  if(src) a.play().catch(()=>{});
-}
-function formatViews(n){ return fmt(n); }
-function getPostAuthor(p){ return findProfile(p.author_id)||{name:p.artist||'TeamCrazy'}; }function openVerifyRequest(){
-  if(!ME || ME.id==='guest') return toast('Login first','bad');
-  openModal('✅ Request Verification',`<p style="font-size:13px;color:var(--txt-2)">Verified artists get a blue ✓ badge. Owner reviews requests.</p><div class="form-group"><label>Why should you be verified?</label><textarea id="verifyReason" rows="3" placeholder="e.g. I am a real artist, my songs..."></textarea></div><button class="auth-btn btn-gold" onclick="submitVerifyRequest()">Send Request</button>`);
-}
-async function submitVerifyRequest(){
-  const reason=$('#verifyReason').value.trim();
-  if(!reason) return toast('Write a reason','bad');
-  await sb.from('messages').insert({id:uid(),thread_id:'verify_'+ME.id,from_id:ME.id,from_name:getDisplayName(ME_PROFILE),to_id:OWNER_ID,to_name:'Owner',subject:'Verification Request',body:'VERIFY REQUEST: '+reason,type:'verify',read:false,created_at:Date.now()}).catch(()=>{});
-  closeModal(); toast('Verification request sent! Owner will review.','ok');
-}
-function openBoostRequest(){
-  if(!ME || ME.id==='guest') return toast('Login first','bad');
-  openModal('🚀 Request Boost',`<p style="font-size:13px;color:var(--txt-2)">Boost puts your song on Home for everyone. Owner will contact you about price.</p><div class="form-group"><label>Which post to boost?</label><select id="boostPostId">${myPosts().map(p=>`<option value="${p.id}">${esc(p.title||'Post')}</option>`).join('')||'<option value="">No posts yet</option>'}</select></div><button class="auth-btn btn-gold" onclick="submitBoostRequest()">Request Boost</button>`);
-}
-async function submitBoostRequest(){
-  const pid=$('#boostPostId').value;
-  if(!pid) return toast('No post to boost','bad');
-  await sb.from('messages').insert({id:uid(),thread_id:'boost_'+ME.id,from_id:ME.id,from_name:getDisplayName(ME_PROFILE),to_id:OWNER_ID,to_name:'Owner',subject:'Boost Request',body:'BOOST REQUEST for post: '+pid,type:'boost',read:false,created_at:Date.now()}).catch(()=>{});
-  closeModal(); toast('Boost request sent!','ok');
-}
-function openMyStats(){
-  const p=ME_PROFILE||{};
-  const mine=myPosts();
-  const totalViews=mine.reduce((a,b)=>a+Number(b.views||0),0);
-  const totalLikes=mine.reduce((a,b)=>a+Number(b.likes||0),0);
-  openModal('📊 My Stats',`<div class="kpi-grid"><div class="kpi"><b>${fmt(mine.length)}</b><span>Posts</span></div><div class="kpi gold"><b>${fmt(totalViews)}</b><span>Total Views</span></div><div class="kpi"><b>${fmt(totalLikes)}</b><span>Likes</span></div><div class="kpi"><b>${fmt(p.followers||0)}</b><span>Followers</span></div><div class="kpi"><b>${fmt(p.tmc_views||0)}</b><span>TMC Views</span></div><div class="kpi green"><b>${fmtMoney(calcEstimatedEarned(p))}</b><span>Earnings</span></div></div><button class="auth-btn btn-gold" onclick="closeModal();openCashOut()">💰 Cash Out</button>`);
-}
-function openFollowersList(){
-  openModal('👥 Followers',`<div class="empty-state">Followers list coming soon. Your follower count is ${fmt(ME_PROFILE?.followers||0)}.</div>`);
-}
-function openFollowingList(){
-  openModal('👥 Following',`<div class="empty-state">Following list coming soon.</div>`);
-}function openSettings(){
-  openModal('⚙️ Settings',`<div style="display:flex;flex-direction:column;gap:8px">
-  <button class="auth-btn btn-gold" onclick="closeModal();openEditProfile()">✏️ Edit Profile</button>
-  <button class="auth-btn btn-primary" onclick="closeModal();openPayoutSettings()">🏦 Payout Settings</button>
-  <button class="auth-btn" style="background:var(--card);border:1px solid var(--line)" onclick="toggleTheme();closeModal()">🌙 Toggle Theme</button>
-  <button class="auth-btn" style="background:var(--card);border:1px solid var(--line)" onclick="closeModal();openAbout()">ℹ️ About</button>
-  <button class="auth-btn" style="background:var(--card);border:1px solid var(--line)" onclick="closeModal();openHelp()">❓ Help</button>
-  <button class="auth-btn" style="background:#ef4444;color:#fff" onclick="doLogout()">🚪 Logout</button>
-  </div>`);
-}
-function openEditProfileQuick(){ openEditProfile(); }
-function openChangePassword(){
-  openModal('🔑 Change Password',`<p style="font-size:12px;color:var(--txt-2)">Enter your email to receive a reset link.</p><div class="form-group"><label>Email</label><input id="resetEmail" value="${esc(ME_PROFILE?.email||'')}"></div><button class="auth-btn btn-gold" onclick="sendReset()">Send Reset Link</button>`);
-}
-async function sendReset(){
-  const email=$('#resetEmail').value.trim();
-  if(!email) return toast('Enter email','bad');
-  const {error}=await sb.auth.resetPasswordForEmail(email);
-  if(error) return toast(error.message,'bad');
-  closeModal(); toast('Reset link sent to email! Check inbox.','ok');
-}
-function openDeleteAccount(){
-  openModal('🗑️ Delete Account',`<p style="font-size:13px;color:var(--txt-2)">This will sign you out. To fully delete, contact Owner.</p><button class="auth-btn" style="background:#ef4444;color:#fff" onclick="doLogout()">Logout & Contact Owner</button>`);
-}
-function openBlocked(){
-  openModal('🚫 Blocked',`<div class="empty-state">No blocked users.</div>`);
-}
-function toggleNotifications(){
-  const cur=loadLocal('tc_notif',true);
-  saveLocal('tc_notif',!cur);
-  toast(!cur?'Notifications ON':'Notifications OFF','ok');
-}
-function clearSearch(){ searchQuery=''; const inp=$('#searchInput'); if(inp) inp.value=''; renderSection(); }function openArtistSpotlight(){
-  const arts=DB.profiles.filter(p=>p.role==='artist').slice(0,5);
-  if(!arts.length) return toast('No artists yet','bad');
-  const u=arts[Math.floor(Math.random()*arts.length)];
-  openProfile(u.id);
-}
-function openNewArtists(){
-  const arts=[...DB.profiles].filter(p=>p.role==='artist').sort((a,b)=>(b.created_at||0)-(a.created_at||0)).slice(0,20);
-  openModal('🆕 New Artists', arts.length ? arts.map(u=>`<div class="payout-row"><span><b>${esc(getDisplayName(u))}</b><br><small>${esc(u.bio||'').slice(0,60)}</small></span><button class="pill-btn gold" onclick="closeModal();openProfile('${u.id}')">View</button></div>`).join('') : '<div class="empty-state">No artists yet</div>');
-}
-function openSuggested(){
-  const sugg=DB.profiles.filter(p=>p.id!==ME?.id).slice(0,10);
-  openModal('✨ Suggested For You', sugg.length ? sugg.map(u=>`<div class="payout-row"><span><b>${esc(getDisplayName(u))}</b><br><small>${esc(u.role||'fan')} • ${fmt(u.followers||0)} followers</small></span><button class="pill-btn gold" onclick="followUser('${u.id}')">Follow</button></div>`).join('') : '<div class="empty-state">No suggestions</div>');
-}
-function openHashtag(tag){
-  const q=(tag||'').toLowerCase().replace('#','');
-  const list=DB.posts.filter(p=>((p.tags||'')+' '+(p.text||'')).toLowerCase().includes(q));
-  openModal('#'+q, list.length ? list.map(p=>`<div class="music-row" onclick="closeModal();openPost('${p.id}')"><img class="music-thumb" src="${esc(p.cover||p.image||LOGO_URL)}"><div class="music-meta"><div class="music-title">${esc(p.title||'')}</div><div class="music-artist">${esc(p.artist||'')}</div></div></div>`).join('') : '<div class="empty-state">No posts with this tag</div>');
-}
-function playAllMusic(){
-  const list=DB.posts.filter(p=>p.category==='🎵 Audio'||p.audio);
-  if(!list.length) return toast('No songs yet','bad');
-  playPost(list[0].id);
-}
-function shuffleMusic(){
-  const list=DB.posts.filter(p=>p.category==='🎵 Audio'||p.audio);
-  if(!list.length) return toast('No songs yet','bad');
-  const r=list[Math.floor(Math.random()*list.length)];
-  playPost(r.id);
-}function openCommentsSheet(postId){ openPost(postId); }
-function openLikesList(postId){
-  const p=findPost(postId);
-  openModal('❤️ Likes - '+fmt(p?.likes||0),`<div class="empty-state">${fmt(p?.likes||0)} people liked this post.<br>Like list coming soon.</div>`);
-}
-function openViewsList(postId){
-  const p=findPost(postId);
-  openModal('👁 Views - '+fmt(p?.views||0),`<div class="empty-state">${fmt(p?.views||0)} views on this post.</div>`);
-}
-function downloadPost(postId){
-  const p=findPost(postId);
-  const url=p?.audio||p?.video||p?.cover||'';
-  if(!url) return toast('Nothing to download','bad');
-  window.open(url,'_blank');
-  toast('Opening download...','ok');
-}
-function reportUser(userId){
-  openModal('🚩 Report User',`<div class="form-group"><select id="reportUserReason"><option>Spam</option><option>Hate Speech</option><option>Fake Account</option><option>Other</option></select></div><button class="auth-btn btn-gold" onclick="submitReportUser('${userId}')">Submit Report</button>`);
-}
-async function submitReportUser(userId){
-  const reason=$('#reportUserReason').value;
-  await sb.from('reports').insert({id:uid(),post_id:'user:'+userId,reporter_id:ME?.id,reporter_name:getDisplayName(ME_PROFILE),reason,text:'User report',created_at:Date.now(),status:'pending'}).catch(()=>{});
-  closeModal(); toast('User reported. Admin will review.','ok');
-}
-function blockUser(userId){
-  toast('User blocked','ok');
-  closeModal();
-}
-function openShareSheet(postId){ sharePost(postId); }function renderProfile(){
-  if(!ME_PROFILE) return `<div class="empty-state">Please login</div>`;
-  const p=ME_PROFILE;
-  const earned=calcEstimatedEarned(p);
-  const progress=getPayoutProgress(p);
-  const daysLeft=getCycleDaysLeft(p);
-  const myList=myPosts();
-  let h=`<div class="profile-page">
-  <div class="profile-header"><img class="profile-avatar" src="${esc(getAvatar(p))}"><div style="flex:1"><div style="font-weight:900;font-size:18px;display:flex;align-items:center;gap:6px">${esc(getDisplayName(p))} ${p.is_verified?'<span class="vbadge">✓</span>':''}</div><div style="font-size:12px;color:var(--txt-2)">${esc(p.email||'')} • ${esc(p.role||'fan')}</div><div style="font-size:12px;color:var(--txt-2);margin-top:4px">${esc(p.bio||'Stream iT. iT Stream You.')}</div></div></div>
-  <div class="profile-stats"><div class="profile-stat"><b>${fmt(p.followers||0)}</b><span>Followers</span></div><div class="profile-stat"><b>${fmt(p.following||0)}</b><span>Following</span></div><div class="profile-stat"><b>${fmt(myList.length)}</b><span>Posts</span></div><div class="profile-stat"><b>${fmt(p.tmc_views||0)}</b><span>TMC Views</span></div></div>`;
-  if(isOwner(p)) h+=`<div class="owner-only-box"><b>👑 OWNER DASHBOARD</b><div style="font-size:12px;color:var(--txt-2);margin-top:6px">You are the Owner. You control everything.</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pill-btn gold" onclick="openAdmin()">🛡️ Admin Panel</button><button class="pill-btn" onclick="openOwnerPayouts()">💰 Payout Requests</button><button class="pill-btn" onclick="openPushArtist()">📌 Push Artist</button></div></div>`;
-  else if(isAdmin(p)) h+=`<div class="owner-only-box"><b>🛡️ ADMIN DASHBOARD</b><div style="display:flex;gap:8px;margin-top:10px"><button class="pill-btn gold" onclick="openAdmin()">Open Admin Panel</button></div></div>`;
-  if(isArtist(p) || isAdmin(p) || isOwner(p)){
-    h+=`<div class="cashout-box"><div style="display:flex;justify-content:space-between;align-items:center"><b>💰 YOUR EARNINGS</b><span style="font-size:11px;background:rgba(0,0,0,.3);padding:4px 8px;border-radius:99px">${daysLeft} days left in cycle</span></div>
-    <div class="cashout-amount" style="margin-top:8px">${fmtMoney(earned)}</div>
-    <div style="font-size:11px;color:var(--txt-2)">${fmt(p.tmc_views||0)} TMC views × MK 20 per view</div>
-    <div class="progress" style="margin-top:10px"><div style="width:${progress}%"></div></div>
-    <div class="cashout-preview">Progress to MK 30,000 minimum: ${progress}% • Max per cycle: MK 200,000</div>
-    <div style="font-size:11px;color:var(--txt-2);margin-top:6px">Payout to: <b>${esc(p.payout_phone||'Not set')}</b> (${esc(p.payout_network||'—')}) <span style="color:var(--gold);cursor:pointer" onclick="openPayoutSettings()">Edit</span></div>
-    <button class="cashout-btn" onclick="openCashOut()" ${earned < PAYOUT_MIN ? 'disabled' : ''}>${earned < PAYOUT_MIN ? '🔒 Need MK 30,000 to Cash Out' : '💰 CASH OUT NOW - '+fmtMoney(earned)}</button>
-    <div class="cashout-preview">Cash Out is a REQUEST. Owner approves and sends via Airtel / Mpamba. Auto-approved if you are Owner/Admin.</div></div>`;
-  } else {
-    h+=`<div class="premium-box"><b>🎧 Fan Account</b><p style="font-size:12px;color:var(--txt-2);margin-top:4px">Artists earn MK 20 per TMC view. Switch to Artist to upload and earn.</p><button class="pill-btn gold" style="margin-top:8px" onclick="becomeArtist()">🎤 Become Artist</button></div>`;
-  }
-  h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button class="pill-btn" onclick="openEditProfile()">✏️ Edit Profile</button><button class="pill-btn" onclick="openMySaved()">🔖 Saved</button><button class="pill-btn" onclick="openInbox()">💬 Messages</button><button class="pill-btn" onclick="openMyPayouts()">💰 My Payouts</button><button class="pill-btn" onclick="openMyStats()">📊 Stats</button><button class="pill-btn red" onclick="doLogout()">Logout</button></div>`;
-  h+=`<div class="admin-tab"><button class="active">My Posts (${myList.length})</button></div>`;
-  if(!myList.length) h+=`<div class="empty-state"><div class="big">📝</div>No posts yet. Tap Post to create one.</div>`;
-  else h+=myList.map(p=>renderPostCard(p)).join('');
-  h+=`</div>`;
-  return h;
-}
-async function becomeArtist(){ if(!ME_PROFILE) return; const {error}=await sb.from('profiles').update({role:'artist'}).eq('id',ME_PROFILE.id); if(error) return toast(error.message,'bad'); ME_PROFILE.role='artist'; toast('You are now an Artist! 🎤','ok'); renderAll(); }
-function openEditProfile(){
-  const p=ME_PROFILE||{};
-  openModal('Edit Profile',`<img id="editPicPrev" class="profile-pic-preview ${p.avatar?'show':''}" src="${esc(p.avatar||'')}">
-  <div class="form-group"><label>New Photo</label><input type="file" accept="image/*" onchange="previewEditPic(this)"></div>
-  <div class="form-group"><label>Name</label><input id="editName" value="${esc(p.name||'')}"></div>
-  <div class="form-group"><label>Bio</label><textarea id="editBio" rows="3">${esc(p.bio||'')}</textarea></div>
-  <div class="form-group"><label>Phone</label><input id="editPhone" value="${esc(p.phone||'')}"></div>
-  <button class="auth-btn btn-gold" onclick="saveEditProfile()">Save Profile</button>`);
-}
-function previewEditPic(inp){ if(!inp.files[0]) return; selectedFile=inp.files[0]; const r=new FileReader(); r.onload=e=>{ const img=$('#editPicPrev'); img.src=e.target.result; img.classList.add('show'); }; r.readAsDataURL(inp.files[0]); }
-async function saveEditProfile(){
-  const name=$('#editName').value.trim(); const bio=$('#editBio').value.trim(); const phone=$('#editPhone').value.trim();
-  let upd={name,bio,phone};
-  if(selectedFile){ const fn='avatar_'+Date.now()+'_'+selectedFile.name.replace(/\s/g,'_'); const {error:upErr}=await sb.storage.from('media').upload(fn,selectedFile); if(!upErr){ const {data:pub}=sb.storage.from('media').getPublicUrl(fn); upd.avatar=pub.publicUrl; } }
-  const {error}=await sb.from('profiles').update(upd).eq('id',ME_PROFILE.id);
-  if(error) return toast(error.message,'bad');
-  Object.assign(ME_PROFILE,upd); selectedFile=null; closeModal(); toast('Profile saved!','ok'); renderAll();
-}
-function openPayoutSettings(){
-  const p=ME_PROFILE||{};
-  openModal('Payout Settings',`<div class="form-group"><label>Payout Phone (Airtel / Mpamba)</label><input id="payoutPhone" value="${esc(p.payout_phone||p.phone||'')}" placeholder="+265..."></div>
-  <div class="form-group"><label>Network</label><select id="payoutNetwork">${NETWORKS.map(n=>`<option ${p.payout_network===n?'selected':''}>${n}</option>`).join('')}</select></div>
-  <button class="auth-btn btn-gold" onclick="savePayoutSettings()">Save Payout Info</button>
-  <p style="font-size:11px;color:var(--txt-2)">This is where your Cash Out money will be sent. Make sure number is correct.</p>`);
-}
-async function savePayoutSettings(){
-  const phone=$('#payoutPhone').value.trim(); const network=$('#payoutNetwork').value;
-  if(!phone) return toast('Enter payout phone','bad');
-  const {error}=await sb.from('profiles').update({payout_phone:phone,payout_network:network,phone}).eq('id',ME_PROFILE.id);
-  if(error) return toast(error.message,'bad');
-  ME_PROFILE.payout_phone=phone; ME_PROFILE.payout_network=network; closeModal(); toast('Payout info saved!','ok'); renderAll();
-}
-function openCashOut(){
-  const p=ME_PROFILE||{}; const earned=calcEstimatedEarned(p);
-  if(earned < PAYOUT_MIN) return toast('You need MK 30,000 to cash out. You have '+fmtMoney(earned),'bad');
-  if(!p.payout_phone) return openPayoutSettings();
-  openModal('💰 Cash Out Request',`<div class="cashout-box"><div>Your Earnings</div><div class="cashout-amount">${fmtMoney(earned)}</div><div class="cashout-preview">Max per cycle: MK 200,000 • You will receive via ${esc(p.payout_network)} to ${esc(p.payout_phone)}</div></div>
-  <div class="form-group"><label>Amount to Cash Out (Min MK 30,000, Max MK 200,000)</label><input id="cashAmount" type="number" value="${Math.min(earned,PAYOUT_MAX)}" min="${PAYOUT_MIN}" max="${Math.min(earned,PAYOUT_MAX)}"></div>
-  <button class="auth-btn btn-gold" onclick="submitCashOut()">✅ REQUEST CASH OUT</button>
-  <p style="font-size:11px;color:var(--txt-2)">After request, status = Pending. Owner approves and sends money. You will get notification.</p>`);
-}
-async function submitCashOut(){
-  const p=ME_PROFILE; const earned=calcEstimatedEarned(p);
-  let amt=Number($('#cashAmount').value||0);
-  if(amt < PAYOUT_MIN) return toast('Minimum is MK 30,000','bad');
-  if(amt > Math.min(earned,PAYOUT_MAX)) return toast('Amount too high. Max: '+fmtMoney(Math.min(earned,PAYOUT_MAX)),'bad');
-  const isAuto=isOwner(p)||isAdmin(p);
-  const req={id:uid(),user_id:p.id,user_name:getDisplayName(p),phone:p.payout_phone,network:p.payout_network,amount:amt,info_mode:'payout',status:isAuto?'approved':'pending',created_at:Date.now(),approved_at:isAuto?Date.now():null,approved_by:isAuto?p.id:null};
-  const {error}=await sb.from('withdraw_requests').insert(req);
-  if(error) return toast(error.message,'bad');
-  DB.withdraws.unshift(req);
-  if(isAuto){ await sb.from('profiles').update({tmc_views:0,estimated_earned:0,last_payout_at:Date.now()}).eq('id',p.id); ME_PROFILE.tmc_views=0; ME_PROFILE.estimated_earned=0; closeModal(); toast('Auto-approved! Payout sent. Views reset.','ok'); renderAll(); return; }
-  await sb.from('notifications').insert({id:uid(),to_id:OWNER_ID,title:'New Cash Out Request',body:`${getDisplayName(p)} requested ${fmtMoney(amt)} via ${p.payout_network}`,created_at:Date.now(),read:false});
-  closeModal(); toast('Cash Out request sent! Waiting for Owner approval.','ok'); renderAll();
-}
-function openMyPayouts(){
-  const list=DB.withdraws.filter(w=>w.user_id===ME?.id);
-  if(!list.length) return openModal('My Payouts','<div class="empty-state">No payout requests yet.</div>');
-  openModal('My Payouts',list.map(w=>`<div class="payout-row"><span><b>${fmtMoney(w.amount)}</b><br><small>${timeAgo(w.created_at)} • ${esc(w.network||'')} • ${esc(w.phone||'')}</small></span><span style="font-weight:900;color:${w.status==='approved'?'var(--ok)':w.status==='rejected'?'var(--bad)':'var(--gold)'}">${esc(w.status||'pending').toUpperCase()}</span></div>`).join(''));
-}
-function openOwnerPayouts(){
-  const list=DB.withdraws;
-  if(!list.length) return openModal('Payout Requests','<div class="empty-state">No payout requests.</div>');
-  openModal('Payout Requests - Owner',list.map(w=>`<div class="report-card"><h4>${esc(w.user_name||'User')} - ${fmtMoney(w.amount)}</h4><p>${esc(w.network||'')} • ${esc(w.phone||'')} • ${timeAgo(w.created_at)} • Status: ${esc(w.status)}</p>${w.status==='pending'?`<div style="display:flex;gap:8px;margin-top:8px"><button class="pill-btn green" onclick="approvePayout('${w.id}')">✅ Approve & Send</button><button class="pill-btn red" onclick="rejectPayout('${w.id}')">❌ Reject</button></div>`:''}</div>`).join(''));
-}
-async function approvePayout(id){
-  const w=DB.withdraws.find(x=>x.id===id); if(!w) return;
-  const {error}=await sb.from('withdraw_requests').update({status:'approved',approved_at:Date.now(),approved_by:ME.id}).eq('id',id);
-  if(error) return toast(error.message,'bad');
-  w.status='approved'; await sb.from('profiles').update({tmc_views:0,estimated_earned:0,last_payout_at:Date.now()}).eq('id',w.user_id);
-  await sb.from('notifications').insert({id:uid(),to_id:w.user_id,title:'Cash Out Approved! 💰',body:`Your ${fmtMoney(w.amount)} payout was approved and sent to ${w.network} ${w.phone}.`,created_at:Date.now(),read:false});
-  toast('Approved! Artist views reset.','ok'); closeModal(); await loadAll(); renderAll();
-}
-async function rejectPayout(id){
-  const {error}=await sb.from('withdraw_requests').update({status:'rejected'}).eq('id',id);
-  if(error) return toast(error.message,'bad');
-  const w=DB.withdraws.find(x=>x.id===id); if(w) w.status='rejected';
-  toast('Rejected','bad'); closeModal(); renderAll();
-}
-function openPushArtist(){
-  openModal('📌 Push Artist',`<p style="font-size:12px;color:var(--txt-2);margin-bottom:10px">Pushed artists appear at TOP of Home for all users. Auto-follow + boosted.</p>
-  <div class="form-group"><label>Select Artist</label><select id="pushArtistId">${DB.profiles.filter(p=>p.role==='artist').map(p=>`<option value="${p.id}">${esc(getDisplayName(p))} - ${esc(p.email||'')}</option>`).join('')}</select></div>
-  <button class="auth-btn btn-gold" onclick="doPushArtist()">📌 PUSH ARTIST</button>
-  <div style="margin-top:12px"><b style="font-size:13px">Currently Pushed:</b>${DB.pushed.filter(x=>x.active).map(x=>`<div class="payout-row"><span>${esc(x.artist_name)}</span><button class="pill-btn red" onclick="unpushArtist('${x.id}')">Unpush</button></div>`).join('')||'<div style="font-size:12px;color:var(--txt-2)">None</div>'}</div>`);
-}
-async function doPushArtist(){
-  const artistId=$('#pushArtistId').value; const prof=findProfile(artistId); if(!prof) return toast('Select artist','bad');
-  const {error}=await sb.from('pushed_artists').insert({id:uid(),artist_id:artistId,artist_name:getDisplayName(prof),pushed_by:ME.id,created_at:Date.now(),active:true});
-  if(error) return toast(error.message,'bad');
-  await loadAll(); toast('Artist pushed to Home! 📌','ok'); closeModal(); renderAll();
-}
-async function unpushArtist(id){ await sb.from('pushed_artists').update({active:false}).eq('id',id); await loadAll(); toast('Unpushed','ok'); closeModal(); renderAll(); }function openCreatePost(){
-  if(!ME || ME.id==='guest') return toast('Login to post','bad');
-  const isFanOnly = !isArtist(ME_PROFILE) && !isAdmin(ME_PROFILE) && !isOwner(ME_PROFILE);
-  const allowedCats = isFanOnly ? ['📝 Post','📊 Poll','📱 Short Clip'] : CATS;
-  window._allowedCats = allowedCats;
-  openModal('Create Post',`
-  <div class="form-group"><label>Category</label><select id="newCat" onchange="onCatChange()">${allowedCats.map(c=>`<option>${c}</option>`).join('')}</select></div>
-  <div class="form-group"><label>Title *</label><input id="newTitle" placeholder="Title of your post / song"></div>
-  <div class="form-group"><label>Artist Name</label><input id="newArtist" value="${esc(ME_PROFILE?.name||'')}" placeholder="Artist name"></div>
-  <div class="form-group"><label>Genre</label><select id="newGenre">${MUSIC_CATS.map(g=>`<option>${g}</option>`).join('')}</select></div>
-  <div class="form-group"><label>Description / Lyrics / Story</label><textarea id="newText" rows="4" placeholder="Write something..."></textarea></div>
-  <div class="form-group"><label>Location (optional)</label><input id="newLoc" placeholder="e.g. Lilongwe, Malawi"></div>
-  <div class="form-group"><label>Tags (comma separated)</label><input id="newTags" placeholder="amapiano, malawi, new"></div>
-  <div id="mediaFields">
-    <div class="form-group"><label>Cover Photo</label><input type="file" accept="image/*" onchange="handleCoverFile(this)"><img id="coverPrev" class="upload-preview"></div>
-    <div class="form-group" id="audioField" style="display:none"><label>Audio File (MP3)</label><input type="file" accept="audio/*" onchange="handleAudioFile(this)"><span id="audioName" class="file-chip" style="display:none"></span></div>
-    <div class="form-group" id="videoField" style="display:none"><label>Video File ${isFanOnly ? '(Short Clip - under 60s)' : ''}</label><input type="file" accept="video/*" onchange="handleVideoFile(this)"><span id="videoName" class="file-chip" style="display:none"></span></div>
-    <label style="display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;margin-top:8px"><input type="checkbox" id="newIsShort"> This is a SHORT (vertical, under 60s)</label>
-  </div>
-  ${isFanOnly ? `<div style="background:rgba(255,215,0,.1);border:1px solid var(--gold);padding:10px;border-radius:10px;font-size:12px;margin-bottom:10px">🎧 <b>Fan Account:</b> You can post Posts, Polls & Short Clips only. To upload Songs / Full Videos, tap <b>Become Artist</b> in Profile.</div>` : ''}
-  <button class="auth-btn btn-gold" onclick="submitPost()">🚀 POST NOW</button>
-  <p style="font-size:11px;color:var(--txt-2)">All posts are reviewed. No hate, no spam, no stolen music.</p>`);
-  selectedCoverFile=null; selectedAudioFile=null; selectedVideoFile=null;
-  onCatChange();
-}
-function onCatChange(){ const c=$('#newCat') ? $('#newCat').value : ''; const vf=$('#videoField'); const af=$('#audioField'); if(!vf || !af) return; if(c==='🎬 Video' || c==='📱 Short Clip'){ vf.style.display='block'; af.style.display='none'; } else if(c==='🎵 Audio'){ vf.style.display='none'; af.style.display='block'; } else { vf.style.display='none'; af.style.display='none'; } }
-function handleCoverFile(inp){ if(!inp.files[0]) return; selectedCoverFile=inp.files[0]; const r=new FileReader(); r.onload=e=>{ const img=$('#coverPrev'); img.src=e.target.result; img.classList.add('show'); }; r.readAsDataURL(inp.files[0]); }
-function handleAudioFile(inp){ if(!inp.files[0]) return; selectedAudioFile=inp.files[0]; const s=$('#audioName'); s.textContent='🎵 '+inp.files[0].name; s.style.display='inline-block'; }
-function handleVideoFile(inp){ if(!inp.files[0]) return; selectedVideoFile=inp.files[0]; const s=$('#videoName'); s.textContent='🎬 '+inp.files[0].name; s.style.display='inline-block'; }
-async function uploadToStorage(file,prefix){ const fn=prefix+'_'+Date.now()+'_'+file.name.replace(/\s/g,'_'); const {error}=await sb.storage.from('media').upload(fn,file); if(error) throw error; const {data}=sb.storage.from('media').getPublicUrl(fn); return data.publicUrl; }
-async function submitPost(){
-  let cat=$('#newCat').value;
-  let forceShort = false;
-  if(cat==='📱 Short Clip'){ cat='🎬 Video'; forceShort = true; }
-  const isFanOnly2 = !isArtist(ME_PROFILE) && !isAdmin(ME_PROFILE) && !isOwner(ME_PROFILE);
-  if(isFanOnly2 && (cat==='🎵 Audio' || cat==='📖 Biography' || cat==='🎙️ Podcast' || cat==='📺 Live' || cat==='🎁 Giveaway')){ return toast('Fans can only post Posts, Polls & Short Clips. Become Artist to upload songs!','bad'); }
-  const title=$('#newTitle').value.trim(); const artist=$('#newArtist').value.trim()||ME_PROFILE?.name||'TeamCrazy'; const genre=$('#newGenre').value; const text=$('#newText').value.trim(); const loc=$('#newLoc').value.trim(); const tags=$('#newTags').value.trim(); const isShort = forceShort ? true : $('#newIsShort').checked;
-  if(!title) return toast('Enter title','bad');
-  if(forceShort && !selectedVideoFile) return toast('Short Clip needs a video file! Choose a video (under 60s)','bad');
-  if(cat==='🎵 Audio' && !selectedAudioFile) return toast('Audio needs an MP3 file','bad');
-  showRing(10,'Uploading…');
+  keepPanelState();
+  if(window.loadPart3) window.loadPart3();
+};
+window.unlockAdmin = function(){ alert('Admin unlocked - check Part 5 for Admin Panel'); };
+</script><style>
+.post-box{background:#141414;border:1px solid #222;border-radius:16px;margin:10px 14px;padding:14px}
+.post-actions{display:flex;gap:8px;margin-top:10px}
+.post-actions button{flex:1;background:#222;color:#fff;padding:10px;border-radius:99px;font-weight:600}
+.post-actions button.liked{background:#FFD700;color:#000}
+.comment-box{display:flex;gap:8px;margin-top:10px}
+.comment-box input{flex:1}
+</style>
+<script>
+window.loadPart3 = async function(){
+  const feed = document.querySelector('[data-panel="home-feed"]');
+  if(!feed) return;
+  // Try load real posts from Supabase, if table empty show welcome post
+  let posts = [];
   try{
-    let cover='',audio='',video='';
-    if(selectedCoverFile) cover=await uploadToStorage(selectedCoverFile,'cover');
-    if(selectedAudioFile) audio=await uploadToStorage(selectedAudioFile,'audio');
-    if(selectedVideoFile) video=await uploadToStorage(selectedVideoFile,'video');
-    const post={id:uid(),author_id:ME.id,artist,title,category:cat,genre, music_cat:genre, text, location:loc, tags, cover, image:cover, audio, video, is_short:isShort, is_ad:false, views:0, likes:0, created_at:Date.now(), status:'approved'};
-    const {error}=await sb.from('posts').insert(post);
-    if(error) throw error;
-    DB.posts.unshift(post); hideRing(); closeModal(); toast('Posted! 🔥','ok'); renderAll(); showBigNotif('Your post is live!','ok','POSTED','🚀');
-  }catch(e){ hideRing(); toast(e.message||'Upload failed','bad'); }
-}
-function openPost(id){
-  const p=findPost(id); if(!p) return; currentPostId=id;
-  const author=findProfile(p.author_id)||{name:p.artist||'TeamCrazy'};
-  p.views=(p.views||0)+1; sb.from('posts').update({views:p.views}).eq('id',id);
-  if(p.category==='🎵 Audio' || p.audio) return playPost(id);
-  if(p.category==='🎬 Video' || p.video) return openVideoPlayer(p);
-  openModal(esc(p.title||'Post'),`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><img src="${esc(getAvatar(author))}" style="width:40px;height:40px;border-radius:50%;object-fit:cover"><div><b>${esc(getDisplayName(author))}</b><div style="font-size:11px;color:var(--txt-2)">${timeAgo(p.created_at)} • 👁 ${fmt(p.views)}</div></div></div>
-  ${p.cover?`<img src="${esc(p.cover)}" style="width:100%;border-radius:12px;margin-bottom:10px">`:''}
-  ${p.video?`<video src="${esc(p.video)}" controls style="width:100%;border-radius:12px;margin-bottom:10px"></video>`:''}
-  ${p.category==='📊 Poll' ? renderPoll(p) : ''}
-  <p style="font-size:14px;line-height:1.6;white-space:pre-wrap">${esc(p.text||'')}</p>
-  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="pill-btn" onclick="quickLike('${p.id}')">❤️ Like</button><button class="pill-btn" onclick="sharePost('${p.id}')">↗ Share</button><button class="pill-btn" onclick="reportPost('${p.id}')">🚩 Report</button></div>
-  <div style="margin-top:16px"><b>💬 Comments</b><div id="commentsBox" style="margin-top:10px"></div><div style="display:flex;gap:8px;margin-top:10px"><input id="commentInput" placeholder="Write a comment..." style="flex:1;padding:11px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--txt)"><button class="pill-btn gold" onclick="addComment('${p.id}')">Send</button></div></div>`);
-  loadComments(id);
-}
-async function loadComments(postId){
-  const {data}=await sb.from('comments').select('*').eq('post_id',postId).order('created_at',{ascending:true});
-  const list=data||[]; DB.comments=DB.comments.filter(c=>c.post_id!==postId).concat(list);
-  const box=$('#commentsBox'); if(!box) return;
-  if(!list.length) box.innerHTML=`<div class="empty-state">No comments yet. Be first!</div>`;
-  else box.innerHTML=list.map(c=>{ const a=findProfile(c.author_id)||{name:c.author_name||'User'}; return `<div class="comment-item"><div class="comment-ava">${a.avatar?`<img src="${esc(a.avatar)}">`:esc((a.name||'U')[0])}</div><div class="comment-box"><div class="comment-author">${esc(a.name||'User')}</div><div class="comment-text">${esc(c.text||'')}</div><div class="comment-actions"><span onclick="likeComment('${c.id}')">❤️ ${fmt(c.likes||0)}</span><span onclick="reportPost('${postId}')">🚩 Report</span><span>${timeAgo(c.created_at)}</span></div></div></div>`; }).join('');
-}
-async function addComment(postId){
-  const inp=$('#commentInput'); const text=inp.value.trim(); if(!text) return;
-  if(!ME || ME.id==='guest') return toast('Login to comment','bad');
-  const {error}=await sb.from('comments').insert({id:uid(),post_id:postId,author_id:ME.id,author_name:getDisplayName(ME_PROFILE),text,likes:0,created_at:Date.now()});
-  if(error) return toast(error.message,'bad');
-  inp.value=''; await loadComments(postId); toast('Comment posted!','ok');
-  const p=findPost(postId); if(p && p.author_id!==ME.id) await sb.from('notifications').insert({id:uid(),to_id:p.author_id,title:'New Comment',body:`${getDisplayName(ME_PROFILE)} commented: ${text.slice(0,60)}`,created_at:Date.now(),read:false});
-}
-async function likeComment(id){ toast('Liked ❤️','ok'); }
-function openPostMenu(id){
-  const p=findPost(id); if(!p) return;
-  const isMine=p.author_id===ME?.id;
-  openModal('Post Options',`<div style="display:flex;flex-direction:column;gap:8px">
-  <button class="auth-btn btn-gold" onclick="sharePost('${id}')">↗ Share Post</button>
-  <button class="auth-btn btn-primary" onclick="closeModal();openPost('${id}')">💬 View Comments</button>
-  <button class="auth-btn" style="background:var(--card);border:1px solid var(--line)" onclick="reportPost('${id}')">🚩 Report Post</button>
-  ${isMine?`<button class="auth-btn" style="background:#ef4444;color:#fff" onclick="deletePost('${id}')">🗑️ Delete My Post</button>`:''}
-  ${isAdmin(ME_PROFILE)?`<button class="auth-btn" style="background:#ef4444;color:#fff" onclick="adminDeletePost('${id}')">🛡️ Admin Delete</button>`:''}
-  </div>`);
-}
-async function deletePost(id){ if(!confirm('Delete this post?')) return; const {error}=await sb.from('posts').delete().eq('id',id); if(error) return toast(error.message,'bad'); DB.posts=DB.posts.filter(p=>p.id!==id); closeModal(); toast('Deleted','ok'); renderAll(); }
-async function adminDeletePost(id){ await deletePost(id); }
-function sharePost(id){
-  const p=findPost(id); const url='https://manricoh7-del.github.io/TeamCrazy-265/?post='+id; const txt=`🔥 ${p?.title||'TeamCrazy'} by ${p?.artist||'TeamCrazy'} - Stream it now!`;
-  if(navigator.share){ navigator.share({title:txt,text:txt,url}).catch(()=>{}); } else { navigator.clipboard.writeText(txt+' '+url); toast('Link copied! Share anywhere.','ok'); }
-}
-async function quickLike(id){ const p=findPost(id); if(!p) return; p.likes=(p.likes||0)+1; sb.from('posts').update({likes:p.likes}).eq('id',id); toast('Liked ❤️','ok'); renderAll(); }
-function showReactPopup(e,id){ const el=$('#react-'+id); if(!el) return; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2500); }
-async function doReact(id,emoji){ const p=findPost(id); if(!p) return; p.likes=(p.likes||0)+1; sb.from('posts').update({likes:p.likes}).eq('id',id); toast('Reacted '+emoji,'ok'); renderAll(); }
-function reportPost(id){
-  openModal('🚩 Report',`<p style="font-size:13px;color:var(--txt-2);margin-bottom:10px">Why are you reporting this? Our team will review.</p>
-  <div class="form-group"><select id="reportReason"><option>Spam</option><option>Hate Speech</option><option>Stolen Music / Copyright</option><option>Nudity / Sexual</option><option>Violence</option><option>Other</option></select></div>
-  <div class="form-group"><textarea id="reportText" rows="3" placeholder="Tell us more (optional)"></textarea></div>
-  <button class="auth-btn btn-gold" onclick="submitReport('${id}')">Submit Report</button>`);
-}
-async function submitReport(postId){
-  const reason=$('#reportReason').value; const text=$('#reportText').value;
-  const {error}=await sb.from('reports').insert({id:uid(),post_id:postId,reporter_id:ME?.id,reporter_name:getDisplayName(ME_PROFILE),reason,text,created_at:Date.now(),status:'pending'});
-  if(error){ closeModal(); toast('Report sent to Admin (local)','ok'); return; }
-  closeModal(); toast('Report sent. Admin will review.','ok');
-  await sb.from('notifications').insert({id:uid(),to_id:OWNER_ID,title:'New Report',body:`Report: ${reason} on post ${postId}`,created_at:Date.now(),read:false});
-}function playPost(id){
-  const p=findPost(id); if(!p) return;
-  currentTrack=p; currentTrackList=DB.posts.filter(x=>x.category==='🎵 Audio'||x.category==='🎬 Video'||x.audio||x.video); currentTrackIndex=currentTrackList.findIndex(x=>x.id===id);
-  p.views=(p.views||0)+1; sb.from('posts').update({views:p.views}).eq('id',id).catch(()=>{});
-  if(p.author_id!==ME?.id){ addTMCView(p.author_id,1); }
-  if(p.video && !p.audio){ openVideoPlayer(p); return; }
-  openAudioPlayer(p);
-}
-async function addTMCView(artistId,count){
-  const prof=findProfile(artistId); if(!prof) return;
-  const newViews=Number(prof.tmc_views||0)+count;
-  await sb.from('profiles').update({tmc_views:newViews,estimated_earned:newViews*PAYOUT_RATE}).eq('id',artistId).catch(()=>{});
-  prof.tmc_views=newViews;
-}
-function openVideoPlayer(p){
-  if(!p) return;
-  currentVideoPost=p; $('#vpVideo').src=p.video||''; $('#vpTitle').textContent=p.title||''; $('#vpArtist').textContent=(p.artist||'TeamCrazy')+' • '+fmt(p.views||0)+' views';
-  $('#vpActions').innerHTML=`<button class="pill-btn gold" onclick="quickLike('${p.id}')">❤️ Like</button><button class="pill-btn" onclick="sharePost('${p.id}')">↗ Share</button><button class="pill-btn" onclick="openPost('${p.id}')">💬 Comments</button>`;
-  $('#videoPlayerModal').classList.add('show'); $('#vpVideo').play().catch(()=>{});
-}
-function closeVideoPlayer(){ const v=$('#vpVideo'); v.pause(); v.src=''; $('#videoPlayerModal').classList.remove('show'); }
-function openAudioPlayer(p){
-  if(!p) return;
-  currentAudioPost=p; const a=$('#globalAudio'); a.src=p.audio||p.video||''; a.play().then(()=>{isPlaying=true; updatePlayButtons();}).catch(()=>{});
-  $('#apCover').src=p.cover||p.image||LOGO_URL; $('#apTitle').textContent=p.title||''; $('#apArtist').textContent=p.artist||'TeamCrazy';
-  $('#apActions').innerHTML=`<button class="ap-action" onclick="quickLike('${p.id}')">❤️ Like</button><button class="ap-action" onclick="sharePost('${p.id}')">↗ Share</button><button class="ap-action" onclick="toggleSave('${p.id}')">🔖 Save</button><button class="ap-action" onclick="closeAudioPlayer();openPost('${p.id}')">💬 Comments</button>`;
-  $('#audioPlayerModal').classList.add('show'); showPlayerBar(p);
-}
-function closeAudioPlayer(){ $('#audioPlayerModal').classList.remove('show'); }
-function minimizeAudioPlayer(){ $('#audioPlayerModal').classList.remove('show'); if(currentAudioPost) showPlayerBar(currentAudioPost); }
-function showPlayerBar(p){
-  $('#playerBar').classList.add('show'); $('#pbCover').src=p.cover||p.image||LOGO_URL; $('#pbTitle').textContent=p.title||''; $('#pbArtist').textContent=p.artist||'TeamCrazy'; updatePlayButtons();
-}
-function closePlayerBar(){ $('#playerBar').classList.remove('show'); const a=$('#globalAudio'); a.pause(); isPlaying=false; updatePlayButtons(); }
-function updatePlayButtons(){ const ic=isPlaying?'⏸':'▶'; const b1=$('#pbPlayBtn'); if(b1) b1.textContent=ic; const b2=$('#apPlayBtn'); if(b2) b2.textContent=ic; }
-function togglePlayPause(){ const a=$('#globalAudio'); if(!a.src) return; if(a.paused){ a.play(); isPlaying=true; } else { a.pause(); isPlaying=false; } updatePlayButtons(); }
-function nextTrack(){ if(!currentTrackList.length) return; currentTrackIndex=(currentTrackIndex+1)%currentTrackList.length; playPost(currentTrackList[currentTrackIndex].id); }
-function prevTrack(){ if(!currentTrackList.length) return; currentTrackIndex=(currentTrackIndex-1+currentTrackList.length)%currentTrackList.length; playPost(currentTrackList[currentTrackIndex].id); }
-const _ga=$('#globalAudio');
-if(_ga){
-_ga.addEventListener('timeupdate',()=>{ if(!_ga.duration) return; const pct=(_ga.currentTime/_ga.duration)*100; const s1=$('#pbSeek'); if(s1) s1.value=pct; const s2=$('#apSeek'); if(s2) s2.value=pct; const c=$('#apCur'); if(c) c.textContent=fmtTime(_ga.currentTime); const d=$('#apDur'); if(d) d.textContent=fmtTime(_ga.duration); });
-_ga.addEventListener('ended',()=>{ nextTrack(); });
-}
-function fmtTime(s){ if(!s||isNaN(s)) return '0:00'; const m=Math.floor(s/60); const sec=Math.floor(s%60); return m+':'+String(sec).padStart(2,'0'); }
-const _pbSeek=$('#pbSeek'); if(_pbSeek) _pbSeek.addEventListener('input',e=>{ if(_ga.duration) _ga.currentTime=(_ga.duration*e.target.value/100); });
-const _apSeek=$('#apSeek'); if(_apSeek) _apSeek.addEventListener('input',e=>{ if(_ga.duration) _ga.currentTime=(_ga.duration*e.target.value/100); });
-function openProfile(id){
-  const prof=findProfile(id); if(!prof) return toast('Profile not found','bad');
-  currentProfileView=prof; const isMe=prof.id===ME?.id;
-  const posts=DB.posts.filter(p=>p.author_id===prof.id);
-  openModal(getDisplayName(prof),`<div style="text-align:center"><img src="${esc(getAvatar(prof))}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)"><div style="font-weight:900;font-size:16px;margin-top:8px">${esc(getDisplayName(prof))} ${prof.is_verified?'<span class="vbadge">✓</span>':''}</div><div style="font-size:12px;color:var(--txt-2)">${esc(prof.role||'fan')} • ${fmt(prof.followers||0)} followers • ${fmt(posts.length)} posts</div><p style="font-size:12px;color:var(--txt-2);margin-top:6px">${esc(prof.bio||'')}</p></div>
-  <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">${isMe?'':`<button class="pill-btn gold" onclick="followUser('${prof.id}')">➕ Follow</button><button class="pill-btn" onclick="closeModal();openDM('${prof.id}')">💬 Message</button>`}<button class="pill-btn" onclick="closeModal();openCashOut()">💰 Earnings</button></div>
-  <div style="margin-top:14px">${posts.length?posts.slice(0,10).map(p=>`<div class="music-row" onclick="closeModal();openPost('${p.id}')"><img class="music-thumb" src="${esc(p.cover||p.image||LOGO_URL)}"><div class="music-meta"><div class="music-title">${esc(p.title||'')}</div><div class="music-stats">${fmt(p.views||0)} views</div></div></div>`).join(''):'<div class="empty-state">No posts yet</div>'}</div>`);
-}
-function openInbox(){
-  const myMsgs=DB.messages.filter(m=>m.to_id===ME?.id||m.from_id===ME?.id);
-  const threads={}; myMsgs.forEach(m=>{ const tid=m.thread_id||m.from_id+'_'+m.to_id; if(!threads[tid]) threads[tid]=[]; threads[tid].push(m); });
-  const list=Object.entries(threads).map(([tid,arr])=>{ const last=arr.sort((a,b)=>(b.created_at||0)-(a.created_at||0))[0]; const otherId=last.from_id===ME?.id?last.to_id:last.from_id; const other=findProfile(otherId)||{name:last.from_name||last.to_name||'User'}; return {tid,last,other}; });
-  let h=`<div style="display:flex;gap:8px;margin-bottom:12px"><button class="pill-btn gold" onclick="openContactOwner()">📞 Contact Owner</button><button class="pill-btn" onclick="openNewMessage()">✉️ New Message</button></div>`;
-  if(!list.length) h+=`<div class="empty-state"><div class="big">💬</div>No messages yet. Contact Owner or message an artist.</div>`;
-  else h+=list.map(t=>`<div class="msg-thread ${!t.last.read && t.last.to_id===ME?.id?'unread':''}" onclick="openThread('${t.tid}')"><b>${esc(getDisplayName(t.other))}</b><div style="font-size:12px;color:var(--txt-2)">${esc((t.last.body||'').slice(0,80))}</div><div style="font-size:11px;color:var(--txt-2)">${timeAgo(t.last.created_at)}</div></div>`).join('');
-  openModal('💬 Messages',h);
-}
-function openThread(tid){
-  currentThreadId=tid; const msgs=DB.messages.filter(m=>m.thread_id===tid).sort((a,b)=>(a.created_at||0)-(b.created_at||0));
-  const otherId=msgs.length?(msgs[0].from_id===ME?.id?msgs[0].to_id:msgs[0].from_id):'';
-  const other=findProfile(otherId)||{name:'User'};
-  openModal('💬 '+getDisplayName(other),`<div id="threadBox" style="max-height:300px;overflow-y:auto;margin-bottom:10px">${msgs.map(m=>`<div class="msg-bubble ${m.from_id===ME?.id?'me':'them'}">${esc(m.body||'')}</div>`).join('')||'<div class="empty-state">Start chatting</div>'}</div>
-  <div style="display:flex;gap:8px"><input id="threadInput" placeholder="Type message..." style="flex:1;padding:11px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--txt)"><button class="pill-btn gold" onclick="sendThreadMsg('${tid}','${otherId}')">Send</button></div>`);
-  msgs.filter(m=>m.to_id===ME?.id && !m.read).forEach(async m=>{ await sb.from('messages').update({read:true}).eq('id',m.id).catch(()=>{}); m.read=true; });
-  updateBadges();
-}
-async function sendThreadMsg(tid,otherId){
-  const inp=$('#threadInput'); const body=inp.value.trim(); if(!body) return;
-  const msg={id:uid(),thread_id:tid,from_id:ME.id,from_name:getDisplayName(ME_PROFILE),to_id:otherId,to_name:'',body,type:'dm',read:false,created_at:Date.now()};
-  const {error}=await sb.from('messages').insert(msg); if(error) return toast(error.message,'bad');
-  DB.messages.push(msg); inp.value=''; openThread(tid);
-}
-function openNewMessage(){
-  openModal('✉️ New Message',`<div class="form-group"><label>To</label><select id="msgTo">${DB.profiles.slice(0,100).map(p=>`<option value="${p.id}">${esc(getDisplayName(p))} (${esc(p.role||'fan')})</option>`).join('')}</select></div><div class="form-group"><label>Message</label><textarea id="msgBody" rows="4" placeholder="Write your message..."></textarea></div><button class="auth-btn btn-gold" onclick="sendNewMessage()">Send Message</button>`);
-}
-async function sendNewMessage(){
-  const toId=$('#msgTo').value; const body=$('#msgBody').value.trim(); if(!body) return toast('Write message','bad');
-  const tid=[ME.id,toId].sort().join('_');
-  const {error}=await sb.from('messages').insert({id:uid(),thread_id:tid,from_id:ME.id,from_name:getDisplayName(ME_PROFILE),to_id:toId,body,type:'dm',read:false,created_at:Date.now()});
-  if(error) return toast(error.message,'bad'); closeModal(); toast('Message sent!','ok'); await loadAll(); renderAll();
-}
-function openDM(userId){ const tid=[ME.id,userId].sort().join('_'); openThread(tid); }
-function openContactOwner(){
-  openModal('📞 Contact Owner - J Ricoh',`<p style="font-size:13px;color:var(--txt-2)">Message the Owner directly. For payouts, boosts, reports, or help.</p>
-  <div class="form-group"><label>Subject</label><select id="contactSubject"><option>Cash Out / Payout</option><option>Boost / Promotion</option><option>Report / Problem</option><option>Verification</option><option>Other</option></select></div>
-  <div class="form-group"><label>Message</label><textarea id="contactBody" rows="4" placeholder="Write your message to Owner..."></textarea></div>
-  <button class="auth-btn btn-gold" onclick="sendContactOwner()">Send to Owner</button>
-  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pill-btn" onclick="window.open('https://wa.me/265995151000','_blank')">📱 WhatsApp Owner</button><button class="pill-btn" onclick="window.open('${OWNER_FB}','_blank')">📘 Facebook</button><button class="pill-btn" onclick="window.open('${OWNER_IG}','_blank')">📸 Instagram</button></div>`);
-}
-async function sendContactOwner(){
-  const subj=$('#contactSubject').value; const body=$('#contactBody').value.trim(); if(!body) return toast('Write message','bad');
-  const tid='owner_'+ME.id;
-  const {error}=await sb.from('messages').insert({id:uid(),thread_id:tid,from_id:ME.id,from_name:getDisplayName(ME_PROFILE),to_id:OWNER_ID,to_name:'J Ricoh - Owner',subject:subj,body,type:'contact',read:false,created_at:Date.now()});
-  if(error) return toast(error.message,'bad'); closeModal(); toast('Sent to Owner! He will reply soon.','ok'); await loadAll(); renderAll();
-}
-function openNotifInbox(){
-  const list=DB.notifs.filter(n=>n.to_id===ME?.id).sort((a,b)=>(b.created_at||0)-(a.created_at||0));
-  if(!list.length) return openModal('🔔 Notifications','<div class="empty-state"><div class="big">🔔</div>No notifications yet.</div>');
-  openModal('🔔 Notifications',`<div style="text-align:right;margin-bottom:8px"><button class="pill-btn" onclick="markAllNotifRead()">Mark all read</button></div>`+list.slice(0,50).map(n=>`<div class="msg-thread" onclick="markNotifRead('${n.id}')"><b>${esc(n.title||'Notification')}</b><div style="font-size:12px;color:var(--txt-2)">${esc(n.body||'')}</div><div style="font-size:11px;color:var(--txt-2)">${timeAgo(n.created_at)}</div></div>`).join(''));
-}
-async function markNotifRead(id){ await sb.from('notifications').update({read:true}).eq('id',id).catch(()=>{}); const n=DB.notifs.find(x=>x.id===id); if(n) n.read=true; updateBadges(); closeModal(); }function openFBMenu(){
-  const p=ME_PROFILE||{name:'Guest'};
-  const isO=isOwner(p), isA=isAdmin(p);
-  $('#fbMenuContent').innerHTML=`
-  <div style="display:flex;align-items:center;gap:12px;padding:6px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px"><img src="${esc(getAvatar(p))}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)"><div style="flex:1"><b>${esc(getDisplayName(p))}</b><div style="font-size:12px;color:var(--fb-menu-sub)">${esc(p.email||'')} • ${esc(p.role||'fan')}</div></div><button onclick="closeFBMenu()" style="font-size:20px">✕</button></div>
-  <div class="fb-row" onclick="closeFBMenu();goSection('profile')"><div class="fb-ic">👤</div><span>My Profile</span></div>
-  <div class="fb-row" onclick="closeFBMenu();openCreatePost()"><div class="fb-ic">📝</div><span>Create Post</span></div>
-  <div class="fb-row" onclick="closeFBMenu();openCashOut()"><div class="fb-ic">💰</div><span>Cash Out • ${fmtMoney(calcEstimatedEarned(p))}</span></div>
-  <div class="fb-row" onclick="closeFBMenu();openInbox()"><div class="fb-ic">💬</div><span>Messages</span></div>
-  <div class="fb-row" onclick="closeFBMenu();openNotifInbox()"><div class="fb-ic">🔔</div><span>Notifications</span></div>
-  <div class="fb-row" onclick="closeFBMenu();openContactOwner()"><div class="fb-ic">📞</div><span>Contact Owner</span></div>
-  <div class="fb-row" onclick="closeFBMenu();goSection('leaderboard')"><div class="fb-ic">🏆</div><span>Top Fans</span></div>
-  <div class="fb-row" onclick="closeFBMenu();openMyStats()"><div class="fb-ic">📊</div><span>My Stats</span></div>
-  <div class="fb-row" onclick="closeFBMenu();openAbout()"><div class="fb-ic">ℹ️</div><span>About</span></div>
-  ${isA?`<div class="fb-row" onclick="closeFBMenu();openAdmin()"><div class="fb-ic">🛡️</div><span>Admin Panel</span></div>`:''}
-  ${isO?`<div class="fb-row" onclick="closeFBMenu();openOwnerPayouts()"><div class="fb-ic">💰</div><span>Owner • Payout Requests (${DB.withdraws.filter(w=>w.status==='pending').length} pending)</span></div>`:''}
-  ${isO?`<div class="fb-row" onclick="closeFBMenu();openPushArtist()"><div class="fb-ic">📌</div><span>Owner • Push Artist</span></div>`:''}
-  <div class="fb-row" onclick="closeFBMenu();openPayoutSettings()"><div class="fb-ic">🏦</div><span>Payout Settings</span></div>
-  <div class="fb-row" onclick="toggleTheme();closeFBMenu()"><div class="fb-ic">🌙</div><span>Toggle Theme</span></div>
-  <div class="fb-row" onclick="shareTo('whatsapp')"><div class="fb-ic">📱</div><span>Share App on WhatsApp</span></div>
-  <div class="fb-row" onclick="closeFBMenu();doLogout()"><div class="fb-ic">🚪</div><span>Logout</span></div>
-  <div style="text-align:center;font-size:11px;color:var(--fb-menu-sub);margin-top:10px">TeamCrazy Media v${APP_VERSION} • Stream iT. iT Stream You.</div>`;
-  $('#fbMenu').classList.add('show');
-}
-function closeFBMenu(){ $('#fbMenu').classList.remove('show'); }
-function openAdmin(){
-  if(!isAdmin(ME_PROFILE)) return toast('Admins only','bad');
-  const pendingPayouts=DB.withdraws.filter(w=>w.status==='pending').length;
-  const adminsCount=DB.profiles.filter(p=>p.role==='admin'||p.role==='owner').length;
-  const artistsCount=DB.profiles.filter(p=>p.role==='artist').length;
-  const fansCount=DB.profiles.filter(p=>p.role==='fan'||!p.role).length;
-  openModal('🛡️ Admin Panel',`
-  <div class="kpi-grid"><div class="kpi gold"><b>${fmt(DB.posts.length)}</b><span>Total Posts</span></div><div class="kpi"><b>${fmt(DB.profiles.length)}</b><span>Total Members</span></div><div class="kpi"><b>${fmt(adminsCount)}</b><span>🛡️ Admins</span></div><div class="kpi"><b>${fmt(artistsCount)}</b><span>🎤 Artists</span></div><div class="kpi"><b>${fmt(fansCount)}</b><span>🎧 Fans</span></div><div class="kpi green"><b>${fmtMoney(DB.withdraws.filter(w=>w.status==='approved').reduce((a,b)=>a+Number(b.amount||0),0))}</b><span>Total Paid Out</span></div><div class="kpi"><b>${pendingPayouts}</b><span>Pending Payouts</span></div></div>
-  <div class="admin-tab"><button class="active" onclick="openAdmin()">Overview</button><button onclick="openOwnerPayouts()">💰 Payouts (${pendingPayouts})</button><button onclick="openPushArtist()">📌 Push</button><button onclick="openAdminUsers()">👥 Members</button><button onclick="openAdminPosts()">📝 Posts</button></div>
-  <div style="margin-top:12px"><b style="font-size:13px">Recent Posts</b>${DB.posts.slice(0,8).map(p=>`<div class="payout-row"><span><b>${esc((p.title||'').slice(0,35))}</b><br><small>${esc(p.artist||'')} • ${fmt(p.views||0)} views</small></span><button class="pill-btn red" onclick="deletePost('${p.id}')">Delete</button></div>`).join('')}</div>
-  <div style="margin-top:14px"><b style="font-size:13px">Recent Users</b>${DB.profiles.slice(0,8).map(u=>`<div class="payout-row"><span><b>${esc(getDisplayName(u))}</b><br><small>${esc(u.email||'')} • ${esc(u.role||'fan')} • ${fmt(u.tmc_views||0)} views</small></span><span>${fmtMoney(calcEstimatedEarned(u))}</span></div>`).join('')}</div>`);
-}
-function openAdminUsers(filter){
-  filter = filter || window._membersFilter || 'all';
-  window._membersFilter = filter;
-  const admins = DB.profiles.filter(p=>p.role==='admin' || p.role==='owner');
-  const artists = DB.profiles.filter(p=>p.role==='artist');
-  const fans = DB.profiles.filter(p=>p.role==='fan' || !p.role);
-  const owners = DB.profiles.filter(p=>p.role==='owner');
-  let list = DB.profiles;
-  if(filter==='admin') list = admins;
-  if(filter==='artist') list = artists;
-  if(filter==='fan') list = fans;
-  if(filter==='owner') list = owners;
-  openModal('👥 All Members - Total: '+DB.profiles.length,`
-  <div class="kpi-grid">
-    <div class="kpi gold"><b>${fmt(DB.profiles.length)}</b><span>Total Members</span></div>
-    <div class="kpi"><b>${fmt(owners.length)}</b><span>👑 Owners</span></div>
-    <div class="kpi"><b>${fmt(admins.length)}</b><span>🛡️ Admins</span></div>
-    <div class="kpi"><b>${fmt(artists.length)}</b><span>🎤 Artists</span></div>
-    <div class="kpi"><b>${fmt(fans.length)}</b><span>🎧 Fans / Audience</span></div>
-    <div class="kpi green"><b>${fmt(DB.profiles.filter(p=>p.is_verified).length)}</b><span>✅ Verified</span></div>
-  </div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
-    <button class="pill-btn ${filter==='all'?'gold':''}" onclick="openAdminUsers('all')">All (${DB.profiles.length})</button>
-    <button class="pill-btn ${filter==='owner'?'gold':''}" onclick="openAdminUsers('owner')">👑 Owner (${owners.length})</button>
-    <button class="pill-btn ${filter==='admin'?'gold':''}" onclick="openAdminUsers('admin')">🛡️ Admin (${admins.length})</button>
-    <button class="pill-btn ${filter==='artist'?'gold':''}" onclick="openAdminUsers('artist')">🎤 Artist (${artists.length})</button>
-    <button class="pill-btn ${filter==='fan'?'gold':''}" onclick="openAdminUsers('fan')">🎧 Fan (${fans.length})</button>
-  </div>
-  <div style="margin-bottom:8px"><input placeholder="🔍 Search member by name or email..." oninput="filterMembersList(this.value)" style="width:100%;padding:11px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--txt)"></div>
-  <div id="membersList">${list.map(u=>`<div class="payout-row"><span><b>${esc(getDisplayName(u))}</b><br><small>${esc(u.email||'')} • ${esc(u.role||'fan')} • ${fmt(u.tmc_views||0)} TMC views • ${fmtMoney(calcEstimatedEarned(u))}</small></span><button class="pill-btn" onclick="openProfile('${u.id}')">View</button></div>`).join('') || '<div class="empty-state">No members in this group yet</div>'}</div>`);
-}
-function filterMembersList(q){
-  q=(q||'').toLowerCase();
-  const list = DB.profiles.filter(p=> (window._membersFilter==='all' || p.role===window._membersFilter || (window._membersFilter==='fan' && !p.role) || (window._membersFilter==='admin' && (p.role==='admin'||p.role==='owner'))) && ((p.name||'').toLowerCase().includes(q) || (p.email||'').toLowerCase().includes(q)));
-  const el=document.getElementById('membersList');
-  if(el) el.innerHTML = list.map(u=>`<div class="payout-row"><span><b>${esc(getDisplayName(u))}</b><br><small>${esc(u.email||'')} • ${esc(u.role||'fan')} • ${fmt(u.tmc_views||0)} TMC views</small></span><button class="pill-btn" onclick="openProfile('${u.id}')">View</button></div>`).join('') || '<div class="empty-state">No match</div>';
-}
-function openAdminPosts(){
-  openModal('📝 All Posts',DB.posts.slice(0,50).map(p=>`<div class="payout-row"><span><b>${esc((p.title||'').slice(0,40))}</b><br><small>${esc(p.artist||'')} • ${fmt(p.views||0)} views • ${timeAgo(p.created_at)}</small></span><button class="pill-btn red" onclick="deletePost('${p.id}')">Delete</button></div>`).join('')||'<div class="empty-state">No posts</div>');
-}
-function doInstall(){ if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{ deferredPrompt=null; const ip=$('#installPrompt'); if(ip) ip.style.display='none'; }); } else toast('Use browser menu > Add to Home Screen','gold'); }
-function dismissInstall(){ const ip=$('#installPrompt'); if(ip) ip.style.display='none'; }
-window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; const ip=$('#installPrompt'); if(ip) ip.classList.add('show'); });
-window.addEventListener('load',async ()=>{
-  try{ const savedTheme=loadLocal('tc_theme','dark'); setTheme(savedTheme); }catch(e){}
-  let pct=0;
-  const iv=setInterval(()=>{ pct+=20; if(pct>=100){ pct=100; clearInterval(iv); } try{ const f=document.getElementById('splashBarFill'); if(f) f.style.width=pct+'%'; const pc=document.getElementById('splashPct'); if(pc) pc.textContent=Math.round(pct)+'%'; }catch(e){} },150);
-  setTimeout(()=>{ try{ const s=document.getElementById('splash'); if(s) s.classList.add('hide'); }catch(e){} },1400);
-  try{ await checkSession(); }catch(e){ try{ const s=document.getElementById('splash'); if(s) s.classList.add('hide'); const a=document.getElementById('auth'); if(a) a.classList.add('show'); }catch(e2){} }
-  setTimeout(()=>{ try{ const s=document.getElementById('splash'); if(s) s.classList.add('hide'); }catch(e){} },2500);
+    const {data} = await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(10);
+    if(data) posts = data;
+  }catch(e){ posts = []; }
+  let html = '';
+  if(posts.length === 0){
+    html = `<div class="card"><b>🔥 No posts yet</b><p style="color:#aaa;margin-top:6px;font-size:14px">Be first to post! Use box below. Real posts from Supabase will show here when you create them.</p></div>`;
+  } else {
+    posts.forEach(p=>{
+      html += `<div class="card" data-panel="post" data-state="up">
+        <div style="display:flex;gap:10px;align-items:center"><img class="avatar" src="${LOGO_URL}"><div><b>${p.username || 'TeamCrazy'}</b><br><span style="color:#888;font-size:12px">${new Date(p.created_at).toLocaleString()}</span></div></div>
+        <p style="margin:10px 0">${p.content || p.caption || ''}</p>
+        ${p.image_url ? `<img src="${p.image_url}" style="width:100%;border-radius:12px">` : ''}
+        <div class="post-actions"><button onclick="this.classList.toggle('liked');this.innerText=this.classList.contains('liked')?'❤️ Liked':'🤍 Like'">🤍 Like</button><button onclick="alert('Comment box below - type and send')">💬 Comment</button><button onclick="alert('Shared!')">↗️ Share</button></div>
+      </div>`;
+    });
+  }
+  feed.insertAdjacentHTML('beforeend', html);
+  // Create Post Box - at top of feed
+  const createBox = `<div class="post-box" data-panel="create-post" data-state="up">
+    <div style="display:flex;gap:10px"><img class="avatar" src="${LOGO_URL}"><input id="newPostText" placeholder="What's happening in TeamCrazy?"></div>
+    <button class="btn-yellow" style="width:100%;margin-top:10px;padding:12px" onclick="createPost()">📤 Post</button>
+  </div>`;
+  feed.insertAdjacentHTML('afterbegin', createBox);
+  keepPanelState();
+};
+window.createPost = async function(){
+  const txt = document.getElementById('newPostText');
+  if(!txt || !txt.value.trim()){ alert('Type something first'); return; }
+  const {data:{user}} = await supabaseClient.auth.getUser();
+  const {error} = await supabaseClient.from('posts').insert([{content: txt.value.trim(), username: user ? user.email.split('@')[0] : 'guest'}]);
+  if(error){ alert('Post saved locally - table check needed: '+error.message); txt.value=''; return; }
+  alert('✅ Posted!');
+  txt.value='';
+  location.reload();
+};
+</script><style>
+.music-card{display:flex;gap:12px;align-items:center;background:#141414;border:1px solid #222;border-radius:16px;margin:10px 14px;padding:12px}
+.music-cover{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#222}
+.play-btn{width:44px;height:44px;border-radius:50%;background:#FFD700;color:#000;font-size:18px;flex-shrink:0}
+</style>
+<script>
+window.loadMusic = async function(){
+  const feed = document.querySelector('[data-panel="home-feed"]');
+  if(!feed) return;
+  let tracks = [];
+  try{
+    const {data} = await supabaseClient.from('music').select('*').order('created_at',{ascending:false}).limit(10);
+    if(data) tracks = data;
+  }catch(e){ tracks = []; }
+  let html = `<div class="card" data-panel="music" data-state="up"><h3>🎵 Music - TeamCrazy</h3><p style="color:#888;font-size:13px;margin-top:4px">Stream iT. iT Stream You.</p></div>`;
+  if(tracks.length === 0){
+    html += `<div class="music-card"><img class="music-cover" src="${LOGO_URL}"><div style="flex:1"><b>Demo Track - Chobhebha Style</b><br><span style="color:#888;font-size:12px">TeamCrazy • Demo</span></div><button class="play-btn" onclick="alert('Music player - audio file will play here when you upload in Admin')">▶️</button></div>`;
+    html += `<div class="music-card"><img class="music-cover" src="${LOGO_URL}"><div style="flex:1"><b>Demo Track 2</b><br><span style="color:#888;font-size:12px">TeamCrazy • Demo</span></div><button class="play-btn" onclick="alert('Music player - coming in Admin upload')">▶️</button></div>`;
+  } else {
+    tracks.forEach(t=>{
+      html += `<div class="music-card"><img class="music-cover" src="${t.cover_url || LOGO_URL}"><div style="flex:1"><b>${t.title || 'Untitled'}</b><br><span style="color:#888;font-size:12px">${t.artist || 'TeamCrazy'}</span></div><button class="play-btn" onclick="playMusic('${t.audio_url || ''}')">▶️</button></div>`;
+    });
+  }
+  feed.insertAdjacentHTML('beforeend', html);
+  keepPanelState();
+};
+window.playMusic = function(url){
+  if(!url){ alert('No audio file yet - upload in Admin'); return; }
+  let a = document.getElementById('tcAudio');
+  if(!a){ a = document.createElement('audio'); a.id='tcAudio'; a.controls=true; a.style.cssText='position:fixed;bottom:70px;left:14px;right:14px;width:calc(100% - 28px);z-index:200'; document.body.appendChild(a); }
+  a.src = url; a.play();
+};
+// Auto load music after Part 3
+setTimeout(()=>{ if(window.loadMusic) window.loadMusic(); }, 800);
+</script><style>
+.video-card{background:#141414;border:1px solid #222;border-radius:16px;margin:10px 14px;overflow:hidden}
+.video-thumb{width:100%;height:200px;object-fit:cover;background:#222;display:flex;align-items:center;justify-content:center;font-size:50px}
+</style>
+<script>
+window.loadVideos = async function(){
+  const feed = document.querySelector('[data-panel="home-feed"]');
+  if(!feed) return;
+  let vids = [];
+  try{ const {data} = await supabaseClient.from('videos').select('*').order('created_at',{ascending:false}).limit(5); if(data) vids = data; }catch(e){}
+  let html = `<div class="card" data-panel="videos" data-state="up"><h3>🎬 Videos</h3></div>`;
+  if(vids.length===0){
+    html += `<div class="video-card"><div class="video-thumb">🎬</div><div style="padding:12px"><b>Demo Video - TeamCrazy</b><br><span style="color:#888;font-size:12px">Upload real videos in Admin</span><br><button class="btn-yellow" style="margin-top:10px;padding:10px 16px" onclick="alert('Video player - upload in Admin')">▶️ Watch</button></div></div>`;
+  } else {
+    vids.forEach(v=>{ html += `<div class="video-card"><div class="video-thumb">🎬</div><div style="padding:12px"><b>${v.title||'Video'}</b><br><button class="btn-yellow" style="margin-top:10px;padding:10px 16px" onclick="window.open('${v.video_url||''}','_blank')">▶️ Watch</button></div></div>`; });
+  }
+  feed.insertAdjacentHTML('beforeend', html); keepPanelState();
+};
+setTimeout(()=>{ if(window.loadVideos) window.loadVideos(); }, 1000);
+</script><script>
+window.loadNews = async function(){
+  const feed = document.querySelector('[data-panel="home-feed"]');
+  if(!feed) return;
+  let html = `<div class="card" data-panel="news" data-state="up"><h3>📰 News & Sports</h3>
+  <p style="margin:8px 0;color:#ddd">🔥 TeamCrazy Breaking: Malawi music is rising! Stay tuned for real news from Admin.</p>
+  <p style="color:#ddd">⚽ Sports: Local football updates coming - Admin will post here.</p></div>`;
+  feed.insertAdjacentHTML('beforeend', html); keepPanelState();
+};
+setTimeout(()=>{ if(window.loadNews) window.loadNews(); }, 1200);
+</script><script>
+window.loadPolls = function(){
+  const feed = document.querySelector('[data-panel="home-feed"]');
+  if(!feed) return;
+  let html = `<div class="card" data-panel="polls" data-state="up"><h3>📊 Poll - Vote!</h3>
+  <p style="margin:8px 0">Who is your favourite TeamCrazy artist?</p>
+  <button class="btn-dark" style="width:100%;margin-bottom:8px;padding:12px" onclick="votePoll(this,'Artist A')">Artist A - Vote</button>
+  <button class="btn-dark" style="width:100%;margin-bottom:8px;padding:12px" onclick="votePoll(this,'Artist B')">Artist B - Vote</button>
+  <button class="btn-dark" style="width:100%;padding:12px" onclick="votePoll(this,'Artist C')">Artist C - Vote</button>
+  <p id="pollResult" style="color:#FFD700;margin-top:8px;font-size:13px"></p></div>`;
+  feed.insertAdjacentHTML('beforeend', html); keepPanelState();
+};
+window.votePoll = function(btn, choice){
+  document.getElementById('pollResult').innerText = '✅ You voted for '+choice+' - Thanks!';
+  btn.style.background='#FFD700'; btn.style.color='#000';
+};
+setTimeout(()=>{ if(window.loadPolls) window.loadPolls(); }, 1400);
+</script><script>
+window.loadAdmin = function(){
+  const verified = localStorage.getItem('tc_owner_verified');
+  if(verified !== 'yes') return;
+  const feed = document.querySelector('[data-panel="home-feed"]');
+  if(!feed) return;
+  const name = localStorage.getItem('tc_owner_name') || 'Owner';
+  let html = `<div class="card" data-panel="admin" data-state="up" style="border:2px solid #FFD700"><h3>👑 Admin × Ownership - Welcome ${name}</h3>
+  <p style="color:#aaa;font-size:13px;margin:6px 0">You are verified Owner. Admin is UNLOCKED.</p>
+  <button class="btn-yellow" style="width:100%;padding:12px;margin-bottom:8px" onclick="alert('Admin: Upload Music / Video - use Supabase Storage or paste link')">📤 Upload Music / Video</button>
+  <button class="btn-dark" style="width:100%;padding:12px;margin-bottom:8px" onclick="alert('Admin: Manage Users - check Supabase Authentication')">👥 Manage Users</button>
+  <button class="btn-dark" style="width:100%;padding:12px" onclick="alert('Admin: Post News - use Create Post box at top')">📰 Post News</button></div>`;
+  feed.insertAdjacentHTML('afterbegin', html); keepPanelState();
+};
+setTimeout(()=>{ if(window.loadAdmin) window.loadAdmin(); }, 1600);
+</script><script>
+window.showProfile = async function(){
+  const {data:{user}} = await supabaseClient.auth.getUser();
+  if(!user){ alert('Login first'); return; }
+  alert('👤 Profile\nEmail: '+user.email+'\nOwner Verified: '+(localStorage.getItem('tc_owner_verified')==='yes'?'YES ✅':'NO - Complete Real Details'));
+};
+document.addEventListener('click', function(e){
+  if(e.target.closest('.bottom div:last-child')) window.showProfile();
 });
-try{ if(sb && sb.auth && sb.auth.onAuthStateChange){ sb.auth.onAuthStateChange(async (event,session)=>{ if(event==='SIGNED_IN' && session && session.user && !ME){ ME=session.user; await loadAll(); const a=document.getElementById('auth'); if(a) a.classList.remove('show'); const app=document.getElementById('app'); if(app) app.style.display='block'; renderAll(); } }); } }catch(e){}
-if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} }); }
+</script><script>
+document.addEventListener('click', function(e){
+  if(e.target.classList && e.target.classList.contains('search')){
+    const q = prompt('Search TeamCrazy:');
+    if(q) alert('Searching for: '+q+'\nResults will show from Posts / Music / Videos');
+  }
+});
+</script><script>
+window.checkNotifications = function(){
+  // Notifications placeholder - real push uses push.js + sw.js already in repo
+  console.log('Notifications ready - push.js active');
+};
+setTimeout(()=>{ window.checkNotifications(); }, 2000);
+</script><script>
+window.logoutApp = async function(){
+  await supabaseClient.auth.signOut();
+  localStorage.removeItem('tc_owner_verified');
+  location.reload();
+};
+// Add Logout button at end of feed
+setTimeout(()=>{
+  const feed = document.querySelector('[data-panel="home-feed"]');
+  if(feed){
+    feed.insertAdjacentHTML('beforeend', `<div class="card" style="text-align:center"><button class="btn-dark" style="width:100%;padding:12px" onclick="logoutApp()">🚪 Logout</button><p style="color:#666;font-size:12px;margin-top:8px">TeamCrazy Media - Stream iT. iT Stream You. - v1.0</p></div><div style="height:100px"></div>`);
+  }
+}, 1800);
 </script>
 </body>
 </html>
