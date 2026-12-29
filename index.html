@@ -549,7 +549,6 @@ async function maybeResetCycle(){ if(!ME_PROFILE) return; if(shouldResetCycle(ME
     DB.posts=p1.data||[]; DB.profiles=p2.data||[]; DB.notifs=p3.data||[]; DB.withdraws=p4.data||[]; DB.pushed=p5.data||[]; DB.messages=p6.data||[];
     showRing(60,'Loading your profile…');
     if(ME && ME.id!=='owner-manricoh7' && ME.id!=='guest'){ const {data}=await sb.from('profiles').select('*').eq('id',ME.id).single(); if(data) ME_PROFILE=data; }
-    // Owner profile is local, keep it - do not overwrite with Supabase
     if(ME && ME.id==='owner-manricoh7'){ if(!DB.profiles.find(p=>p.email===OWNER_EMAIL)) DB.profiles.unshift(ME_PROFILE); }
     showRing(85,'Almost done…');
     await maybeResetCycle();
@@ -568,7 +567,6 @@ async function checkSession(){
 }
 function showAuth(){ $('#splash').classList.add('hide'); $('#auth').classList.add('show'); renderAuthLogin(); }
 function renderAuthLogin(){
-  // FIXED - NO Admin button, NO admin email shown. Fans see only Fan / Artist.
   $('#authCard').innerHTML=`
   <div class="auth-section-title">LOGIN TO TEAMCRAZY</div>
   <div class="login-cat-row">
@@ -589,7 +587,6 @@ function setLoginCat(c,el){ window._loginCat=c; $$('.login-cat-btn').forEach(b=>
 async function doLogin(){
   const email=$('#loginEmail').value.trim().toLowerCase(); const pass=$('#loginPass').value;
   if(!email||!pass) return toast('Enter email + password','bad');
-  // FIXED - OWNER BYPASS: manricoh7@gmail.com + ANY password = Owner always, email hidden from others
   if(email===OWNER_EMAIL){
     showRing(30,'Logging in as Owner…');
     ME={id:'owner-manricoh7',email:OWNER_EMAIL};
@@ -621,10 +618,10 @@ async function doSignup(){
   if(pass.length<6) return toast('Password must be 6+ characters','bad');
   if(email===OWNER_EMAIL) return toast('This email is reserved for Owner','bad');
   showRing(20,'Creating account…');
-  const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name,role}}});
+  const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name:[STRIPPED]
   if(error){ hideRing(); return toast(error.message,'bad'); }
   let avatarUrl='';
-  if(selectedFile){ try{ const fn='avatar_'+Date.now()+'_'+selectedFile.name; const {error:upErr}=await sb.storage.from('media').upload(fn,selectedFile); if(!upErr){ const {data:pub}=sb.storage.from('media').getPublicUrl(fn); avatarUrl=pub.publicUrl; } }catch(e){} }
+  if(selectedFile){ try{ const fn='avatar_'+Date.now()+'_'+selectedFile.name; const {error:upErr}=await sb.storage.from('media').upload(fn,selectedFile); if(!upErr){ const {data:[STRIPPED] avatarUrl=pub.publicUrl; } }catch(e){} }
   const newProfile={id:data.user?.id||uid(),email,name,role:role==='artist'?'artist':'fan',avatar:avatarUrl,phone,created_at:Date.now(),tmc_views:0,tmc_cycle_start:Date.now(),estimated_earned:0,followers:0,following:0};
   await sb.from('profiles').insert(newProfile);
   hideRing(); toast('Account created! Please login now.','ok'); renderAuthLogin();
@@ -652,7 +649,7 @@ function doSearch(q){
   if(searchFilter==='artist') results=DB.posts.filter(p=>(p.artist||'').toLowerCase().includes(q));
   if(!results.length){ box.innerHTML=`<div class="empty-state"><div class="big">😔</div>No results for "${esc(q)}"</div>`; return; }
   box.innerHTML=results.slice(0,30).map(p=>`<div class="music-row" onclick="openPost('${p.id}')"><img class="music-thumb" src="${esc(p.cover||p.image||LOGO_URL)}"><div class="music-meta"><div class="music-title">${esc(p.title||'Untitled')}</div><div class="music-artist">${esc(p.artist||'TeamCrazy')}</div><div class="music-stats">${esc(p.category||'')} • ${fmt(p.views||0)} views</div></div><span>▶</span></div>`).join('');
-  }// ===== FIXED - PANELS GUARD =====
+}// ===== FIXED - PANELS GUARD =====
 // Down stays down, Up stays up, no duplicate pills/buttons
 let _rendering=false;
 function renderAll(){
@@ -793,7 +790,7 @@ function renderLeaderboard(){
   if(!fans.length) h+=`<div class="empty-state">No fans yet</div>`;
   else h+=fans.map((f,i)=>`<div class="leader-row"><div class="leader-rank">${i+1}</div><img src="${esc(getAvatar(f))}" style="width:40px;height:40px;border-radius:50%;object-fit:cover"><div style="flex:1"><b style="font-size:13px">${esc(getDisplayName(f))}</b><div style="font-size:11px;color:var(--txt-2)">${fmt(f.points||0)} points • ${fmt(f.followers||0)} followers</div></div>${i===0?'<span class="topfan">👑 TOP FAN</span>':''}</div>`).join('');
   return h;
-    }function renderProfile(){
+                                                      }function renderProfile(){
   if(!ME_PROFILE) return `<div class="empty-state">Please login</div>`;
   const p=ME_PROFILE;
   const earned=calcEstimatedEarned(p);
@@ -804,7 +801,6 @@ function renderLeaderboard(){
   let h=`<div class="profile-page">
   <div class="profile-header"><img class="profile-avatar" src="${esc(getAvatar(p))}"><div style="flex:1"><div style="font-weight:900;font-size:18px;display:flex;align-items:center;gap:6px">${esc(getDisplayName(p))} ${p.is_verified?'<span class="vbadge">✓</span>':''}</div><div style="font-size:12px;color:var(--txt-2)">${esc(p.email||'')} • ${esc(p.role||'fan')}</div><div style="font-size:12px;color:var(--txt-2);margin-top:4px">${esc(p.bio||'Stream iT. iT Stream You.')}</div></div></div>
   <div class="profile-stats"><div class="profile-stat"><b>${fmt(p.followers||0)}</b><span>Followers</span></div><div class="profile-stat"><b>${fmt(p.following||0)}</b><span>Following</span></div><div class="profile-stat"><b>${fmt(myList.length)}</b><span>Posts</span></div><div class="profile-stat"><b>${fmt(p.tmc_views||0)}</b><span>TMC Views</span></div></div>`;
-  // FIXED - Owner Dashboard button - ONLY Owner sees it
   if(isOwner(p)) h+=`<div class="owner-only-box"><b>👑 OWNER DASHBOARD</b><div style="font-size:12px;color:var(--txt-2);margin-top:6px">You are the Owner. You control everything.</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pill-btn gold" onclick="openOwnerDashboard()">👥 Members Dashboard - Total ${fmt(DB.profiles.length)}</button><button class="pill-btn gold" onclick="openAdmin()">🛡️ Admin Panel</button><button class="pill-btn" onclick="openOwnerPayouts()">💰 Payout Requests</button><button class="pill-btn" onclick="openPushArtist()">📌 Push Artist</button></div></div>`;
   else if(isAdmin(p)) h+=`<div class="owner-only-box"><b>🛡️ ADMIN DASHBOARD</b><div style="display:flex;gap:8px;margin-top:10px"><button class="pill-btn gold" onclick="openAdmin()">Open Admin Panel</button></div></div>`;
   if(isArtist(p) || isAdmin(p) || isOwner(p)){
@@ -826,7 +822,6 @@ function renderLeaderboard(){
   h+=`</div>`;
   return h;
 }
-// FIXED - Fans CAN become Artist to upload Music/Videos. After Artist, canUploadMusic = true
 async function becomeArtist(){ if(!ME_PROFILE) return; if(ME.id==='owner-manricoh7') return toast('You are already Owner','gold'); if(ME.id==='guest') return toast('Login first','bad'); const {error}=await sb.from('profiles').update({role:'artist'}).eq('id',ME_PROFILE.id); if(error) return toast(error.message,'bad'); ME_PROFILE.role='artist'; toast('You are now an Artist! 🎤 You can now upload Music & Videos','ok'); renderAll(); }
 function openEditProfile(){
   const p=ME_PROFILE||{};
