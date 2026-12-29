@@ -58,7 +58,7 @@ input:focus,textarea:focus{border-color:#FFD700}
 
 <script>
 const SUPABASE_URL = "https://dnqxbkozhofnxctnruvphy.supabase.co";
-const SUPABASE_KEY = "PASTE-YOUR-KEY-HERE";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRmeXFia296aG9neGN0cndlcGh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMDI5OTYsImV4cCI6MjExMzg3ODk5Nn0.XrXE9a75iT6eKho_nZU9XaUevFQbqfSf_vmkbja05Gs";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const LOGO_URL = "icon-192.png";
 const DEMO_EMAIL = "demo@teamcrazy.mw";
@@ -129,7 +129,9 @@ async function doSignup(){
   alert('Account created. Now Login with same email + password.');
 }
 document.addEventListener('DOMContentLoaded', keepPanelState);
-</script><style>
+</script>
+
+<style>
 .topbar{position:sticky;top:0;z-index:100;background:rgba(10,10,10,.95);backdrop-filter:blur(10px);padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #222}
 .topbar img{width:38px;height:38px;border-radius:10px;object-fit:cover}
 .search{flex:1;background:#1a1a1a;border-radius:99px;padding:9px 14px;color:#999;font-size:14px}
@@ -179,7 +181,9 @@ window.renderApp = function(user){
   if(window.loadPart3) window.loadPart3();
 };
 window.unlockAdmin = function(){ alert('Admin unlocked - check Part 5 for Admin Panel'); };
-</script><style>
+</script>
+
+<style>
 .post-box{background:#141414;border:1px solid #222;border-radius:16px;margin:10px 14px;padding:14px}
 .post-actions{display:flex;gap:8px;margin-top:10px}
 .post-actions button{flex:1;background:#222;color:#fff;padding:10px;border-radius:99px;font-weight:600}
@@ -191,7 +195,6 @@ window.unlockAdmin = function(){ alert('Admin unlocked - check Part 5 for Admin 
 window.loadPart3 = async function(){
   const feed = document.querySelector('[data-panel="home-feed"]');
   if(!feed) return;
-  // Try load real posts from Supabase, if table empty show welcome post
   let posts = [];
   try{
     const {data} = await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(10);
@@ -211,7 +214,6 @@ window.loadPart3 = async function(){
     });
   }
   feed.insertAdjacentHTML('beforeend', html);
-  // Create Post Box - at top of feed
   const createBox = `<div class="post-box" data-panel="create-post" data-state="up">
     <div style="display:flex;gap:10px"><img class="avatar" src="${LOGO_URL}"><input id="newPostText" placeholder="What's happening in TeamCrazy?"></div>
     <button class="btn-yellow" style="width:100%;margin-top:10px;padding:12px" onclick="createPost()">📤 Post</button>
@@ -229,7 +231,9 @@ window.createPost = async function(){
   txt.value='';
   location.reload();
 };
-</script><style>
+</script>
+
+<style>
 .music-card{display:flex;gap:12px;align-items:center;background:#141414;border:1px solid #222;border-radius:16px;margin:10px 14px;padding:12px}
 .music-cover{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#222}
 .play-btn{width:44px;height:44px;border-radius:50%;background:#FFD700;color:#000;font-size:18px;flex-shrink:0}
@@ -261,9 +265,10 @@ window.playMusic = function(url){
   if(!a){ a = document.createElement('audio'); a.id='tcAudio'; a.controls=true; a.style.cssText='position:fixed;bottom:70px;left:14px;right:14px;width:calc(100% - 28px);z-index:200'; document.body.appendChild(a); }
   a.src = url; a.play();
 };
-// Auto load music after Part 3
 setTimeout(()=>{ if(window.loadMusic) window.loadMusic(); }, 800);
-</script><style>
+</script>
+
+<style>
 .video-card{background:#141414;border:1px solid #222;border-radius:16px;margin:10px 14px;overflow:hidden}
 .video-thumb{width:100%;height:200px;object-fit:cover;background:#222;display:flex;align-items:center;justify-content:center;font-size:50px}
 </style>
@@ -282,7 +287,9 @@ window.loadVideos = async function(){
   feed.insertAdjacentHTML('beforeend', html); keepPanelState();
 };
 setTimeout(()=>{ if(window.loadVideos) window.loadVideos(); }, 1000);
-</script><script>
+</script>
+
+<script>
 window.loadNews = async function(){
   const feed = document.querySelector('[data-panel="home-feed"]');
   if(!feed) return;
@@ -292,7 +299,9 @@ window.loadNews = async function(){
   feed.insertAdjacentHTML('beforeend', html); keepPanelState();
 };
 setTimeout(()=>{ if(window.loadNews) window.loadNews(); }, 1200);
-</script><script>
+</script>
+
+<script>
 window.loadPolls = function(){
   const feed = document.querySelector('[data-panel="home-feed"]');
   if(!feed) return;
@@ -309,7 +318,9 @@ window.votePoll = function(btn, choice){
   btn.style.background='#FFD700'; btn.style.color='#000';
 };
 setTimeout(()=>{ if(window.loadPolls) window.loadPolls(); }, 1400);
-</script><script>
+</script>
+
+<script>
 window.loadAdmin = function(){
   const verified = localStorage.getItem('tc_owner_verified');
   if(verified !== 'yes') return;
@@ -324,7 +335,9 @@ window.loadAdmin = function(){
   feed.insertAdjacentHTML('afterbegin', html); keepPanelState();
 };
 setTimeout(()=>{ if(window.loadAdmin) window.loadAdmin(); }, 1600);
-</script><script>
+</script>
+
+<script>
 window.showProfile = async function(){
   const {data:{user}} = await supabaseClient.auth.getUser();
   if(!user){ alert('Login first'); return; }
@@ -333,26 +346,30 @@ window.showProfile = async function(){
 document.addEventListener('click', function(e){
   if(e.target.closest('.bottom div:last-child')) window.showProfile();
 });
-</script><script>
+</script>
+
+<script>
 document.addEventListener('click', function(e){
   if(e.target.classList && e.target.classList.contains('search')){
     const q = prompt('Search TeamCrazy:');
     if(q) alert('Searching for: '+q+'\nResults will show from Posts / Music / Videos');
   }
 });
-</script><script>
+</script>
+
+<script>
 window.checkNotifications = function(){
-  // Notifications placeholder - real push uses push.js + sw.js already in repo
   console.log('Notifications ready - push.js active');
 };
 setTimeout(()=>{ window.checkNotifications(); }, 2000);
-</script><script>
+</script>
+
+<script>
 window.logoutApp = async function(){
   await supabaseClient.auth.signOut();
   localStorage.removeItem('tc_owner_verified');
   location.reload();
 };
-// Add Logout button at end of feed
 setTimeout(()=>{
   const feed = document.querySelector('[data-panel="home-feed"]');
   if(feed){
